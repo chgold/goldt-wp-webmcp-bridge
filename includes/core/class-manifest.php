@@ -86,6 +86,15 @@ class Manifest {
 			return false;
 		}
 
+		// One owner per tool name (1.2.17): the FIRST module that registers a name is the one the REST
+		// endpoint and the gateway execute (Tools_Endpoint::find_module_for_tool, get_all_tools), so the
+		// manifest keeps that definition too. Before 1.2.17 a later same-named tool replaced the
+		// description / schema here while the first one still ran (wordpress.listComments: Pro's schema
+		// was advertised, the core handler executed).
+		if ( isset( $this->tools[ $name ] ) ) {
+			return false;
+		}
+
 		// Validate required fields.
 		$required_fields = array( 'description', 'input_schema' );
 		foreach ( $required_fields as $field ) {

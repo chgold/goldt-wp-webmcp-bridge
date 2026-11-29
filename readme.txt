@@ -358,6 +358,7 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 == Changelog ==
 
 = 1.2.17 - 2026-11-29 =
+* Fix: when two add-ons register a tool with the same name, the tool list (manifest) now shows the definition that really runs - the first one registered, as the tool endpoint always did. Before, the later definition was shown while the first one ran (wordpress.listComments).
 * Security (SEC-25): the read tools now hide what WordPress itself hides. getMedia, listMedia and searchMedia no longer show an image or file attached to a draft or private post the user may not read (same rule as the WordPress REST API). getMenus shows menus that are not placed in the theme only to users who may edit menus, and drops menu items that point to content the user may not read. getSiteInfo shows the PHP version only to users who may see Site Health.
 * Tests: tests/sec25-view-checks.php.
 

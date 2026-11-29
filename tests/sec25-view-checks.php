@@ -150,6 +150,32 @@ try {
 	$r = $call( $admin, 'wordpress.getSiteInfo' );
 	$check( $r['success'] && PHP_VERSION === ( $data( $r )['php_version'] ?? '' ), 'getSiteInfo: an administrator still gets the PHP version' );
 
+	// One owner per tool name: the manifest advertises the definition that really runs (1.2.17).
+	$ep  = \GoldtWebMCP_Plugin::instance()->get_tools_endpoint();
+	$rp  = new \ReflectionProperty( $ep, 'modules' );
+	$rp->setAccessible( true );
+	$own = array();
+	foreach ( $rp->getValue( $ep ) as $mods ) {
+		foreach ( $mods as $m ) {
+			foreach ( $m->get_tools() as $t ) {
+				$own[ $t['name'] ][] = $t;
+			}
+		}
+	}
+	$dups = array_keys( array_filter( $own, static fn( $l ) => count( $l ) > 1 ) );
+	$check( ! $dups, 'no tool name is registered by two modules (' . implode( ', ', $dups ) . ')' );
+	$man  = \GoldtWebMCP_Plugin::instance()->get_manifest_instance();
+	$mr   = new \ReflectionProperty( $man, 'tools' );
+	$mr->setAccessible( true );
+	$mt   = $mr->getValue( $man );
+	$diff = array();
+	foreach ( $own as $n => $l ) {
+		if ( isset( $mt[ $n ] ) && wp_json_encode( $mt[ $n ]['input_schema'] ) !== wp_json_encode( $l[0]['input_schema'] ) ) {
+			$diff[] = $n;
+		}
+	}
+	$check( ! $diff, 'the manifest schema of every tool is the schema of the handler that runs (' . implode( ', ', array_slice( $diff, 0, 5 ) ) . ')' );
+
 	// Unchanged (OK sample): getPost of another user's draft stays hidden.
 	$r = $call( $sub, 'wordpress.getPost', array( 'identifier' => $draft ) );
 	$check( ! $r['success'], 'getPost: subscriber, another user\'s draft -> refused (unchanged)' );
