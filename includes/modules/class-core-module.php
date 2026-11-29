@@ -1215,7 +1215,9 @@ class Core_Module extends Module_Base {
 	public function execute_getMedia( $params ) {
 		$id   = (int) $params['id'];
 		$post = \get_post( $id );
-		if ( ! $post || 'attachment' !== $post->post_type ) {
+		// SEC-25: the same rule as the REST media endpoint — an attachment of a draft / private post the
+		// user may not read (or a trashed / private attachment) answers like a missing one.
+		if ( ! $post || 'attachment' !== $post->post_type || ! $this->can_read_attachment( $post ) ) {
 			return new \WP_Error( 'not_found', 'Media ' . $id . ' not found.', array( 'status' => 404 ) );
 		}
 		return array(
@@ -1243,7 +1245,7 @@ class Core_Module extends Module_Base {
 		if ( isset( $params['author'] ) ) {
 			$args['author'] = absint( $params['author'] );
 		}
-		$items = \get_posts( $args );
+		$items = array_values( array_filter( \get_posts( $args ), array( $this, 'can_read_attachment' ) ) );
 		return array(
 			'success' => true,
 			'data'    => array(
@@ -1276,7 +1278,7 @@ class Core_Module extends Module_Base {
 		if ( isset( $params['mime_type'] ) ) {
 			$args['post_mime_type'] = sanitize_text_field( (string) $params['mime_type'] );
 		}
-		$items = \get_posts( $args );
+		$items = array_values( array_filter( \get_posts( $args ), array( $this, 'can_read_attachment' ) ) );
 		return array(
 			'success' => true,
 			'data'    => array(
@@ -1502,7 +1504,8 @@ class Core_Module extends Module_Base {
 				'language'    => \get_bloginfo( 'language' ),
 				'timezone'    => \wp_timezone_string(),
 				'wp_version'  => \get_bloginfo( 'version' ),
-				'php_version' => PHP_VERSION,
+				// SEC-25 (1.2.17): the PHP version is shown in Site Health only (view_site_health_checks).
+				'php_version' => \current_user_can( 'view_site_health_checks' ) ? PHP_VERSION : null,
 			),
 		);
 	}
@@ -1539,11 +1542,31 @@ class Core_Module extends Module_Base {
 	public function execute_getMenus( $params ) {
 		$menus     = \wp_get_nav_menus();
 		$locations = \get_nav_menu_locations();
-		$out       = array();
+		// SEC-25 (1.2.17): menus are managed with edit_theme_options (the REST menus endpoint
+		// requires it too). Everyone else sees what the site shows: menus placed in a theme
+		// location, without items that are broken or point to content they may not read.
+		$manager = \current_user_can( 'edit_theme_options' );
+		$out     = array();
 		foreach ( $menus as $menu ) {
+			$locs = array_keys( array_filter( $locations, fn( $mid ) => (int) $mid === (int) $menu->term_id ) );
+			if ( ! $manager && ! $locs ) {
+				continue;
+			}
 			$items = \wp_get_nav_menu_items( $menu->term_id );
 			$items = $items ? $items : array();
-			$locs  = array_keys( array_filter( $locations, fn( $mid ) => (int) $mid === (int) $menu->term_id ) );
+			if ( ! $manager ) {
+				$items = array_values(
+					array_filter(
+						$items,
+						static function ( $i ) {
+							if ( ! empty( $i->_invalid ) ) {
+								return false;
+							}
+							return 'post_type' !== $i->type || \current_user_can( 'read_post', (int) $i->object_id );
+						}
+					)
+				);
+			}
 			$out[] = array(
 				'id'        => (int) $menu->term_id,
 				'name'      => $menu->name,
@@ -1630,6 +1653,27 @@ class Core_Module extends Module_Base {
 	 */
 	private function can_read_listed_post( $post ) {
 		return 'publish' === $post->post_status || \current_user_can( 'read_post', $post->ID );
+	}
+
+	/**
+	 * May the current user see this attachment (SEC-25, 1.2.17)?
+	 *
+	 * WordPress' own rule (map_meta_cap read_post + the REST media endpoint): an attachment
+	 * inherits the status of the post it is attached to, so the media of a draft or private
+	 * post is visible only to users who may read that post; a trashed attachment only to
+	 * users who may edit it.
+	 *
+	 * @param \WP_Post $post Attachment.
+	 * @return bool
+	 */
+	private function can_read_attachment( $post ) {
+		if ( \current_user_can( 'edit_post', $post->ID ) ) {
+			return true;
+		}
+		if ( 'trash' === $post->post_status ) {
+			return false;
+		}
+		return \current_user_can( 'read_post', $post->ID );
 	}
 
 	/**
