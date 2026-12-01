@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="consent-container">
 		<div class="consent-header">
 			<h1><?php esc_html_e( 'Authorization Request', 'goldt-webmcp-bridge' ); ?></h1>
-			<p><?php echo esc_html( get_bloginfo( 'name' ) ); ?></p>
+			<p><?php echo esc_html( get_bloginfo( 'name' ) ); ?> &middot; Goldnat AI Connect</p>
 		</div>
 
 		<div class="client-info">

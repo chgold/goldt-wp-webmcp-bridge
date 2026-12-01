@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: Goldnat AI Connect
- * Plugin URI: https://plugins.goldnat.ai/wordpress/goldt-webmcp-bridge
- * Description: Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) — powered by the Servio Protocol (aka WebMCP) with OAuth 2.0
+ * Plugin URI: https://plugins.goldnat.ai/wordpress/wordpress-plugin
+ * Description: Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol.
  * Version: 1.2.18
- * Author: chagold
- * Author URI: https://github.com/chgold
+ * Author: Goldnat
+ * Author URI: https://goldnat.ai
  * License: GPL v3
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -126,7 +126,7 @@ function goldtwmcp_init() {
 				$github_url       = 'https://github.com/chgold/goldt-wp-webmcp-bridge/releases';
 
 				echo '<div class="notice notice-error" style="padding: 15px;">';
-				echo '<h3 style="margin-top: 0;">' . esc_html__( 'Goldnat AI Connect for WordPress: Missing Dependencies', 'goldt-webmcp-bridge' ) . '</h3>';
+				echo '<h3 style="margin-top: 0;">' . esc_html__( 'Goldnat AI Connect: Missing Dependencies', 'goldt-webmcp-bridge' ) . '</h3>';
 				echo '<p><strong>' . esc_html__( 'The plugin cannot run because vendor/ directory is missing.', 'goldt-webmcp-bridge' ) . '</strong></p>';
 
 				if ( $activation_error ) {
@@ -166,7 +166,7 @@ function goldtwmcp_init() {
 			'admin_notices',
 			function () {
 				echo '<div class="notice notice-error" style="padding: 15px;">';
-				echo '<h3 style="margin-top: 0;">' . esc_html__( 'Goldnat AI Connect for WordPress: Database Tables Missing', 'goldt-webmcp-bridge' ) . '</h3>';
+				echo '<h3 style="margin-top: 0;">' . esc_html__( 'Goldnat AI Connect: Database Tables Missing', 'goldt-webmcp-bridge' ) . '</h3>';
 				echo '<p>' . esc_html__( 'The OAuth database tables were not created during activation.', 'goldt-webmcp-bridge' ) . '</p>';
 				echo '<p><strong>' . esc_html__( 'To fix this:', 'goldt-webmcp-bridge' ) . '</strong></p>';
 				echo '<ol style="margin-left: 20px;">';

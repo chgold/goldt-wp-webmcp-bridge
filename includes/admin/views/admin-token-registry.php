@@ -30,7 +30,7 @@ $goldtwmcp_status_labels = array(
 $goldtwmcp_badge_kses = \GoldtWebMCP\Admin\Token_Registry_Admin::badge_kses_rules();
 ?>
 <div class="wrap">
-	<h1><?php esc_html_e( 'AI Connect — Token Registry', 'goldt-webmcp-bridge' ); ?></h1>
+	<h1><?php esc_html_e( 'Goldnat AI Connect — Token Registry', 'goldt-webmcp-bridge' ); ?></h1>
 
 	<p>
 		<?php

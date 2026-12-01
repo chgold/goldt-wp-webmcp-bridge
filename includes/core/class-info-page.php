@@ -128,10 +128,10 @@ class Info_Page {
 		$wp_admin_bar->add_node(
 			array(
 				'id'    => 'goldtwmcp-info',
-				'title' => 'AI Connect',
+				'title' => 'Goldnat AI Connect',
 				'href'  => home_url( '/ai-connect/' ),
 				'meta'  => array(
-					'title' => 'AI Connect — Connect AI agents to this site',
+					'title' => 'Goldnat AI Connect — Connect AI agents to this site',
 				),
 			)
 		);
@@ -219,7 +219,7 @@ class Info_Page {
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>AI Connect &mdash; <?php echo esc_html( $site_name ); ?></title>
+	<title>Goldnat AI Connect &mdash; <?php echo esc_html( $site_name ); ?></title>
 		<?php wp_head(); ?>
 </head>
 <body class="aiconnect-page">
@@ -233,8 +233,8 @@ class Info_Page {
 				<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
 			</div>
 			<div class="titles">
-				<h1>AI Connect</h1>
-				<p><?php echo esc_html( $site_name ); ?> &middot; Goldnat AI Connect &middot; Servio Protocol</p>
+				<h1>Goldnat AI Connect</h1>
+				<p><?php echo esc_html( $site_name ); ?> &middot; Servio Protocol</p>
 			</div>
 			<span class="spacer"></span>
 			<a class="docslink" href="https://plugins.goldnat.ai/wordpress" target="_blank" rel="noopener">

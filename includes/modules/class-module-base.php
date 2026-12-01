@@ -209,7 +209,7 @@ abstract class Module_Base {
 		$closed = array_diff( self::$undeclared_scope_tools, array( 'read' ) );
 		if ( $closed ) {
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug-log only (guarded by WP_DEBUG + WP_DEBUG_LOG); tells add-on developers which tools to declare.
-			error_log( 'GoldT WebMCP Bridge: ' . count( $closed ) . ' tool(s) do not declare required_scope and were registered fail-closed: ' . implode( ', ', array_map( static fn( $n, $sc ) => $n . '=' . $sc, array_keys( $closed ), $closed ) ) );
+			error_log( 'Goldnat AI Connect: ' . count( $closed ) . ' tool(s) do not declare required_scope and were registered fail-closed: ' . implode( ', ', array_map( static fn( $n, $sc ) => $n . '=' . $sc, array_keys( $closed ), $closed ) ) );
 		}
 	}
 

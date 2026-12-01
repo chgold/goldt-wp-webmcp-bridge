@@ -8,29 +8,20 @@ msgstr ""
 msgid "Goldnat AI Connect"
 msgstr "Goldnat AI Connect"
 
-msgid "Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) via WebMCP with OAuth 2.0"
-msgstr "Bridge per 8 agenti AI (Claude, ChatGPT, Grok, altri) tramite WebMCP con OAuth 2.0"
+msgid "Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol."
+msgstr "Collega agenti di IA (Claude, ChatGPT, Gemini, Grok e altri) al tuo sito con OAuth 2.0 e il protocollo Servio."
 
 msgid "chgold"
 msgstr "chgold"
 
-msgid "https://github.com/chgold"
-msgstr "https://github.com/chgold"
-
-msgid "GoldT WebMCP Bridge: Missing dependencies. Please run \"composer install\" in the plugin directory."
-msgstr "GoldT WebMCP Bridge: dipendenze mancanti. Eseguire \"composer install\" nella directory del plugin."
-
-msgid "GoldT WebMCP Bridge: WooCommerce is recommended for full functionality."
-msgstr "GoldT WebMCP Bridge: per una funzionalità completa si consiglia WooCommerce."
+msgid "https://goldnat.ai"
+msgstr "https://goldnat.ai"
 
 msgid "Settings"
 msgstr "Impostazioni"
 
-msgid "AI Connect"
-msgstr "AI Connect"
-
-msgid "✅ AI Connect v%s is active and ready!"
-msgstr "✅ AI Connect v%s è attivo e pronto!"
+msgid "✅ Goldnat AI Connect v%s is active and ready!"
+msgstr "✅ Goldnat AI Connect v%s è attivo e pronto!"
 
 msgid "Environment Status"
 msgstr "Stato dell'ambiente"
@@ -116,8 +107,8 @@ msgstr "Ruota JWT Secret"
 msgid "Manage User Access"
 msgstr "Gestisci l'accesso degli utenti"
 
-msgid "Block specific users from accessing AI Connect. Blocked users cannot authenticate or use existing tokens."
-msgstr "Impedisci a utenti specifici di accedere a AI Connect. Gli utenti bloccati non possono autenticarsi o utilizzare i token esistenti."
+msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
+msgstr "Impedisci a utenti specifici di accedere a Goldnat AI Connect. Gli utenti bloccati non possono autenticarsi o utilizzare i token esistenti."
 
 msgid "Blocked Users"
 msgstr "Utenti bloccati"

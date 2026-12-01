@@ -8,29 +8,20 @@ msgstr ""
 msgid "Goldnat AI Connect"
 msgstr "Goldnat AI Connect"
 
-msgid "Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) via WebMCP with OAuth 2.0"
-msgstr "Ponte para 8 agentes de IA (Claude, ChatGPT, Grok e outros) via WebMCP com OAuth 2.0"
+msgid "Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol."
+msgstr "Conecte agentes de IA (Claude, ChatGPT, Gemini, Grok e outros) ao seu site com OAuth 2.0 e o protocolo Servio."
 
 msgid "chgold"
 msgstr "chgold"
 
-msgid "https://github.com/chgold"
-msgstr "https://github.com/chgold"
-
-msgid "GoldT WebMCP Bridge: Missing dependencies. Please run \"composer install\" in the plugin directory."
-msgstr "GoldT WebMCP Bridge: Dependências ausentes. Execute \"composer install\" no diretório do plugin."
-
-msgid "GoldT WebMCP Bridge: WooCommerce is recommended for full functionality."
-msgstr "Ponte GoldT WebMCP: Recomenda-se o uso do WooCommerce para obter funcionalidade completa."
+msgid "https://goldnat.ai"
+msgstr "https://goldnat.ai"
 
 msgid "Settings"
 msgstr "Definições"
 
-msgid "AI Connect"
-msgstr "Conexão de IA"
-
-msgid "✅ AI Connect v%s is active and ready!"
-msgstr "✅ O AI Connect v%s está ativo e pronto!"
+msgid "✅ Goldnat AI Connect v%s is active and ready!"
+msgstr "✅ O Goldnat AI Connect v%s está ativo e pronto!"
 
 msgid "Environment Status"
 msgstr "Estado do ambiente"
@@ -116,8 +107,8 @@ msgstr "Girar JWT Secret"
 msgid "Manage User Access"
 msgstr "Gerenciar Acesso de Usuário"
 
-msgid "Block specific users from accessing AI Connect. Blocked users cannot authenticate or use existing tokens."
-msgstr "Bloqueie o acesso de utilizadores específicos ao AI Connect. Os utilizadores bloqueados não podem autenticar ou usar tokens existentes."
+msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
+msgstr "Bloqueie o acesso de utilizadores específicos ao Goldnat AI Connect. Os utilizadores bloqueados não podem autenticar ou usar tokens existentes."
 
 msgid "Blocked Users"
 msgstr "Utilizadores bloqueados"

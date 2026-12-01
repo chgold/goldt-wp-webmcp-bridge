@@ -370,7 +370,7 @@ class Manifest {
 				$this->get_tools()
 			);
 			$site_name                = \get_bloginfo( 'name' );
-			$manifest['instructions'] = "You have access to {$site_name} via AI Connect.\n\n"
+			$manifest['instructions'] = "You have access to {$site_name} via Goldnat AI Connect.\n\n"
 				. "## AVAILABLE TOOLS\n"
 				. 'You have ONLY these tools: ' . implode( ', ', $tool_names ) . ".\n"
 				. "Do NOT claim to have any capabilities beyond the tools listed above.\n\n"
@@ -441,7 +441,7 @@ class Manifest {
 		// Add server info.
 		$manifest['server'] = array(
 			'url'         => \home_url( '/api/aiconnect-tools' ),
-			'description' => 'Goldnat for WordPress — Servio Protocol API',
+			'description' => 'Goldnat AI Connect for WordPress — Servio Protocol API',
 		);
 
 		// Add authentication info.

@@ -8,29 +8,20 @@ msgstr ""
 msgid "Goldnat AI Connect"
 msgstr "Goldnat AI Connect"
 
-msgid "Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) via WebMCP with OAuth 2.0"
-msgstr "جسر لثمانية وكلاء ذكاء اصطناعي (كلود، تشات جي بي تي، جروك، وغيرهم) عبر WebMCP باستخدام OAuth 2.0"
+msgid "Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol."
+msgstr "اربط وكلاء الذكاء الاصطناعي (Claude وChatGPT وGemini وGrok وغيرها) بموقعك باستخدام OAuth 2.0 وبروتوكول Servio."
 
 msgid "chgold"
 msgstr "chgold"
 
-msgid "https://github.com/chgold"
-msgstr "https://github.com/chgold"
-
-msgid "GoldT WebMCP Bridge: Missing dependencies. Please run \"composer install\" in the plugin directory."
-msgstr "جسر GoldT WebMCP: هناك تبعيات مفقودة. يرجى تشغيل \"composer install\" في مجلد الإضافة."
-
-msgid "GoldT WebMCP Bridge: WooCommerce is recommended for full functionality."
-msgstr "جسر GoldT WebMCP: يُنصح باستخدام WooCommerce للحصول على وظائف كاملة."
+msgid "https://goldnat.ai"
+msgstr "https://goldnat.ai"
 
 msgid "Settings"
 msgstr "الإعدادات"
 
-msgid "AI Connect"
-msgstr "اتصال الذكاء الاصطناعي"
-
-msgid "✅ AI Connect v%s is active and ready!"
-msgstr "✅ AI Connect v%s نشط وجاهز!"
+msgid "✅ Goldnat AI Connect v%s is active and ready!"
+msgstr "✅ Goldnat AI Connect v%s نشط وجاهز!"
 
 msgid "Environment Status"
 msgstr "حالة البيئة"
@@ -116,8 +107,8 @@ msgstr "تدوير سر JWT"
 msgid "Manage User Access"
 msgstr "إدارة وصول المستخدم"
 
-msgid "Block specific users from accessing AI Connect. Blocked users cannot authenticate or use existing tokens."
-msgstr "حظر مستخدمين محددين من الوصول إلى AI Connect. لا يمكن للمستخدمين المحظورين مصادقة أو استخدام الرموز المميزة الموجودة."
+msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
+msgstr "حظر مستخدمين محددين من الوصول إلى Goldnat AI Connect. لا يمكن للمستخدمين المحظورين مصادقة أو استخدام الرموز المميزة الموجودة."
 
 msgid "Blocked Users"
 msgstr "قائمة الحظر"

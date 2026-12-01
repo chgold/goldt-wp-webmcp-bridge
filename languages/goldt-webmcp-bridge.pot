@@ -16,31 +16,33 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: goldt-webmcp-bridge.php
-msgid "Goldnat AI Connect for WordPress"
+#: includes/class-goldtwmcp.php:472
+#: includes/class-goldtwmcp.php:473
+msgid "Goldnat AI Connect"
 msgstr ""
 
 #. Plugin URI of the plugin
 #: goldt-webmcp-bridge.php
-msgid "https://plugins.goldnat.ai/wordpress/goldt-webmcp-bridge"
+msgid "https://plugins.goldnat.ai/wordpress/wordpress-plugin"
 msgstr ""
 
 #. Description of the plugin
 #: goldt-webmcp-bridge.php
-msgid "Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) via the Servio Protocol with OAuth 2.0"
+msgid "Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol."
 msgstr ""
 
 #. Author of the plugin
 #: goldt-webmcp-bridge.php
-msgid "chagold"
+msgid "Goldnat"
 msgstr ""
 
 #. Author URI of the plugin
 #: goldt-webmcp-bridge.php
-msgid "https://github.com/chgold"
+msgid "https://goldnat.ai"
 msgstr ""
 
 #: goldt-webmcp-bridge.php:118
-msgid "Goldnat AI Connect for WordPress: Missing Dependencies"
+msgid "Goldnat AI Connect: Missing Dependencies"
 msgstr ""
 
 #: goldt-webmcp-bridge.php:119
@@ -82,7 +84,7 @@ msgid "After fixing, deactivate and reactivate the plugin."
 msgstr ""
 
 #: goldt-webmcp-bridge.php:158
-msgid "Goldnat AI Connect for WordPress: Database Tables Missing"
+msgid "Goldnat AI Connect: Database Tables Missing"
 msgstr ""
 
 #: goldt-webmcp-bridge.php:159
@@ -156,7 +158,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/class-token-registry-admin.php:271
-msgid "Sorry, you are not allowed to manage AI Connect tokens."
+msgid "Sorry, you are not allowed to manage Goldnat AI Connect tokens."
 msgstr ""
 
 #: includes/admin/class-token-registry-admin.php:316
@@ -214,7 +216,7 @@ msgid "All"
 msgstr ""
 
 #: includes/admin/views/admin-token-registry.php:33
-msgid "AI Connect — Token Registry"
+msgid "Goldnat AI Connect — Token Registry"
 msgstr ""
 
 #: includes/admin/views/admin-token-registry.php:37
@@ -343,15 +345,10 @@ msgstr ""
 msgid "Admins (manage_options) can manage tokens via these endpoints:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:472
-#: includes/class-goldtwmcp.php:473
-msgid "AI Connect"
-msgstr ""
-
 #. translators: %s: version number
 #: includes/class-goldtwmcp.php:505
 #, php-format
-msgid "✅ AI Connect v%s is active and ready!"
+msgid "✅ Goldnat AI Connect v%s is active and ready!"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:511
@@ -500,7 +497,7 @@ msgid "Manage User Access"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:792
-msgid "Block specific users from accessing AI Connect. Blocked users cannot authenticate or use existing tokens."
+msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
 msgstr ""
 
 #: includes/class-goldtwmcp.php:797

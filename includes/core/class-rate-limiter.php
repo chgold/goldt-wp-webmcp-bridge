@@ -64,7 +64,7 @@ class Rate_Limiter {
 	 */
 	private function log_error( $message, $context = 'general' ) {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( 'AI Connect: ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( 'Goldnat AI Connect: ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 
 		do_action( 'goldtwmcp_rate_limiter_error', $message, $context );

@@ -8,29 +8,20 @@ msgstr ""
 msgid "Goldnat AI Connect"
 msgstr "Goldnat AI Connect"
 
-msgid "Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) via WebMCP with OAuth 2.0"
-msgstr "OAuth 2.0 を使用した WebMCP 経由の 8 つの AI エージェント (Claude、ChatGPT、Grok など) のブリッジ"
+msgid "Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol."
+msgstr "OAuth 2.0 と Servio プロトコルで、AI エージェント（Claude、ChatGPT、Gemini、Grok など）をサイトに接続します。"
 
 msgid "chgold"
 msgstr "chgold"
 
-msgid "https://github.com/chgold"
-msgstr "https://github.com/chgold"
-
-msgid "GoldT WebMCP Bridge: Missing dependencies. Please run \"composer install\" in the plugin directory."
-msgstr "GoldT WebMCP Bridge: 依存関係が見つかりません。プラグインディレクトリで「composer install」を実行してください。"
-
-msgid "GoldT WebMCP Bridge: WooCommerce is recommended for full functionality."
-msgstr "GoldT WebMCP Bridge: 完全な機能を利用するには WooCommerce が推奨されます。"
+msgid "https://goldnat.ai"
+msgstr "https://goldnat.ai"
 
 msgid "Settings"
 msgstr "設定"
 
-msgid "AI Connect"
-msgstr "AIコネクト"
-
-msgid "✅ AI Connect v%s is active and ready!"
-msgstr "✅ AI Connect v %sがアクティブになり、準備が整いました！"
+msgid "✅ Goldnat AI Connect v%s is active and ready!"
+msgstr "✅ Goldnat AI Connect v %sがアクティブになり、準備が整いました！"
 
 msgid "Environment Status"
 msgstr "環境ステータス"
@@ -116,8 +107,8 @@ msgstr "JWTシークレットを回転"
 msgid "Manage User Access"
 msgstr "ユーザーアクセスの管理"
 
-msgid "Block specific users from accessing AI Connect. Blocked users cannot authenticate or use existing tokens."
-msgstr "特定のユーザーがAI Connectにアクセスするのをブロックします。ブロックされたユーザーは、既存のトークンを認証または使用できません。"
+msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
+msgstr "特定のユーザーがGoldnat AI Connectにアクセスするのをブロックします。ブロックされたユーザーは、既存のトークンを認証または使用できません。"
 
 msgid "Blocked Users"
 msgstr "ブロックしたユーザー"

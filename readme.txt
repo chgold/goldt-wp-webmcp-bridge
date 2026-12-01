@@ -8,11 +8,11 @@ Stable tag: 1.2.18
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) — powered by the Servio Protocol (aka WebMCP) with OAuth 2.0
+Connect Claude, ChatGPT, Gemini and other AI agents to your site with secure OAuth 2.0 sign-in. 23 read tools, no passwords shared.
 
 == Description ==
 
-**Goldnat AI Connect** (formerly GoldT WebMCP Bridge; the plugin slug `goldt-webmcp-bridge` is unchanged) enables AI agents to interact with your site through secure OAuth 2.0 authentication using the Servio Protocol.
+**Goldnat AI Connect** lets AI agents such as Claude, ChatGPT and Gemini work with your site. They sign in with OAuth 2.0, act only with the permissions of the user who approved them, and talk to your site through the Servio Protocol.
 
 Perfect for AI-powered customer support, automated content analysis, intelligent search, and custom AI integrations.
 
@@ -21,7 +21,7 @@ Perfect for AI-powered customer support, automated content analysis, intelligent
 * **Servio Protocol Support** - Industry-standard AI integration
 * **Secure OAuth 2.0** - Same security standard as Google, Facebook, GitHub - your passwords stay safe
 * **8 Pre-registered AI Clients** - Claude, ChatGPT, Gemini, Grok, Perplexity, Copilot, Meta AI, DeepSeek
-* **7 Tools** - WordPress content tools plus optional translation via MyMemory API
+* **23 Read Tools** - Posts, pages, media, comments, categories, tags, menus, users and site information, plus optional translation via MyMemory API
 * **Translation Provider** - Choose AI self-translate, MyMemory API, or disabled
 * **Dynamic Manifest** - Instructions adapt to your settings so AI agents don't invent capabilities
 * **Rate Limiting** - Prevent abuse (50 req/min default)
@@ -34,7 +34,7 @@ Perfect for AI-powered customer support, automated content analysis, intelligent
 **Using ChatGPT or Claude?**
 
 Tell your AI agent:
-> "I want to connect you to my WordPress site at https://mysite.com using the Goldnat AI Connect for WordPress plugin. The manifest is at /api/aiconnect-manifest. Use OAuth 2.0 with client_id: claude-ai"
+> "I want to connect you to my WordPress site at https://mysite.com using the Goldnat AI Connect plugin. The manifest is at /api/aiconnect-manifest. Use OAuth 2.0 with client_id: claude-ai"
 
 The AI will guide you through OAuth authorization - you'll approve access in your browser.
 
@@ -55,13 +55,16 @@ All clients use OAuth 2.0 with PKCE and `redirect_uri: urn:ietf:wg:oauth:2.0:oob
 
 = 🛠️ Available Tools =
 
-1. **wordpress.searchPosts** - Search posts with filters
-2. **wordpress.getPost** - Get single post by ID or slug
-3. **wordpress.searchPages** - Search pages
-4. **wordpress.getPage** - Get single page by ID or slug
-5. **wordpress.getCurrentUser** - Get authenticated user info
-6. **translation.translate** - Translate text via MyMemory API (when Translation Provider = mymemory)
-7. **translation.getSupportedLanguages** - List supported language codes (when Translation Provider = mymemory)
+All tools only read, and every result is limited to what the signed-in user may see on the site.
+
+* **Posts:** wordpress.searchPosts, wordpress.getPost, wordpress.listPosts, wordpress.getPostTypes
+* **Pages:** wordpress.searchPages, wordpress.getPage, wordpress.listPages
+* **Media:** wordpress.getMedia, wordpress.listMedia, wordpress.searchMedia
+* **Comments:** wordpress.getComments, wordpress.listComments
+* **Categories and tags:** wordpress.listCategories, wordpress.getCategories, wordpress.listTags, wordpress.getTags, wordpress.getTaxonomies
+* **Site:** wordpress.getSiteInfo, wordpress.getSiteSettings, wordpress.getMenus, wordpress.getContentStats
+* **Users:** wordpress.getCurrentUser, wordpress.getUsers
+* **Translation (optional):** translation.translate, translation.getSupportedLanguages - only when the Translation Provider is MyMemory API
 
 = 🔒 How Authentication Works =
 
@@ -94,7 +97,7 @@ Uses the same security standard trusted by Google, Facebook, and GitHub:
 
 = ⚙️ Admin Settings =
 
-Configure the plugin at **AI Connect → Settings**:
+Configure the plugin at **Goldnat AI Connect → Settings**:
 
 **Translation Provider:**
 
@@ -105,7 +108,7 @@ Configure the plugin at **AI Connect → Settings**:
 **Rate Limiting:**
 
 * Default: 50 requests per minute, 1,000 per hour (per user)
-* Adjust both values in **AI Connect → Settings**
+* Adjust both values in **Goldnat AI Connect → Settings**
 
 = 🔐 Admin Controls =
 
@@ -113,9 +116,9 @@ Configure the plugin at **AI Connect → Settings**:
 
 Manage security from the WordPress admin panel:
 
-* **Revoke OAuth Tokens** - Go to **AI Connect → OAuth Tokens** to view and revoke active tokens
-* **Block Users** - Go to **AI Connect → Settings** → scroll to "Manage User Access" section
-* **Rate Limits** - Configure request limits in **AI Connect → Settings** (default: 50/min, 1000/hour)
+* **Revoke OAuth Tokens** - Go to **Goldnat AI Connect → OAuth Tokens** to view and revoke active tokens
+* **Block Users** - Go to **Goldnat AI Connect → Settings** → scroll to "Manage User Access" section
+* **Rate Limits** - Configure request limits in **Goldnat AI Connect → Settings** (default: 50/min, 1000/hour)
 
 = 💬 We Need Your Feedback! =
 
@@ -136,7 +139,7 @@ Your feedback directly shapes the future of this plugin!
 = Automatic Installation =
 
 1. Go to **Plugins → Add New** in WordPress admin
-2. Search for "Goldnat AI Connect for WordPress"
+2. Search for "Goldnat AI Connect"
 3. Click **Install Now** and then **Activate**
 
 = Manual Installation =
@@ -152,7 +155,7 @@ Your feedback directly shapes the future of this plugin!
 
 **No setup required!** The plugin works immediately after activation.
 
-**Optional:** Configure rate limits in **AI Connect → Settings**
+**Optional:** Configure rate limits in **Goldnat AI Connect → Settings**
 
 **For detailed setup and testing examples**, see the [plugin documentation on GitHub](https://github.com/chgold/goldt-wp-webmcp-bridge).
 
@@ -182,7 +185,7 @@ Your feedback directly shapes the future of this plugin!
 * Plugin directory not writable
 
 **How to diagnose:**
-* Go to **AI Connect → Settings** in WordPress admin
+* Go to **Goldnat AI Connect → Settings** in WordPress admin
 * Check the "Environment Status" table
 * Look for red ✗ marks showing the exact issue
 
@@ -195,7 +198,7 @@ Your feedback directly shapes the future of this plugin!
 **Solution:**
 1. Deactivate the plugin
 2. Reactivate the plugin
-3. Check **AI Connect → Settings** to verify "OAuth Tables: ✓ Created"
+3. Check **Goldnat AI Connect → Settings** to verify "OAuth Tables: ✓ Created"
 
 **If problem persists:**
 * Your database user may not have CREATE TABLE permissions
@@ -215,7 +218,7 @@ Your feedback directly shapes the future of this plugin!
    * Click "Save Changes" (flushes rewrite rules)
 
 2. **Verify OAuth tables exist:**
-   * Go to **AI Connect → Settings**
+   * Go to **Goldnat AI Connect → Settings**
    * Check "OAuth Tables: ✓ Created"
 
 3. **Verify client exists:**
@@ -236,7 +239,7 @@ Your feedback directly shapes the future of this plugin!
 
 2. **Reactivate plugin:**
    * Go to **Plugins** page
-   * Deactivate and reactivate "Goldnat AI Connect for WordPress"
+   * Deactivate and reactivate "Goldnat AI Connect"
 
 3. **Check WordPress REST API:**
    * Visit: `http://yoursite.com/wp-json/`
@@ -248,7 +251,7 @@ Your feedback directly shapes the future of this plugin!
 
 **Before asking for help, gather this information:**
 
-1. Go to **AI Connect → Settings**
+1. Go to **Goldnat AI Connect → Settings**
 2. Take screenshot of "Environment Status" table
 3. Check browser console for errors (F12 → Console)
 4. Check WordPress debug log (if enabled)
@@ -265,7 +268,7 @@ The Servio Protocol is a standardized protocol for connecting AI agents to web s
 
 = Does this work with ChatGPT and Claude? =
 
-Yes! Goldnat AI Connect for WordPress works with any AI platform that supports REST APIs. This includes ChatGPT (OpenAI), Claude (Anthropic), Make.com, Zapier, and custom applications.
+Yes! Goldnat AI Connect works with any AI platform that supports REST APIs. This includes ChatGPT (OpenAI), Claude (Anthropic), Make.com, Zapier, and custom applications.
 
 = Why does reading public content require authentication? =
 
@@ -299,7 +302,7 @@ No, Redis is optional. The plugin works perfectly with WordPress transients. How
 
 = Can I add custom tools? =
 
-Yes! Goldnat AI Connect for WordPress is extensible. Use WordPress hooks to add custom tools:
+Yes! Goldnat AI Connect is extensible. Use WordPress hooks to add custom tools:
 
 ```php
 add_action('goldtwmcp_register_modules', function($goldtwmcp_plugin) {
@@ -324,11 +327,11 @@ Use the refresh token to get a new access token without re-authentication.
 Yes! Multiple options:
 
 **Revoke specific OAuth token:**
-* Go to **AI Connect → OAuth Tokens**
+* Go to **Goldnat AI Connect → OAuth Tokens**
 * Find the token and click "Revoke"
 
 **Block specific user:**
-* Go to **AI Connect → Settings**
+* Go to **Goldnat AI Connect → Settings**
 * Enter user ID in "Block User" section
 * User cannot authenticate or use existing tokens
 
@@ -338,7 +341,7 @@ Yes! Multiple options:
 
 * **"invalid_client"** - Check client_id (use: claude-ai, chatgpt, or gemini)
 * **"invalid_grant"** - Authorization code expired or already used (codes are one-time, 10 min expiry)
-* **"access_denied"** - User is blocked (check AI Connect → Settings → Manage User Access)
+* **"access_denied"** - User is blocked (check Goldnat AI Connect → Settings → Manage User Access)
 * **"Token expired"** - Access token expired after 1 hour, use refresh token to get new access token
 * **"Rate limit exceeded"** - Wait for retry period or increase limits in Settings
 
@@ -350,15 +353,15 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 
 == Screenshots ==
 
-1. Dashboard - System status and quick access to settings
-2. Settings - Security controls, rate limits, user management
-3. Connect page - One-click prompt generator for Claude, ChatGPT, Gemini, and other AI agents
-4. AI agent in action - Live AI working on your WordPress site through the secure bridge
+1. Goldnat AI Connect dashboard - system status and quick access to settings
+2. Settings - security controls, rate limits and user management
+3. Connect page - one prompt connects Claude, ChatGPT, Gemini and other AI agents
+4. An AI agent working on your site through Goldnat AI Connect
 
 == Changelog ==
 
 = 1.2.18 - 2026-12-01 =
-* Name: the plugin is now shown as **Goldnat AI Connect** (was: GoldT WebMCP Bridge), the same name as the rest of the Goldnat AI Connect family. Only the display name changes: the plugin folder and wordpress.org address (`goldt-webmcp-bridge`), the text domain, settings, database tables, REST and OAuth addresses, tokens and tools are all unchanged. No code change.
+* Name: the plugin is now called **Goldnat AI Connect** everywhere you see it - the plugin list, the admin menu, the settings and connect pages, the /ai-connect/ page and the sign-in screen - the same name as the rest of the Goldnat AI Connect family. Only names change: the plugin folder and wordpress.org address (`goldt-webmcp-bridge`), the text domain, settings, database tables, REST and OAuth addresses, tokens and tools are all unchanged, so connected AI agents keep working.
 
 = 1.2.17 - 2026-11-29 =
 * Fix: when two add-ons register a tool with the same name, the tool list (manifest) now shows the definition that really runs - the first one registered, as the tool endpoint always did. Before, the later definition was shown while the first one ran (wordpress.listComments).
@@ -381,7 +384,7 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 == Upgrade Notice ==
 
 = 1.2.18 =
-Display name only: the plugin is now called Goldnat AI Connect. Nothing else changes - settings, tokens and connected AI agents keep working.
+New name: the plugin and its screens are now called Goldnat AI Connect. Nothing else changes - settings, tokens and connected AI agents keep working.
 
 = 1.2.16 =
 Claude (claude.ai, Desktop, mobile) and goldnat.ai can complete the OAuth sign-in with their own callback address. No other change.
@@ -391,56 +394,6 @@ Fixes a fatal error on sites where an add-on declares a confirmation tool withou
 
 = 1.2.14 =
 Confirmation requests show the user one clear sentence about what will happen, in their language; after you confirm, a repeated call from the AI agent no longer creates a second request.
-
-= 1.2.13 =
-Security update, recommended for all sites: AI Connect tokens work only on AI Connect's own endpoints; risky actions wait for your confirmation; getUsers shows only public authors; a repeated token refresh no longer disconnects the AI client.
-
-= 1.2.12 =
-Security: only users who can edit something on the site get the write scope (subscribers and customers get read-only tokens), and tools that do not declare a scope are no longer treated as read tools.
-
-= 1.2.11 =
-Security: password-protected posts no longer expose their content, and draft / private posts are no longer listed, to users who cannot read them. Adds an in-process tool gateway for other Goldnat plugins (for example the AI Assistant) and exact comment totals for paging.
-
-= 1.2.10 =
-Security: comment tools no longer show unapproved comments to users who cannot moderate comments, and negative IDs are refused instead of being turned into positive ones.
-
-= 1.2.9 =
-All AI clients can now be granted every scope the user is entitled to (never more than the user's own WordPress permissions). Existing tokens keep their scopes: re-authorize to get new scopes.
-
-= 1.2.8 =
-Adds the `admin` OAuth scope so administrator-only tools (Pro user/settings tools, WooCommerce store settings) can be used. Only administrators receive it, and existing tokens keep their scopes: re-authorize to get `admin`. Also adds the `brief` metrics section to the manifest.
-
-= 1.2.7 =
-Security: adds RFC 7009 token revocation (`auth.revocation_url` in the manifest). Revoking either token of a pair now revokes both. Upgrade recommended.
-
-= 1.2.4 =
-Reverts the plugin display name back to the original "GoldT WebMCP Bridge" (the 1.2.0 rename triggered a wp.org trademark warning). Removes the custom plugin updater (wp.org disallows self-updaters) and cleans up minor code warnings.
-
-= 1.2.3 =
-Renames the built-in master OAuth client's identifier from `webmcp-master` to `goldnat-master`. Existing tokens are migrated automatically and keep working. Only agents that hard-coded the legacy identifier in new authorize requests need to reconnect using `goldnat-master`.
-
-= 1.2.2 =
-Renames the built-in "WebMCP Master" OAuth client to "Goldnat Master" on the consent screen. Existing tokens keep working — only the display name changes. Automatic DB migration, zero-config.
-
-= 1.2.1 =
-Auto-flushes rewrite rules on plugin upgrade so /api/aiconnect-* routes stop returning the homepage after a bridge update. Also rebrands three lingering WebMCP strings to Servio Protocol and fixes a broken Documentation link.
-
-= 1.2.0 =
-Cosmetic rebrand only: renamed to "Goldnat AI Connect for WordPress" (was: "GoldT WebMCP Bridge") and protocol renamed to "Servio" (was: "WebMCP"). No code changes, no reconfiguration required — existing tokens, custom tools and AI integrations keep working.
-
-= 0.3.2 =
-Security fix: "Revoke All Tokens" button now works correctly. WordPress.org compliance improvements. Upgrade recommended.
-
-= 0.3.0 =
-New Translation Provider setting lets you choose between AI self-translate, MyMemory API, or disabled. OAuth client_id is now optional and supports fuzzy matching.
-
-= 0.2.1 =
-Critical security update: OAuth scope validation now enforced. Users must explicitly approve each permission level. WordPress.org compliance improvements.
-
-= 0.2.0 =
-Security update: OAuth 2.0 authentication now enabled. See documentation for setup guide.
-
-
 
 == External Services ==
 
@@ -459,7 +412,7 @@ If "MyMemory API" is not selected, no data is sent to any external service.
 
 == Privacy Policy ==
 
-Goldnat AI Connect for WordPress does not collect, store, or transmit any personal data to external services. All API requests are handled locally on your WordPress installation.
+Goldnat AI Connect does not collect, store, or transmit any personal data to external services. All API requests are handled locally on your WordPress installation.
 
 **Data stored locally:**
 * OAuth clients (pre-registered: claude-ai, chatgpt, gemini)

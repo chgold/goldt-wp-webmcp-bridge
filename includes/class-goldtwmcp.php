@@ -525,8 +525,8 @@ class GoldtWebMCP_Plugin {
 	 */
 	public function add_admin_menu() {
 		add_menu_page(
-			esc_html__( 'AI Connect', 'goldt-webmcp-bridge' ),
-			esc_html__( 'AI Connect', 'goldt-webmcp-bridge' ),
+			esc_html__( 'Goldnat AI Connect', 'goldt-webmcp-bridge' ),
+			esc_html__( 'Goldnat AI Connect', 'goldt-webmcp-bridge' ),
 			'manage_options',
 			'goldt-webmcp-bridge',
 			array( $this, 'admin_page' ),
@@ -558,7 +558,7 @@ class GoldtWebMCP_Plugin {
 				<p><strong>
 				<?php
 				/* translators: %s: version number */
-				printf( esc_html__( '✅ AI Connect v%s is active and ready!', 'goldt-webmcp-bridge' ), esc_html( $this->version ) );
+				printf( esc_html__( '✅ Goldnat AI Connect v%s is active and ready!', 'goldt-webmcp-bridge' ), esc_html( $this->version ) );
 				?>
 				</strong></p>
 			</div>
@@ -845,7 +845,7 @@ class GoldtWebMCP_Plugin {
 			
 			<div class="card" style="max-width: 800px; margin-top: 20px;">
 				<h3><?php esc_html_e( 'Manage User Access', 'goldt-webmcp-bridge' ); ?></h3>
-				<p><?php esc_html_e( 'Block specific users from accessing AI Connect. Blocked users cannot authenticate or use existing tokens.', 'goldt-webmcp-bridge' ); ?></p>
+				<p><?php esc_html_e( 'Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens.', 'goldt-webmcp-bridge' ); ?></p>
 				
 				<?php
 				$blacklisted_users = get_option( 'goldtwmcp_blacklisted_users', array() );

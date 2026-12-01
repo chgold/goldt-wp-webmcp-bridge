@@ -216,7 +216,7 @@ class Bearer_Auth {
 		if ( $presented && ! self::token_allowed_for_route( $route ) && ! is_wp_error( $this->oauth_server->validate_token( $presented ) ) ) {
 			return new \WP_Error(
 				'goldtwmcp_token_route_not_allowed',
-				'This AI Connect access token is valid only for the AI Connect tool endpoints of this site, not for ' . ( '' === $route ? 'this URL' : $route ) . '.',
+				'This Goldnat AI Connect access token is valid only for the Goldnat AI Connect tool endpoints of this site, not for ' . ( '' === $route ? 'this URL' : $route ) . '.',
 				array( 'status' => 403 )
 			);
 		}

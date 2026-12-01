@@ -22,7 +22,7 @@ msgstr "Goldnat AI Connect"
 
 #. Description of the plugin
 #: goldt-webmcp-bridge.php
-msgid "Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) via WebMCP with OAuth 2.0"
+msgid "Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol."
 msgstr ""
 
 #. Author of the plugin
@@ -32,15 +32,7 @@ msgstr ""
 
 #. Author URI of the plugin
 #: goldt-webmcp-bridge.php
-msgid "https://github.com/chgold"
-msgstr ""
-
-#: goldt-webmcp-bridge.php:83
-msgid "GoldT WebMCP Bridge: Missing dependencies. Please run \"composer install\" in the plugin directory."
-msgstr ""
-
-#: goldt-webmcp-bridge.php:96
-msgid "GoldT WebMCP Bridge: WooCommerce is recommended for full functionality."
+msgid "https://goldnat.ai"
 msgstr ""
 
 #: goldt-webmcp-bridge.php:108
@@ -49,14 +41,9 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:117
-#: includes/class-goldtwmcp.php:118
-msgid "AI Connect"
-msgstr ""
-
 #. translators: %s: version number
 #: includes/class-goldtwmcp.php:144
-msgid "✅ AI Connect v%s is active and ready!"
+msgid "✅ Goldnat AI Connect v%s is active and ready!"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:148
@@ -172,7 +159,7 @@ msgid "Manage User Access"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:366
-msgid "Block specific users from accessing AI Connect. Blocked users cannot authenticate or use existing tokens."
+msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
 msgstr ""
 
 #: includes/class-goldtwmcp.php:371

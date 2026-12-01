@@ -760,7 +760,7 @@ class Token_Registry {
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Cleanup audit log; intentional production logging per Token Management SPEC §5.3.
 		error_log(
 			sprintf(
-				'[GoldtWebMCP] Token cleanup: unused=%d inactive=%d expired=%d deleted=%d',
+				'[Goldnat AI Connect] Token cleanup: unused=%d inactive=%d expired=%d deleted=%d',
 				$result['unused'],
 				$result['inactive'],
 				$result['expired'],

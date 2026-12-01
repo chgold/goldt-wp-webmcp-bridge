@@ -777,7 +777,7 @@ class Confirmation {
 		$user_id = (int) \get_current_user_id();
 		$blocked = \get_option( 'goldtwmcp_blacklisted_users', array() );
 		if ( is_array( $blocked ) && in_array( $user_id, array_map( 'intval', $blocked ), true ) ) {
-			return new \WP_Error( 'access_denied', 'Your access to AI Connect has been revoked.', array( 'status' => 403 ) );
+			return new \WP_Error( 'access_denied', 'Your access to Goldnat AI Connect has been revoked.', array( 'status' => 403 ) );
 		}
 		if ( ! \GoldtWebMCP\OAuth\Scopes::user_can_use_scope( $def['required_scope'], $user_id ) ) {
 			return new \WP_Error( 'insufficient_capability', 'Your account no longer has the permissions this action needs.', array( 'status' => 403 ) );

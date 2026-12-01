@@ -268,7 +268,7 @@ class Token_Registry_Admin {
 
 		return new \WP_Error(
 			'rest_forbidden',
-			__( 'Sorry, you are not allowed to manage AI Connect tokens.', 'goldt-webmcp-bridge' ),
+			__( 'Sorry, you are not allowed to manage Goldnat AI Connect tokens.', 'goldt-webmcp-bridge' ),
 			array( 'status' => rest_authorization_required_code() )
 		);
 	}

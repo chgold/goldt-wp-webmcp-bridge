@@ -344,7 +344,7 @@ class Tools_Endpoint {
 
 		$blacklisted_users = \get_option( 'goldtwmcp_blacklisted_users', array() );
 		if ( in_array( $user_id, $blacklisted_users, true ) ) {
-			return new \WP_Error( 'access_denied', 'Your access to AI Connect has been revoked', array( 'status' => 403 ) );
+			return new \WP_Error( 'access_denied', 'Your access to Goldnat AI Connect has been revoked', array( 'status' => 403 ) );
 		}
 
 		$identifier = 'user_' . $user_id;
@@ -664,7 +664,7 @@ class Tools_Endpoint {
 		}
 
 		$lines   = array();
-		$lines[] = 'You have access to ' . $ctx['site_name'] . ' via AI Connect.';
+		$lines[] = 'You have access to ' . $ctx['site_name'] . ' via Goldnat AI Connect.';
 		$lines[] = '';
 		$lines[] = '## Add site (goldnat.ai recommended)';
 		$lines[] = 'Call servio_addSite (or webmcp_addSite for backward compat) with these parameters:';
