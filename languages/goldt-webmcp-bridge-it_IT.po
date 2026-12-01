@@ -5,8 +5,8 @@ msgstr ""
 "Language: it_IT
 "Content-Transfer-Encoding: 8bit\n"
 
-msgid "GoldT WebMCP Bridge"
-msgstr "Ponte WebMCP GoldT"
+msgid "Goldnat AI Connect"
+msgstr "Goldnat AI Connect"
 
 msgid "Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) via WebMCP with OAuth 2.0"
 msgstr "Bridge per 8 agenti AI (Claude, ChatGPT, Grok, altri) tramite WebMCP con OAuth 2.0"

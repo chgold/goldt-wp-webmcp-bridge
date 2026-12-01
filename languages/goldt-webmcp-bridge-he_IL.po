@@ -6,8 +6,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "GoldT WebMCP Bridge"
-msgstr "גשר WebMCP של GoldT"
+msgid "Goldnat AI Connect"
+msgstr "Goldnat AI Connect"
 
 msgid "Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) via WebMCP with OAuth 2.0"
 msgstr "גשר עבור 8 סוכני בינה מלאכותית (Claude, ChatGPT, Grok ועוד) דרך WebMCP עם OAuth 2.0"

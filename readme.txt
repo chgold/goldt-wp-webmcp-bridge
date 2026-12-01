@@ -1,10 +1,10 @@
-=== GoldT WebMCP Bridge ===
+=== Goldnat AI Connect ===
 Contributors: chagold
 Tags: ai, servio, rest-api, oauth, ai-agent
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.17
+Stable tag: 1.2.18
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -12,7 +12,7 @@ Bridge for 8 AI agents (Claude, ChatGPT, Grok, more) — powered by the Servio P
 
 == Description ==
 
-**GoldT WebMCP Bridge** (also branded as **Goldnat AI Connect**) enables AI agents to interact with your site through secure OAuth 2.0 authentication using the Servio Protocol.
+**Goldnat AI Connect** (formerly GoldT WebMCP Bridge; the plugin slug `goldt-webmcp-bridge` is unchanged) enables AI agents to interact with your site through secure OAuth 2.0 authentication using the Servio Protocol.
 
 Perfect for AI-powered customer support, automated content analysis, intelligent search, and custom AI integrations.
 
@@ -357,6 +357,9 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 
 == Changelog ==
 
+= 1.2.18 - 2026-12-01 =
+* Name: the plugin is now shown as **Goldnat AI Connect** (was: GoldT WebMCP Bridge), the same name as the rest of the Goldnat AI Connect family. Only the display name changes: the plugin folder and wordpress.org address (`goldt-webmcp-bridge`), the text domain, settings, database tables, REST and OAuth addresses, tokens and tools are all unchanged. No code change.
+
 = 1.2.17 - 2026-11-29 =
 * Fix: when two add-ons register a tool with the same name, the tool list (manifest) now shows the definition that really runs - the first one registered, as the tool endpoint always did. Before, the later definition was shown while the first one ran (wordpress.listComments).
 * Security (SEC-25): the read tools now hide what WordPress itself hides. getMedia, listMedia and searchMedia no longer show an image or file attached to a draft or private post the user may not read (same rule as the WordPress REST API). getMenus shows menus that are not placed in the theme only to users who may edit menus, and drops menu items that point to content the user may not read. getSiteInfo shows the PHP version only to users who may see Site Health.
@@ -592,6 +595,9 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 * 5 WordPress core tools
 
 == Upgrade Notice ==
+
+= 1.2.18 =
+Display name only: the plugin is now called Goldnat AI Connect. Nothing else changes - settings, tokens and connected AI agents keep working.
 
 = 1.2.16 =
 Claude (claude.ai, Desktop, mobile) and goldnat.ai can complete the OAuth sign-in with their own callback address. No other change.

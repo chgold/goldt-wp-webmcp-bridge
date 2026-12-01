@@ -17,8 +17,8 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: goldt-webmcp-bridge.php
-msgid "GoldT WebMCP Bridge"
-msgstr ""
+msgid "Goldnat AI Connect"
+msgstr "Goldnat AI Connect"
 
 #. Description of the plugin
 #: goldt-webmcp-bridge.php
