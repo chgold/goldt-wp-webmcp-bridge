@@ -402,13 +402,18 @@ class Manifest {
 				'user_text'           => 'summary (one sentence for the user, in the user\'s language) and user_message; "message" is for the agent only',
 				'duplicates'          => 'a pending request is reused; after the user confirmed, the same call returns the stored result (confirmation.already_executed) instead of a new request; "confirmation_new": true asks again on purpose',
 				'autonomy'            => 'per-user, per-tool, per-client grant, revocable by the user',
+				'ttl_seconds'         => Confirmation::DEFAULT_TTL,
+				'confirm_page'        => Confirmation::page_url(),
 				'tools'               => array_map(
 					static function ( $t ) {
 						return $t['name'];
 					},
 					$gated
 				),
-			);
+				// Confirmation v2 (1.3.0): inline approval + grant tokens for a SIGNED client
+				// runtime (headers only). Same shape as the XenForo core.
+				'version'             => 2,
+			) + Grant_Policy::manifest_block();
 		}
 
 		// Add resources if registered.

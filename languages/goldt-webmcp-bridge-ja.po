@@ -2,7 +2,8 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language: ja
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Language: ja\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Goldnat AI Connect"
@@ -263,3 +264,317 @@ msgstr "重要："
 msgid "This code expires in 10 minutes and can only be used once."
 msgstr "このコードは 10 分で有効期限が切れ、1 回しか使用できません。"
 
+msgid "AI permissions"
+msgstr "AI の許可"
+
+msgid "Actions that delete things or move money always need the user's own approval. Here you decide whether users may tell an AI app to stop asking for a while. A permission never lets an app do more than the user's own account may do."
+msgstr "何かを削除する操作やお金を動かす操作には、必ずユーザー本人の承認が必要です。ここでは、ユーザーが AI アプリに「しばらく確認しなくてよい」と伝えられるかどうかを決めます。許可があっても、アプリはユーザー自身のアカウントでできること以上のことはできません。"
+
+msgid "Emergency stop"
+msgstr "緊急停止"
+
+msgid "Pause every permission now: each action asks the user again. Nothing is deleted."
+msgstr "すべての許可を今すぐ一時停止します。どの操作もユーザーにもう一度確認します。何も削除されません。"
+
+msgid "New permissions"
+msgstr "新しい許可"
+
+msgid "Users may give new permissions (\"approve and remember\")."
+msgstr "ユーザーは新しい許可を出せます（「承認して記憶する」）。"
+
+msgid "All hard-to-undo actions"
+msgstr "元に戻しにくいすべての操作"
+
+msgid "Allow one permission for all hard-to-undo actions. Money actions are always approved one action at a time."
+msgstr "元に戻しにくいすべての操作をまとめて 1 つの許可で認めます。お金に関わる操作は、必ず 1 件ずつ承認します。"
+
+msgid "Until removed"
+msgstr "削除するまで"
+
+msgid "Allow permissions without an end date (\"until I remove it\"). Switching this off pauses the existing ones at once."
+msgstr "終了日のない許可を認めます（「自分で削除するまで」）。これをオフにすると、今ある許可はすぐに一時停止されます。"
+
+msgid "E-mail"
+msgstr "メール"
+
+msgid "Also e-mail the user about every new permission (a notice in the dashboard is always shown)."
+msgstr "新しい許可が出るたびに、ユーザーにメールでも知らせます（ダッシュボードの通知は常に表示されます）。"
+
+msgid "Who may give permissions"
+msgstr "許可を出せる人"
+
+msgid "Users in these roles hold the capability goldtwmcp_standing_grant. Everyone else approves every action each time."
+msgstr "これらの権限グループのユーザーは goldtwmcp_standing_grant の権限を持ちます。それ以外の人は、毎回すべての操作を承認します。"
+
+msgid "Actions that always ask"
+msgstr "必ず確認する操作"
+
+msgid "Tool names, one per line (module.* covers a whole module). No permission can cover them."
+msgstr "ツール名を 1 行に 1 つずつ入力します（module.* はモジュール全体が対象）。どの許可でもこれらは対象にできません。"
+
+msgid "Trusted AI apps"
+msgstr "信頼できる AI アプリ"
+
+msgid "Apps that may show the approval inside the app itself. An app is recognised only by the digital signature of its requests, never by a name it states. Empty = users approve on this site only."
+msgstr "アプリの中で承認画面を表示できるアプリです。アプリはリクエストの電子署名だけで判別し、アプリが名乗る名前では判別しません。空欄 = ユーザーはこのサイト上でのみ承認します。"
+
+msgid "Refused request signatures (latest)"
+msgstr "拒否されたリクエスト署名（最新）"
+
+msgid "[%s] An AI app may now act without asking you"
+msgstr "[%s] AI アプリが確認なしで操作できるようになりました"
+
+msgid "If this was not you, remove the permission now:"
+msgstr "心当たりがない場合は、今すぐ許可を削除してください:"
+
+msgid "%s may now run every hard-to-undo action without asking you."
+msgstr "%s は、元に戻しにくいすべての操作を確認なしで実行できるようになりました。"
+
+msgid "%1$s may now run %2$s without asking you."
+msgstr "%1$s は、%2$s を確認なしで実行できるようになりました。"
+
+msgid "Allowed. Copy this one-time code into the app (valid for 5 minutes): %s"
+msgstr "許可しました。この 1 回限りのコードをアプリに入力してください（5 分間有効）: %s"
+
+msgid "Not allowed. Nothing was changed."
+msgstr "許可しませんでした。何も変更されていません。"
+
+msgid "This permission request cannot be used (%s). Nothing was changed."
+msgstr "この許可リクエストは使えません（%s）。何も変更されていません。"
+
+msgid "New AI permission"
+msgstr "新しい AI の許可"
+
+msgid "Manage permissions"
+msgstr "許可を管理"
+
+msgid "%d new AI permission"
+msgid_plural "%d new AI permissions"
+msgstr[0] "新しい AI の許可が %d 件あります"
+
+msgid "My AI apps' permissions"
+msgstr "自分の AI アプリの許可"
+
+msgid "If this was not you, remove it below."
+msgstr "心当たりがない場合は、下で削除してください。"
+
+msgid "These AI apps may run the listed actions on your account without asking you each time. They can never do more than your own account may do. Remove a permission at any time: the next request asks you again."
+msgstr "これらの AI アプリは、一覧にある操作をあなたのアカウントで毎回確認せずに実行できます。あなた自身のアカウントでできること以上のことはできません。許可はいつでも削除できます。削除すると、次のリクエストからまた確認されます。"
+
+msgid "The site administrator has paused all permissions: every action asks you again for now."
+msgstr "サイト管理者がすべての許可を一時停止しました。今はどの操作も、もう一度あなたに確認します。"
+
+msgid "Your account may not give standing permissions on this site, so every action asks you each time."
+msgstr "あなたのアカウントはこのサイトで継続的な許可を出せないため、どの操作も毎回あなたに確認します。"
+
+msgid "Permission request from an AI app"
+msgstr "AI アプリからの許可リクエスト"
+
+msgid "%s asks to run every hard-to-undo action on your account without asking you each time."
+msgstr "%s が、元に戻しにくいすべての操作を、あなたのアカウントで毎回確認せずに実行することを求めています。"
+
+msgid "%1$s asks to run %2$s on your account without asking you each time."
+msgstr "%1$s が、%2$s をあなたのアカウントで毎回確認せずに実行することを求めています。"
+
+msgid "You can remove it at any time on your permissions page. It never lets the app do more than your own account may do."
+msgstr "許可のページでいつでも削除できます。許可があっても、アプリはあなた自身のアカウントでできること以上のことはできません。"
+
+msgid "Allow"
+msgstr "許可する"
+
+msgid "Don't allow"
+msgstr "許可しない"
+
+msgid "This time only"
+msgstr "今回のみ"
+
+msgid "For 1 hour"
+msgstr "1 時間"
+
+msgid "Until the end of today"
+msgstr "今日の終わりまで"
+
+msgid "For this conversation (24 hours at most)"
+msgstr "この会話の間（最長 24 時間）"
+
+msgid "Until I remove it"
+msgstr "自分で削除するまで"
+
+msgid "Permission saved. You can remove it at any time on your permissions page."
+msgstr "許可を保存しました。許可のページでいつでも削除できます。"
+
+msgid "The action ran, but the permission was not saved: it is not allowed for this action or for your account."
+msgstr "操作は実行されましたが、許可は保存されませんでした。この操作またはあなたのアカウントでは認められていません。"
+
+msgid "%d other waiting request was approved and ran as well."
+msgid_plural "%d other waiting requests were approved and ran as well."
+msgstr[0] "待機中だったほかのリクエスト %d 件も承認され、実行されました。"
+
+msgid "Remember my approval for %s:"
+msgstr "%s への承認を記憶する:"
+
+msgid "Only this action"
+msgstr "この操作のみ"
+
+msgid "All hard-to-undo actions (never money actions)"
+msgstr "元に戻しにくいすべての操作（お金に関わる操作は対象外）"
+
+msgid "Also apply to the other waiting requests this rule covers"
+msgstr "このルールが当てはまる、ほかの待機中のリクエストにも適用する"
+
+msgid "May run without asking"
+msgstr "確認なしで実行できる操作"
+
+msgid "Until"
+msgstr "期限"
+
+msgid "Used"
+msgstr "使用"
+
+msgid "paused by the site administrator"
+msgstr "サイト管理者が一時停止中"
+
+msgid "held by the app only"
+msgstr "アプリ側のみで保持"
+
+msgid "Run the action “%s”"
+msgstr "操作「%s」を実行"
+
+msgid "%s — nothing has been done yet. Open the link, check the details and approve or decline."
+msgstr "%s — まだ何も実行されていません。リンクを開いて内容を確認し、承認または拒否してください。"
+
+msgid "AI actions awaiting your confirmation"
+msgstr "あなたの確認を待っている AI の操作"
+
+msgid "AI actions"
+msgstr "AI の操作"
+
+msgid "Confirmations must be made by you in your own signed-in browser session."
+msgstr "確認は、あなた自身がログイン中のブラウザーで行う必要があります。"
+
+msgid "This action does not belong to you."
+msgstr "この操作はあなたのものではありません。"
+
+msgid "%d AI action is waiting for your confirmation."
+msgid_plural "%d AI actions are waiting for your confirmation."
+msgstr[0] "%d 件の AI の操作があなたの確認を待っています。"
+
+msgid "Review"
+msgstr "確認する"
+
+msgid "Unknown action, or it belongs to another account."
+msgstr "不明な操作か、別のアカウントの操作です。"
+
+msgid "An AI agent connected to your account asked to run these actions. Nothing has happened yet: each one runs only if you confirm it here."
+msgstr "あなたのアカウントに接続された AI エージェントが、これらの操作の実行を求めています。まだ何も起きていません。ここであなたが確認した操作だけが実行されます。"
+
+msgid "Nothing is waiting."
+msgstr "待機中のものはありません。"
+
+msgid "Risk"
+msgstr "リスク"
+
+msgid "Agent"
+msgstr "エージェント"
+
+msgid "Expires (UTC)"
+msgstr "有効期限 (UTC)"
+
+msgid "Confirmed. The action ran once."
+msgstr "確認しました。操作は 1 回実行されました。"
+
+msgid "Confirmed, but the action failed. See the result below."
+msgstr "確認しましたが、操作は失敗しました。下の結果をご覧ください。"
+
+msgid "Rejected. The action will not run."
+msgstr "拒否しました。操作は実行されません。"
+
+msgid "This action was already decided or has expired."
+msgstr "この操作はすでに決定済みか、期限が切れています。"
+
+msgid "Permission removed. The agent must ask you again."
+msgstr "許可を削除しました。エージェントはもう一度あなたに確認する必要があります。"
+
+msgid "That permission was not found."
+msgstr "その許可は見つかりませんでした。"
+
+msgid "Nothing has been done yet. It runs once, only if you confirm it below."
+msgstr "まだ何も実行されていません。下で確認した場合にのみ、1 回だけ実行されます。"
+
+msgid "Requested by"
+msgstr "リクエスト元"
+
+msgid "Requested (UTC)"
+msgstr "リクエスト日時 (UTC)"
+
+msgid "Status"
+msgstr "状態"
+
+msgid "Technical details"
+msgstr "技術的な詳細"
+
+msgid "Result"
+msgstr "結果"
+
+msgid "Confirm and run"
+msgstr "確認して実行"
+
+msgid "Reject"
+msgstr "拒否"
+
+msgid "Money - this moves or records money"
+msgstr "お金 - お金を動かす、または記録します"
+
+msgid "Hard to undo - this deletes or changes something important"
+msgstr "元に戻しにくい - 大事なものを削除または変更します"
+
+msgid "Waiting for your decision"
+msgstr "あなたの判断を待っています"
+
+msgid "Running now"
+msgstr "実行中"
+
+msgid "Confirmed by you - it ran once"
+msgstr "あなたが確認 - 1 回実行されました"
+
+msgid "Confirmed by you - it ran once and failed"
+msgstr "あなたが確認 - 1 回実行され、失敗しました"
+
+msgid "Rejected by you - it did not run"
+msgstr "あなたが拒否 - 実行されませんでした"
+
+msgid "Expired - it did not run"
+msgstr "期限切れ - 実行されませんでした"
+
+msgid "What will happen"
+msgstr "実行される内容"
+
+msgid "Yes"
+msgstr "はい"
+
+msgid "No"
+msgstr "いいえ"
+
+msgid "Agents you let act without asking"
+msgstr "確認なしでの操作を許可したエージェント"
+
+msgid "None. Every action above needs your confirmation."
+msgstr "ありません。上のすべての操作にあなたの確認が必要です。"
+
+msgid "Since (UTC)"
+msgstr "開始 (UTC)"
+
+msgid "Remove"
+msgstr "削除"
+
+msgid "Recent activity"
+msgstr "最近のアクティビティ"
+
+msgid "When (UTC)"
+msgstr "日時 (UTC)"
+
+msgid "Event"
+msgstr "イベント"
+
+msgid "Tool"
+msgstr "ツール"

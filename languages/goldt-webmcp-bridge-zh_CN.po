@@ -2,7 +2,8 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language: zh_CN
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Language: zh_CN\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Goldnat AI Connect"
@@ -263,3 +264,317 @@ msgstr "重要的："
 msgid "This code expires in 10 minutes and can only be used once."
 msgstr "此优惠码将在10分钟后过期，且只能使用一次。"
 
+msgid "AI permissions"
+msgstr "AI 权限"
+
+msgid "Actions that delete things or move money always need the user's own approval. Here you decide whether users may tell an AI app to stop asking for a while. A permission never lets an app do more than the user's own account may do."
+msgstr "删除内容或转移资金的操作始终需要用户本人批准。您可以在这里决定，用户能否让 AI 应用在一段时间内不再询问。权限绝不会让应用做超出用户自己账户权限的事。"
+
+msgid "Emergency stop"
+msgstr "紧急停止"
+
+msgid "Pause every permission now: each action asks the user again. Nothing is deleted."
+msgstr "立即暂停所有权限：每个操作都会重新询问用户。不会删除任何内容。"
+
+msgid "New permissions"
+msgstr "新权限"
+
+msgid "Users may give new permissions (\"approve and remember\")."
+msgstr "用户可以授予新权限（“批准并记住”）。"
+
+msgid "All hard-to-undo actions"
+msgstr "所有难以撤销的操作"
+
+msgid "Allow one permission for all hard-to-undo actions. Money actions are always approved one action at a time."
+msgstr "允许用一个权限涵盖所有难以撤销的操作。涉及资金的操作始终逐个批准。"
+
+msgid "Until removed"
+msgstr "直到移除"
+
+msgid "Allow permissions without an end date (\"until I remove it\"). Switching this off pauses the existing ones at once."
+msgstr "允许没有结束日期的权限（“直到我移除”）。关闭此项会立即暂停现有的这类权限。"
+
+msgid "E-mail"
+msgstr "电子邮件"
+
+msgid "Also e-mail the user about every new permission (a notice in the dashboard is always shown)."
+msgstr "每次有新权限时也给用户发电子邮件（仪表盘中的通知始终会显示）。"
+
+msgid "Who may give permissions"
+msgstr "谁可以授予权限"
+
+msgid "Users in these roles hold the capability goldtwmcp_standing_grant. Everyone else approves every action each time."
+msgstr "这些角色的用户拥有 goldtwmcp_standing_grant 能力。其他所有人每次都要批准每个操作。"
+
+msgid "Actions that always ask"
+msgstr "始终询问的操作"
+
+msgid "Tool names, one per line (module.* covers a whole module). No permission can cover them."
+msgstr "工具名称，每行一个（module.* 涵盖整个模块）。任何权限都不能涵盖它们。"
+
+msgid "Trusted AI apps"
+msgstr "受信任的 AI 应用"
+
+msgid "Apps that may show the approval inside the app itself. An app is recognised only by the digital signature of its requests, never by a name it states. Empty = users approve on this site only."
+msgstr "可以在应用内显示批准界面的应用。只通过请求的数字签名识别应用，绝不通过它自称的名称识别。留空 = 用户只能在本站批准。"
+
+msgid "Refused request signatures (latest)"
+msgstr "被拒绝的请求签名（最新）"
+
+msgid "[%s] An AI app may now act without asking you"
+msgstr "[%s] 一个 AI 应用现在可以不经询问就执行操作"
+
+msgid "If this was not you, remove the permission now:"
+msgstr "如果不是您本人操作，请立即移除该权限："
+
+msgid "%s may now run every hard-to-undo action without asking you."
+msgstr "%s 现在可以不经询问就执行所有难以撤销的操作。"
+
+msgid "%1$s may now run %2$s without asking you."
+msgstr "%1$s 现在可以不经询问就执行 %2$s。"
+
+msgid "Allowed. Copy this one-time code into the app (valid for 5 minutes): %s"
+msgstr "已允许。请将这个一次性代码复制到应用中（5 分钟内有效）：%s"
+
+msgid "Not allowed. Nothing was changed."
+msgstr "未允许。没有任何更改。"
+
+msgid "This permission request cannot be used (%s). Nothing was changed."
+msgstr "此权限请求无法使用（%s）。没有任何更改。"
+
+msgid "New AI permission"
+msgstr "新的 AI 权限"
+
+msgid "Manage permissions"
+msgstr "管理权限"
+
+msgid "%d new AI permission"
+msgid_plural "%d new AI permissions"
+msgstr[0] "%d 个新的 AI 权限"
+
+msgid "My AI apps' permissions"
+msgstr "我的 AI 应用的权限"
+
+msgid "If this was not you, remove it below."
+msgstr "如果不是您本人操作，请在下方移除。"
+
+msgid "These AI apps may run the listed actions on your account without asking you each time. They can never do more than your own account may do. Remove a permission at any time: the next request asks you again."
+msgstr "这些 AI 应用可以在您的账户上执行所列操作，不必每次都询问您。它们绝不能做超出您自己账户权限的事。您可以随时移除权限：下一次请求会重新询问您。"
+
+msgid "The site administrator has paused all permissions: every action asks you again for now."
+msgstr "站点管理员已暂停所有权限：目前每个操作都会重新询问您。"
+
+msgid "Your account may not give standing permissions on this site, so every action asks you each time."
+msgstr "您的账户不能在本站授予长期权限，因此每个操作每次都会询问您。"
+
+msgid "Permission request from an AI app"
+msgstr "来自 AI 应用的权限请求"
+
+msgid "%s asks to run every hard-to-undo action on your account without asking you each time."
+msgstr "%s 请求在您的账户上执行所有难以撤销的操作，不必每次都询问您。"
+
+msgid "%1$s asks to run %2$s on your account without asking you each time."
+msgstr "%1$s 请求在您的账户上执行 %2$s，不必每次都询问您。"
+
+msgid "You can remove it at any time on your permissions page. It never lets the app do more than your own account may do."
+msgstr "您可以随时在权限页面移除它。它绝不会让应用做超出您自己账户权限的事。"
+
+msgid "Allow"
+msgstr "允许"
+
+msgid "Don't allow"
+msgstr "不允许"
+
+msgid "This time only"
+msgstr "仅此一次"
+
+msgid "For 1 hour"
+msgstr "1 小时"
+
+msgid "Until the end of today"
+msgstr "到今天结束"
+
+msgid "For this conversation (24 hours at most)"
+msgstr "本次对话期间（最多 24 小时）"
+
+msgid "Until I remove it"
+msgstr "直到我移除"
+
+msgid "Permission saved. You can remove it at any time on your permissions page."
+msgstr "权限已保存。您可以随时在权限页面移除它。"
+
+msgid "The action ran, but the permission was not saved: it is not allowed for this action or for your account."
+msgstr "操作已执行，但权限未保存：此操作或您的账户不允许使用该权限。"
+
+msgid "%d other waiting request was approved and ran as well."
+msgid_plural "%d other waiting requests were approved and ran as well."
+msgstr[0] "另外 %d 个等待中的请求也已批准并执行。"
+
+msgid "Remember my approval for %s:"
+msgstr "记住我对 %s 的批准："
+
+msgid "Only this action"
+msgstr "仅此操作"
+
+msgid "All hard-to-undo actions (never money actions)"
+msgstr "所有难以撤销的操作（绝不包括涉及资金的操作）"
+
+msgid "Also apply to the other waiting requests this rule covers"
+msgstr "同时应用于此规则涵盖的其他等待中的请求"
+
+msgid "May run without asking"
+msgstr "可以不经询问就执行"
+
+msgid "Until"
+msgstr "截止时间"
+
+msgid "Used"
+msgstr "使用情况"
+
+msgid "paused by the site administrator"
+msgstr "已被站点管理员暂停"
+
+msgid "held by the app only"
+msgstr "仅由应用保存"
+
+msgid "Run the action “%s”"
+msgstr "执行操作“%s”"
+
+msgid "%s — nothing has been done yet. Open the link, check the details and approve or decline."
+msgstr "%s — 尚未执行任何操作。请打开链接，查看详情，然后批准或拒绝。"
+
+msgid "AI actions awaiting your confirmation"
+msgstr "等待您确认的 AI 操作"
+
+msgid "AI actions"
+msgstr "AI 操作"
+
+msgid "Confirmations must be made by you in your own signed-in browser session."
+msgstr "确认必须由您本人在已登录的浏览器中完成。"
+
+msgid "This action does not belong to you."
+msgstr "此操作不属于您。"
+
+msgid "%d AI action is waiting for your confirmation."
+msgid_plural "%d AI actions are waiting for your confirmation."
+msgstr[0] "%d 个 AI 操作正在等待您确认。"
+
+msgid "Review"
+msgstr "查看"
+
+msgid "Unknown action, or it belongs to another account."
+msgstr "未知操作，或者它属于其他账户。"
+
+msgid "An AI agent connected to your account asked to run these actions. Nothing has happened yet: each one runs only if you confirm it here."
+msgstr "连接到您账户的 AI 代理请求执行这些操作。目前什么都没有发生：只有您在这里确认后，操作才会执行。"
+
+msgid "Nothing is waiting."
+msgstr "没有等待中的操作。"
+
+msgid "Risk"
+msgstr "风险"
+
+msgid "Agent"
+msgstr "代理"
+
+msgid "Expires (UTC)"
+msgstr "到期时间 (UTC)"
+
+msgid "Confirmed. The action ran once."
+msgstr "已确认。操作已执行一次。"
+
+msgid "Confirmed, but the action failed. See the result below."
+msgstr "已确认，但操作失败。请查看下方的结果。"
+
+msgid "Rejected. The action will not run."
+msgstr "已拒绝。操作不会执行。"
+
+msgid "This action was already decided or has expired."
+msgstr "此操作已有决定或已过期。"
+
+msgid "Permission removed. The agent must ask you again."
+msgstr "权限已移除。代理必须重新询问您。"
+
+msgid "That permission was not found."
+msgstr "未找到该权限。"
+
+msgid "Nothing has been done yet. It runs once, only if you confirm it below."
+msgstr "尚未执行任何操作。只有您在下方确认后，它才会执行一次。"
+
+msgid "Requested by"
+msgstr "请求方"
+
+msgid "Requested (UTC)"
+msgstr "请求时间 (UTC)"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Technical details"
+msgstr "技术详情"
+
+msgid "Result"
+msgstr "结果"
+
+msgid "Confirm and run"
+msgstr "确认并执行"
+
+msgid "Reject"
+msgstr "拒绝"
+
+msgid "Money - this moves or records money"
+msgstr "资金 - 这会转移或记录资金"
+
+msgid "Hard to undo - this deletes or changes something important"
+msgstr "难以撤销 - 这会删除或更改重要内容"
+
+msgid "Waiting for your decision"
+msgstr "等待您的决定"
+
+msgid "Running now"
+msgstr "正在执行"
+
+msgid "Confirmed by you - it ran once"
+msgstr "您已确认 - 已执行一次"
+
+msgid "Confirmed by you - it ran once and failed"
+msgstr "您已确认 - 已执行一次但失败"
+
+msgid "Rejected by you - it did not run"
+msgstr "您已拒绝 - 未执行"
+
+msgid "Expired - it did not run"
+msgstr "已过期 - 未执行"
+
+msgid "What will happen"
+msgstr "将会发生什么"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "No"
+msgstr "否"
+
+msgid "Agents you let act without asking"
+msgstr "您允许不经询问就执行操作的代理"
+
+msgid "None. Every action above needs your confirmation."
+msgstr "无。上面的每个操作都需要您确认。"
+
+msgid "Since (UTC)"
+msgstr "开始时间 (UTC)"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Recent activity"
+msgstr "最近活动"
+
+msgid "When (UTC)"
+msgstr "时间 (UTC)"
+
+msgid "Event"
+msgstr "事件"
+
+msgid "Tool"
+msgstr "工具"

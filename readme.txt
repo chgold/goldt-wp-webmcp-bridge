@@ -4,7 +4,7 @@ Tags: ai, servio, rest-api, oauth, ai-agent
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.18
+Stable tag: 1.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -360,28 +360,25 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 
 == Changelog ==
 
+= 1.3.0 - 2026-12-09 =
+* New: "Approve and remember". When an AI agent asks to run an action that deletes something or moves money, the user can approve it for this time only, for 1 hour, until the end of today, or until they remove it - for this action only, or for all hard-to-undo actions. Money actions can only be remembered one action at a time. A permission never lets an agent do more than the user's own account may do.
+* New page "My AI apps' permissions" (Users / Profile > AI actions): every permission with its app, scope, end time and last use, and a Remove button. Every new permission shows a notice in the dashboard and the admin bar (optional e-mail). "Also apply to the other waiting requests" approves the waiting requests the new rule covers.
+* New settings page Goldnat AI Connect > AI permissions: emergency stop, new permissions on/off, "all hard-to-undo actions" on/off, "until removed" on/off, actions that always ask, roles that may give permissions (capability `goldtwmcp_standing_grant`, default: administrators), trusted AI apps.
+* New: approval inside a trusted AI app (goldnat). The app is recognised only by an Ed25519 signature on each request (`servio-runtime-v1`: pinned public key, refreshed from https://goldnat.ai/api/servio/runtime-keys.json, 300 s clock window, replay protection) - never by a client id. A signed request gets a one-time confirm secret in a response header; approve / decline and "remember" travel in headers the AI model never sees; a grant token works only on signed requests. Other apps keep the link to the confirm page, unchanged.
+* Manifest: `confirmation.version` 2 with `inline`, `runtime_signature` and `grants`. New REST routes `/grants` and `/grants/revoke` (signed requests only).
+* Changed: permissions given in 1.2.13-1.2.18 keep working for users whose role may give permissions (default: administrators); for other roles every action asks again until the site owner adds the role.
+* Database: confirmation schema 1.2.0 (added automatically). Tests: tests/confirmation-v2-regression.php.
+
 = 1.2.18 - 2026-12-01 =
 * Name: the plugin is now called **Goldnat AI Connect** everywhere you see it - the plugin list, the admin menu, the settings and connect pages, the /ai-connect/ page and the sign-in screen - the same name as the rest of the Goldnat AI Connect family. Only names change: the plugin folder and wordpress.org address (`goldt-webmcp-bridge`), the text domain, settings, database tables, REST and OAuth addresses, tokens and tools are all unchanged, so connected AI agents keep working.
 
-= 1.2.17 - 2026-11-29 =
-* Fix: when two add-ons register a tool with the same name, the tool list (manifest) now shows the definition that really runs - the first one registered, as the tool endpoint always did. Before, the later definition was shown while the first one ran (wordpress.listComments).
-* Security (SEC-25): the read tools now hide what WordPress itself hides. getMedia, listMedia and searchMedia no longer show an image or file attached to a draft or private post the user may not read (same rule as the WordPress REST API). getMenus shows menus that are not placed in the theme only to users who may edit menus, and drops menu items that point to content the user may not read. getSiteInfo shows the PHP version only to users who may see Site Health.
-* Tests: tests/sec25-view-checks.php.
-
-= 1.2.16 - 2026-11-20 =
-* OAuth: the built-in client `claude-ai` now also accepts Claude's official callback URL `https://claude.ai/api/mcp/auth_callback` (claude.ai, Claude Desktop and mobile), and `goldnat-master` accepts `https://goldnat.ai/oauth/callback`. Until now every built-in client accepted only the copy-the-code flow (`urn:ietf:wg:oauth:2.0:oob`), so a client that sends the user back to its own site was refused.
-* Fix: after the user clicked Approve (or Deny), a client on another site never got its answer - WordPress' safe redirect allows only this site's own address, so the browser landed in wp-admin and the one-time code was lost. The browser now goes to the client's registered address (and only to it, after the exact check).
-* Nothing is removed: the copy-the-code flow keeps working, URLs an administrator added stay, the other built-in clients are unchanged, and the address must still match exactly - any other URL is refused as before.
-* Database: OAuth schema 2.0.10 (added automatically on update).
-
-= 1.2.15 - 2026-11-20 =
-* Fix: a fatal error ("Cannot use object of type stdClass as array") when an add-on registers a tool that needs the user's confirmation and declares its arguments as an object (for example `'properties' => (object) array()` for a tool without arguments, so the manifest shows `{}`). 1.2.14 assumed an array; on such a site every request that built the tool list stopped with the error. Both shapes now work, and the add-on's own tool definition is no longer changed while the `confirm` argument is removed.
-* Tests: tests/unit/ConfirmationSchemaTest.php (PHPUnit, both shapes of `properties`).
-
 = Earlier versions =
-* The changelog of version 1.2.14 and earlier is in changelog.txt, included with the plugin.
+* The changelog of version 1.2.17 and earlier is in changelog.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+New: "approve and remember" for actions that need your approval, a page to see and remove those permissions, and approval inside the goldnat app. By default only administrators may give permissions (Goldnat AI Connect > AI permissions).
 
 = 1.2.18 =
 New name: the plugin and its screens are now called Goldnat AI Connect. Nothing else changes - settings, tokens and connected AI agents keep working.

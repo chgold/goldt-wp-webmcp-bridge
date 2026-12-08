@@ -115,6 +115,8 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/core/class-manifest.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-rate-limiter.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-confirmation.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-grant-policy.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-runtime-signature.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-module-base.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-core-module.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-translation-module.php';
@@ -134,6 +136,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-token-registry-admin.php';
 		require_once GOLDTWMCP_PATH . 'includes/user/class-my-tokens-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/user/class-confirmation-page.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-grant-settings.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-info-page.php';
 	}
 
@@ -258,6 +261,10 @@ class GoldtWebMCP_Plugin {
 		$confirmation_page = new \GoldtWebMCP\User\Confirmation_Page();
 		$confirmation_page->init();
 		add_action( 'goldtwmcp_token_cleanup_cron', array( '\GoldtWebMCP\Core\Confirmation', 'cleanup' ) );
+		// Confirmation v2 (1.3.0): the capability to give standing grants + the site's switches.
+		add_filter( 'user_has_cap', array( '\GoldtWebMCP\Core\Grant_Policy', 'filter_user_has_cap' ), 10, 4 );
+		$grant_settings = new \GoldtWebMCP\Admin\Grant_Settings();
+		$grant_settings->init();
 
 		$info_page = new \GoldtWebMCP\Core\Info_Page();
 		$info_page->init();
@@ -419,6 +426,10 @@ class GoldtWebMCP_Plugin {
 		// Execute via the tools endpoint.
 		// Must set the raw JSON body + Content-Type so that execute_tool()'s
 		// $request->get_json_params() returns the tool arguments correctly.
+		// 1.3.0: a signed runtime signs the body exactly as it was sent, so the signature is
+		// checked against the raw bytes of this request (not the re-encoded arguments below).
+		\GoldtWebMCP\Core\Runtime_Signature::set_raw_body( 'POST' === $method ? (string) $raw_body : '' );
+
 		$request = new \WP_REST_Request( 'POST', '/goldt-webmcp-bridge/v1/tools/' . $tool_name );
 		$request->set_body( wp_json_encode( $params ) );
 		$request->set_header( 'Content-Type', 'application/json' );
@@ -440,6 +451,15 @@ class GoldtWebMCP_Plugin {
 		}
 
 		$data = ( $result instanceof \WP_REST_Response ) ? $result->get_data() : $result;
+		// Confirmation v2 (1.3.0): the one-time confirm secret, a new grant token and the grant
+		// status travel in response headers only (never in the JSON body).
+		if ( $result instanceof \WP_REST_Response && ! headers_sent() ) {
+			foreach ( $result->get_headers() as $header_name => $header_value ) {
+				if ( 0 === stripos( (string) $header_name, 'X-Servio-' ) || 'cache-control' === strtolower( (string) $header_name ) ) {
+					header( $header_name . ': ' . preg_replace( '/[\r\n]+/', '', (string) $header_value ) );
+				}
+			}
+		}
 		// 202 = waiting for the user's confirmation (confirmation flow, 1.2.13).
 		status_header( ( $result instanceof \WP_REST_Response ) ? (int) $result->get_status() : 200 );
 		echo wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );

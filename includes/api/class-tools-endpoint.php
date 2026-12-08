@@ -85,6 +85,33 @@ class Tools_Endpoint {
 			)
 		);
 
+		// Confirmation v2 (1.3.0): grant tokens of a SIGNED client runtime.
+		\register_rest_route(
+			'goldt-webmcp-bridge/v1',
+			'/grants',
+			array(
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'exchange_grant' ),
+					'permission_callback' => array( $this, 'check_permission' ),
+				),
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'list_grants' ),
+					'permission_callback' => array( $this, 'check_permission' ),
+				),
+			)
+		);
+		\register_rest_route(
+			'goldt-webmcp-bridge/v1',
+			'/grants/revoke',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'revoke_grant' ),
+				'permission_callback' => array( $this, 'check_permission' ),
+			)
+		);
+
 		\register_rest_route(
 			'goldt-webmcp-bridge/v1',
 			'/generate-prompt',
@@ -272,22 +299,150 @@ class Tools_Endpoint {
 			);
 		}
 
-		// Who is calling (the confirmation flow binds a pending action / autonomy grant to the client).
+		// Who is calling (the confirmation flow binds a pending action / grant to the client).
+		// 1.3.0: for a tool that needs confirmation, also WHO SIGNED the request (a trusted
+		// client runtime is recognised by its signature only — never by the token's client id)
+		// and the confirmation headers. They are headers, never tool arguments: the model
+		// cannot set them, and an argument with such a name means nothing.
 		$token_data = $this->bearer_auth->get_current_token_data();
-		\GoldtWebMCP\Core\Confirmation::set_context( 'rest', is_array( $token_data ) ? (string) ( $token_data['client_id'] ?? '' ) : '' );
+		$client_id  = is_array( $token_data ) ? (string) ( $token_data['client_id'] ?? '' ) : '';
+		$v2         = array();
+		\GoldtWebMCP\Core\Grant_Policy::take_response_headers();
+		if ( ! empty( $tool['confirmation'] ) ) {
+			$v2 = array(
+				'runtime'          => \GoldtWebMCP\Core\Runtime_Signature::current( (string) $request->get_body() ),
+				'grant_token'      => \GoldtWebMCP\Core\Grant_Policy::header( \GoldtWebMCP\Core\Grant_Policy::HEADER_GRANT ),
+				'confirm_secret'   => \GoldtWebMCP\Core\Grant_Policy::header( \GoldtWebMCP\Core\Grant_Policy::HEADER_SECRET ),
+				'confirm_decision' => \GoldtWebMCP\Core\Grant_Policy::header( \GoldtWebMCP\Core\Grant_Policy::HEADER_DECISION ),
+				'remember'         => \GoldtWebMCP\Core\Grant_Policy::header( \GoldtWebMCP\Core\Grant_Policy::HEADER_REMEMBER ),
+			);
+		}
+		\GoldtWebMCP\Core\Confirmation::set_context( 'rest', $client_id, $v2 );
 
-		$result = $module->execute_tool( $tool_method, $params );
+		$result  = $module->execute_tool( $tool_method, $params );
+		$headers = \GoldtWebMCP\Core\Grant_Policy::take_response_headers();
+		\GoldtWebMCP\Core\Confirmation::set_context( 'rest', $client_id );
 
 		if ( \is_wp_error( $result ) ) {
+			if ( $headers && function_exists( 'rest_convert_error_to_response' ) ) {
+				$result = \rest_convert_error_to_response( $result );
+				$result->set_headers( array_merge( $result->get_headers(), $headers ) );
+			}
 			return $result;
 		}
 
 		// Not executed: waiting for the user's confirmation (Servio §6.5 — 202 Accepted).
 		if ( is_array( $result ) && 'pending_confirmation' === ( $result['status'] ?? null ) ) {
-			return new \WP_REST_Response( $result, 202 );
+			$response = new \WP_REST_Response( $result, 202 );
+		} else {
+			$response = \rest_ensure_response( $result );
 		}
+		if ( $headers && $response instanceof \WP_REST_Response ) {
+			// Confirm secret / grant token / grant status travel in headers only.
+			$response->set_headers( array_merge( $response->get_headers(), $headers ) );
+		}
+		return $response;
+	}
 
-		return \rest_ensure_response( $result );
+	/**
+	 * Caller of the grants API: a Bearer token (user + client) AND a request signed by a
+	 * trusted runtime. The token's client id alone is never enough.
+	 *
+	 * @since 1.3.0
+	 * @param \WP_REST_Request $request REST request.
+	 * @return array{0: int, 1: string, 2: string}|\WP_Error [user id, client id, runtime].
+	 */
+	private function grants_caller( $request ) {
+		$token_data = $this->bearer_auth->get_current_token_data();
+		$user_id    = (int) \get_current_user_id();
+		if ( $user_id <= 0 || ! is_array( $token_data ) || (int) ( $token_data['user_id'] ?? 0 ) !== $user_id ) {
+			return new \WP_Error( 'unauthorized', 'Missing or invalid access token.', array( 'status' => 401 ) );
+		}
+		$runtime = \GoldtWebMCP\Core\Grant_Policy::runtime_of(
+			array(
+				'channel' => 'rest',
+				'runtime' => \GoldtWebMCP\Core\Runtime_Signature::current( (string) $request->get_body() ),
+			)
+		);
+		if ( '' === $runtime ) {
+			return new \WP_Error( 'client_not_trusted', 'Grant tokens are only for client runtimes the site trusts (signed requests).', array( 'status' => 403 ) );
+		}
+		return array( $user_id, (string) ( $token_data['client_id'] ?? '' ), $runtime );
+	}
+
+	/**
+	 * POST /grants {grant_code, code_verifier} → the grant token, ONLY in the response
+	 * header X-Servio-Grant (body: grant id, scope, expiry — never the token).
+	 *
+	 * @since 1.3.0
+	 * @param \WP_REST_Request $request REST request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function exchange_grant( $request ) {
+		$caller = $this->grants_caller( $request );
+		if ( \is_wp_error( $caller ) ) {
+			return $caller;
+		}
+		list( $user_id, $client_id, $runtime ) = $caller;
+		$in                                    = $request->get_json_params();
+		$in                                    = is_array( $in ) ? $in : array();
+		$out                                   = \GoldtWebMCP\Core\Confirmation::exchange_grant_code( $user_id, $client_id, (string) ( $in['grant_code'] ?? '' ), (string) ( $in['code_verifier'] ?? '' ), $runtime );
+		if ( empty( $out['token'] ) ) {
+			return new \WP_Error( 'invalid_grant', 'The grant code is invalid, expired, already used or not yours.', array( 'status' => 400 ) );
+		}
+		$grant    = \GoldtWebMCP\Core\Confirmation::public_grant( (array) $out['row'] );
+		$response = new \WP_REST_Response( array( 'grant' => $grant ), 200 );
+		$response->header( \GoldtWebMCP\Core\Grant_Policy::HEADER_GRANT, $out['token'] );
+		$response->header( \GoldtWebMCP\Core\Grant_Policy::HEADER_GRANT_EXPIRES, $grant['expires_at'] ? $grant['expires_at'] : 'never' );
+		$response->header( 'Cache-Control', 'no-store' );
+		return $response;
+	}
+
+	/**
+	 * GET /grants → this client's grants for this user (no secrets).
+	 *
+	 * @since 1.3.0
+	 * @param \WP_REST_Request $request REST request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function list_grants( $request ) {
+		$caller = $this->grants_caller( $request );
+		if ( \is_wp_error( $caller ) ) {
+			return $caller;
+		}
+		list( $user_id, $client_id, $runtime ) = $caller;
+		$out                                   = array();
+		foreach ( \GoldtWebMCP\Core\Confirmation::list_grants( $user_id ) as $row ) {
+			if ( 'rest:' . $client_id === (string) $row['client_key'] && in_array( (string) $row['runtime'], array( '', $runtime ), true ) ) {
+				$out[] = \GoldtWebMCP\Core\Confirmation::public_grant( $row );
+			}
+		}
+		return \rest_ensure_response(
+			array(
+				'grants'      => $out,
+				'kill_switch' => \GoldtWebMCP\Core\Grant_Policy::killed(),
+			)
+		);
+	}
+
+	/**
+	 * POST /grants/revoke with header X-Servio-Grant → revoked at once.
+	 *
+	 * @since 1.3.0
+	 * @param \WP_REST_Request $request REST request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function revoke_grant( $request ) {
+		$caller = $this->grants_caller( $request );
+		if ( \is_wp_error( $caller ) ) {
+			return $caller;
+		}
+		list( $user_id, $client_id ) = $caller;
+		$token                       = \GoldtWebMCP\Core\Grant_Policy::header( \GoldtWebMCP\Core\Grant_Policy::HEADER_GRANT );
+		if ( ! \GoldtWebMCP\Core\Confirmation::revoke_by_token( $user_id, 'rest:' . $client_id, $token ) ) {
+			return new \WP_Error( 'invalid_grant', 'Unknown grant token.', array( 'status' => 404 ) );
+		}
+		return \rest_ensure_response( array( 'revoked' => true ) );
 	}
 
 	/**

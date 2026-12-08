@@ -409,3 +409,178 @@ msgid "%d AI action is waiting for your confirmation."
 msgid_plural "%d AI actions are waiting for your confirmation."
 msgstr[0] "פעולת AI אחת מחכה לאישור שלך."
 msgstr[1] "%d פעולות AI מחכות לאישור שלך."
+
+msgid "AI permissions"
+msgstr "הרשאות AI"
+
+msgid "Actions that delete things or move money always need the user's own approval. Here you decide whether users may tell an AI app to stop asking for a while. A permission never lets an app do more than the user's own account may do."
+msgstr "פעולות שמוחקות דברים או מעבירות כסף תמיד צריכות אישור של המשתמש עצמו. כאן מחליטים אם משתמשים יכולים לומר לאפליקציית AI להפסיק לשאול לזמן מה. הרשאה אף פעם לא נותנת לאפליקציה לעשות יותר ממה שמותר לחשבון של המשתמש."
+
+msgid "Emergency stop"
+msgstr "עצירת חירום"
+
+msgid "Pause every permission now: each action asks the user again. Nothing is deleted."
+msgstr "להשהות עכשיו את כל ההרשאות: כל פעולה תשאל שוב את המשתמש. שום דבר לא נמחק."
+
+msgid "New permissions"
+msgstr "הרשאות חדשות"
+
+msgid "Users may give new permissions (\"approve and remember\")."
+msgstr "משתמשים יכולים לתת הרשאות חדשות (״לאשר ולזכור״)."
+
+msgid "All hard-to-undo actions"
+msgstr "כל הפעולות שקשה לבטל"
+
+msgid "Allow one permission for all hard-to-undo actions. Money actions are always approved one action at a time."
+msgstr "לאפשר הרשאה אחת לכל הפעולות שקשה לבטל. פעולות כסף מאושרות תמיד אחת אחת."
+
+msgid "Until removed"
+msgstr "עד להסרה"
+
+msgid "Allow permissions without an end date (\"until I remove it\"). Switching this off pauses the existing ones at once."
+msgstr "לאפשר הרשאות בלי תאריך סיום (״עד שאסיר אותה״). כיבוי האפשרות הזו משהה מיד את ההרשאות הקיימות."
+
+msgid "E-mail"
+msgstr "אימייל"
+
+msgid "Also e-mail the user about every new permission (a notice in the dashboard is always shown)."
+msgstr "לשלוח למשתמש גם אימייל על כל הרשאה חדשה (הודעה בלוח הבקרה מוצגת תמיד)."
+
+msgid "Who may give permissions"
+msgstr "מי יכול לתת הרשאות"
+
+msgid "Users in these roles hold the capability goldtwmcp_standing_grant. Everyone else approves every action each time."
+msgstr "למשתמשים בתפקידים האלה יש את היכולת goldtwmcp_standing_grant. כל השאר מאשרים כל פעולה בכל פעם."
+
+msgid "Actions that always ask"
+msgstr "פעולות שתמיד שואלות"
+
+msgid "Tool names, one per line (module.* covers a whole module). No permission can cover them."
+msgstr "שמות כלים, אחד בכל שורה (module.* מכסה מודול שלם). שום הרשאה לא יכולה לכסות אותם."
+
+msgid "Trusted AI apps"
+msgstr "אפליקציות AI מהימנות"
+
+msgid "Apps that may show the approval inside the app itself. An app is recognised only by the digital signature of its requests, never by a name it states. Empty = users approve on this site only."
+msgstr "אפליקציות שיכולות להציג את האישור בתוך האפליקציה עצמה. אפליקציה מזוהה רק לפי החתימה הדיגיטלית של הבקשות שלה, אף פעם לא לפי שם שהיא מציגה. ריק = משתמשים מאשרים רק באתר הזה."
+
+msgid "Refused request signatures (latest)"
+msgstr "חתימות בקשה שנדחו (אחרונות)"
+
+msgid "[%s] An AI app may now act without asking you"
+msgstr "[%s] אפליקציית AI יכולה עכשיו לפעול בלי לשאול אותך"
+
+msgid "If this was not you, remove the permission now:"
+msgstr "אם זה לא נעשה על ידך, כדאי להסיר את ההרשאה עכשיו:"
+
+msgid "%s may now run every hard-to-undo action without asking you."
+msgstr "%s יכולה עכשיו לבצע כל פעולה שקשה לבטל בלי לשאול אותך."
+
+msgid "%1$s may now run %2$s without asking you."
+msgstr "%1$s יכולה עכשיו לבצע את %2$s בלי לשאול אותך."
+
+msgid "Allowed. Copy this one-time code into the app (valid for 5 minutes): %s"
+msgstr "אושר. יש להעתיק את הקוד החד-פעמי הזה לאפליקציה (תקף ל-5 דקות): %s"
+
+msgid "Not allowed. Nothing was changed."
+msgstr "לא אושר. שום דבר לא השתנה."
+
+msgid "This permission request cannot be used (%s). Nothing was changed."
+msgstr "אי אפשר להשתמש בבקשת ההרשאה הזו (%s). שום דבר לא השתנה."
+
+msgid "New AI permission"
+msgstr "הרשאת AI חדשה"
+
+msgid "Manage permissions"
+msgstr "ניהול הרשאות"
+
+msgid "%d new AI permission"
+msgid_plural "%d new AI permissions"
+msgstr[0] "%d הרשאת AI חדשה"
+msgstr[1] "%d הרשאות AI חדשות"
+
+msgid "My AI apps' permissions"
+msgstr "ההרשאות של אפליקציות ה-AI שלי"
+
+msgid "If this was not you, remove it below."
+msgstr "אם זה לא נעשה על ידך, אפשר להסיר אותה למטה."
+
+msgid "These AI apps may run the listed actions on your account without asking you each time. They can never do more than your own account may do. Remove a permission at any time: the next request asks you again."
+msgstr "אפליקציות ה-AI האלה יכולות לבצע את הפעולות שברשימה בחשבון שלך בלי לשאול אותך בכל פעם. הן אף פעם לא יכולות לעשות יותר ממה שמותר לחשבון שלך. אפשר להסיר הרשאה בכל רגע: הבקשה הבאה תשאל אותך שוב."
+
+msgid "The site administrator has paused all permissions: every action asks you again for now."
+msgstr "מנהל האתר השהה את כל ההרשאות: בינתיים כל פעולה שואלת אותך שוב."
+
+msgid "Your account may not give standing permissions on this site, so every action asks you each time."
+msgstr "לחשבון שלך אסור לתת הרשאות קבועות באתר הזה, ולכן כל פעולה שואלת אותך בכל פעם."
+
+msgid "Permission request from an AI app"
+msgstr "בקשת הרשאה מאפליקציית AI"
+
+msgid "%s asks to run every hard-to-undo action on your account without asking you each time."
+msgstr "%s מבקשת לבצע כל פעולה שקשה לבטל בחשבון שלך בלי לשאול אותך בכל פעם."
+
+msgid "%1$s asks to run %2$s on your account without asking you each time."
+msgstr "%1$s מבקשת לבצע את %2$s בחשבון שלך בלי לשאול אותך בכל פעם."
+
+msgid "You can remove it at any time on your permissions page. It never lets the app do more than your own account may do."
+msgstr "אפשר להסיר אותה בכל רגע בדף ההרשאות שלך. היא אף פעם לא נותנת לאפליקציה לעשות יותר ממה שמותר לחשבון שלך."
+
+msgid "Allow"
+msgstr "לאפשר"
+
+msgid "Don't allow"
+msgstr "לא לאפשר"
+
+msgid "This time only"
+msgstr "רק הפעם"
+
+msgid "For 1 hour"
+msgstr "לשעה אחת"
+
+msgid "Until the end of today"
+msgstr "עד סוף היום"
+
+msgid "For this conversation (24 hours at most)"
+msgstr "לשיחה הזו (24 שעות לכל היותר)"
+
+msgid "Until I remove it"
+msgstr "עד שאסיר אותה"
+
+msgid "Permission saved. You can remove it at any time on your permissions page."
+msgstr "ההרשאה נשמרה. אפשר להסיר אותה בכל רגע בדף ההרשאות שלך."
+
+msgid "The action ran, but the permission was not saved: it is not allowed for this action or for your account."
+msgstr "הפעולה בוצעה, אבל ההרשאה לא נשמרה: היא לא מותרת לפעולה הזו או לחשבון שלך."
+
+msgid "%d other waiting request was approved and ran as well."
+msgid_plural "%d other waiting requests were approved and ran as well."
+msgstr[0] "גם %d בקשה ממתינה נוספת אושרה ובוצעה."
+msgstr[1] "גם %d בקשות ממתינות נוספות אושרו ובוצעו."
+
+msgid "Remember my approval for %s:"
+msgstr "לזכור את האישור שלי עבור %s:"
+
+msgid "Only this action"
+msgstr "רק הפעולה הזו"
+
+msgid "All hard-to-undo actions (never money actions)"
+msgstr "כל הפעולות שקשה לבטל (אף פעם לא פעולות כסף)"
+
+msgid "Also apply to the other waiting requests this rule covers"
+msgstr "להחיל גם על שאר הבקשות הממתינות שהכלל הזה מכסה"
+
+msgid "May run without asking"
+msgstr "מותר לבצע בלי לשאול"
+
+msgid "Until"
+msgstr "עד"
+
+msgid "Used"
+msgstr "שימוש"
+
+msgid "paused by the site administrator"
+msgstr "הושהתה על ידי מנהל האתר"
+
+msgid "held by the app only"
+msgstr "שמורה רק אצל האפליקציה"

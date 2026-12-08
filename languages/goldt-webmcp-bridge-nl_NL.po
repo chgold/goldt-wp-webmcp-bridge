@@ -2,7 +2,8 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language: nl_NL
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: nl_NL\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Goldnat AI Connect"
@@ -263,3 +264,320 @@ msgstr "Belangrijk:"
 msgid "This code expires in 10 minutes and can only be used once."
 msgstr "Deze code is 10 minuten geldig en kan slechts één keer gebruikt worden."
 
+msgid "AI permissions"
+msgstr "AI-toestemmingen"
+
+msgid "Actions that delete things or move money always need the user's own approval. Here you decide whether users may tell an AI app to stop asking for a while. A permission never lets an app do more than the user's own account may do."
+msgstr "Acties die iets verwijderen of geld verplaatsen hebben altijd de goedkeuring van de gebruiker zelf nodig. Hier bepaal je of gebruikers een AI-app mogen zeggen een tijdje niet meer te vragen. Een toestemming laat een app nooit meer doen dan het eigen account van de gebruiker mag."
+
+msgid "Emergency stop"
+msgstr "Noodstop"
+
+msgid "Pause every permission now: each action asks the user again. Nothing is deleted."
+msgstr "Pauzeer nu alle toestemmingen: elke actie vraagt het de gebruiker opnieuw. Er wordt niets verwijderd."
+
+msgid "New permissions"
+msgstr "Nieuwe toestemmingen"
+
+msgid "Users may give new permissions (\"approve and remember\")."
+msgstr "Gebruikers mogen nieuwe toestemmingen geven (“goedkeuren en onthouden”)."
+
+msgid "All hard-to-undo actions"
+msgstr "Alle acties die moeilijk terug te draaien zijn"
+
+msgid "Allow one permission for all hard-to-undo actions. Money actions are always approved one action at a time."
+msgstr "Sta één toestemming toe voor alle acties die moeilijk terug te draaien zijn. Geldacties worden altijd één voor één goedgekeurd."
+
+msgid "Until removed"
+msgstr "Tot verwijderen"
+
+msgid "Allow permissions without an end date (\"until I remove it\"). Switching this off pauses the existing ones at once."
+msgstr "Sta toestemmingen zonder einddatum toe (“tot ik deze verwijder”). Als je dit uitzet, worden de bestaande meteen gepauzeerd."
+
+msgid "E-mail"
+msgstr "E-mail"
+
+msgid "Also e-mail the user about every new permission (a notice in the dashboard is always shown)."
+msgstr "Stuur de gebruiker ook een e-mail over elke nieuwe toestemming (een melding in het dashboard wordt altijd getoond)."
+
+msgid "Who may give permissions"
+msgstr "Wie toestemmingen mag geven"
+
+msgid "Users in these roles hold the capability goldtwmcp_standing_grant. Everyone else approves every action each time."
+msgstr "Gebruikers met deze rollen hebben de rechten goldtwmcp_standing_grant. Alle anderen keuren elke actie elke keer goed."
+
+msgid "Actions that always ask"
+msgstr "Acties die altijd vragen"
+
+msgid "Tool names, one per line (module.* covers a whole module). No permission can cover them."
+msgstr "Namen van tools, één per regel (module.* dekt een hele module). Geen enkele toestemming kan ze dekken."
+
+msgid "Trusted AI apps"
+msgstr "Vertrouwde AI-apps"
+
+msgid "Apps that may show the approval inside the app itself. An app is recognised only by the digital signature of its requests, never by a name it states. Empty = users approve on this site only."
+msgstr "Apps die de goedkeuring in de app zelf mogen tonen. Een app wordt alleen herkend aan de digitale handtekening van zijn verzoeken, nooit aan een naam die de app opgeeft. Leeg = gebruikers keuren alleen op deze site goed."
+
+msgid "Refused request signatures (latest)"
+msgstr "Geweigerde handtekeningen van verzoeken (nieuwste)"
+
+msgid "[%s] An AI app may now act without asking you"
+msgstr "[%s] Een AI-app mag nu handelen zonder het je te vragen"
+
+msgid "If this was not you, remove the permission now:"
+msgstr "Was jij dit niet? Verwijder de toestemming dan nu:"
+
+msgid "%s may now run every hard-to-undo action without asking you."
+msgstr "%s mag nu elke actie die moeilijk terug te draaien is uitvoeren zonder het je te vragen."
+
+msgid "%1$s may now run %2$s without asking you."
+msgstr "%1$s mag nu %2$s uitvoeren zonder het je te vragen."
+
+msgid "Allowed. Copy this one-time code into the app (valid for 5 minutes): %s"
+msgstr "Toegestaan. Kopieer deze eenmalige code naar de app (5 minuten geldig): %s"
+
+msgid "Not allowed. Nothing was changed."
+msgstr "Niet toegestaan. Er is niets gewijzigd."
+
+msgid "This permission request cannot be used (%s). Nothing was changed."
+msgstr "Dit toestemmingsverzoek kan niet worden gebruikt (%s). Er is niets gewijzigd."
+
+msgid "New AI permission"
+msgstr "Nieuwe AI-toestemming"
+
+msgid "Manage permissions"
+msgstr "Toestemmingen beheren"
+
+msgid "%d new AI permission"
+msgid_plural "%d new AI permissions"
+msgstr[0] "%d nieuwe AI-toestemming"
+msgstr[1] "%d nieuwe AI-toestemmingen"
+
+msgid "My AI apps' permissions"
+msgstr "Toestemmingen van mijn AI-apps"
+
+msgid "If this was not you, remove it below."
+msgstr "Was jij dit niet? Verwijder deze dan hieronder."
+
+msgid "These AI apps may run the listed actions on your account without asking you each time. They can never do more than your own account may do. Remove a permission at any time: the next request asks you again."
+msgstr "Deze AI-apps mogen de genoemde acties op je account uitvoeren zonder het je elke keer te vragen. Ze kunnen nooit meer doen dan je eigen account mag. Je kunt een toestemming altijd verwijderen: het volgende verzoek vraagt het je opnieuw."
+
+msgid "The site administrator has paused all permissions: every action asks you again for now."
+msgstr "De beheerder van de site heeft alle toestemmingen gepauzeerd: voorlopig vraagt elke actie het je opnieuw."
+
+msgid "Your account may not give standing permissions on this site, so every action asks you each time."
+msgstr "Je account mag op deze site geen doorlopende toestemmingen geven, dus elke actie vraagt het je elke keer."
+
+msgid "Permission request from an AI app"
+msgstr "Toestemmingsverzoek van een AI-app"
+
+msgid "%s asks to run every hard-to-undo action on your account without asking you each time."
+msgstr "%s vraagt om elke actie die moeilijk terug te draaien is op je account uit te voeren zonder het je elke keer te vragen."
+
+msgid "%1$s asks to run %2$s on your account without asking you each time."
+msgstr "%1$s vraagt om %2$s op je account uit te voeren zonder het je elke keer te vragen."
+
+msgid "You can remove it at any time on your permissions page. It never lets the app do more than your own account may do."
+msgstr "Je kunt deze altijd verwijderen op je pagina met toestemmingen. De app mag hiermee nooit meer doen dan je eigen account mag."
+
+msgid "Allow"
+msgstr "Toestaan"
+
+msgid "Don't allow"
+msgstr "Niet toestaan"
+
+msgid "This time only"
+msgstr "Alleen deze keer"
+
+msgid "For 1 hour"
+msgstr "Voor 1 uur"
+
+msgid "Until the end of today"
+msgstr "Tot het einde van vandaag"
+
+msgid "For this conversation (24 hours at most)"
+msgstr "Voor dit gesprek (maximaal 24 uur)"
+
+msgid "Until I remove it"
+msgstr "Tot ik deze verwijder"
+
+msgid "Permission saved. You can remove it at any time on your permissions page."
+msgstr "Toestemming opgeslagen. Je kunt deze altijd verwijderen op je pagina met toestemmingen."
+
+msgid "The action ran, but the permission was not saved: it is not allowed for this action or for your account."
+msgstr "De actie is uitgevoerd, maar de toestemming is niet opgeslagen: die is niet toegestaan voor deze actie of voor je account."
+
+msgid "%d other waiting request was approved and ran as well."
+msgid_plural "%d other waiting requests were approved and ran as well."
+msgstr[0] "Ook %d ander wachtend verzoek is goedgekeurd en uitgevoerd."
+msgstr[1] "Ook %d andere wachtende verzoeken zijn goedgekeurd en uitgevoerd."
+
+msgid "Remember my approval for %s:"
+msgstr "Mijn goedkeuring voor %s onthouden:"
+
+msgid "Only this action"
+msgstr "Alleen deze actie"
+
+msgid "All hard-to-undo actions (never money actions)"
+msgstr "Alle acties die moeilijk terug te draaien zijn (nooit geldacties)"
+
+msgid "Also apply to the other waiting requests this rule covers"
+msgstr "Ook toepassen op de andere wachtende verzoeken waarvoor deze regel geldt"
+
+msgid "May run without asking"
+msgstr "Mag zonder vragen worden uitgevoerd"
+
+msgid "Until"
+msgstr "Tot"
+
+msgid "Used"
+msgstr "Gebruikt"
+
+msgid "paused by the site administrator"
+msgstr "gepauzeerd door de beheerder van de site"
+
+msgid "held by the app only"
+msgstr "alleen bewaard door de app"
+
+msgid "Run the action “%s”"
+msgstr "De actie “%s” uitvoeren"
+
+msgid "%s — nothing has been done yet. Open the link, check the details and approve or decline."
+msgstr "%s — er is nog niets gedaan. Open de link, bekijk de details en keur goed of wijs af."
+
+msgid "AI actions awaiting your confirmation"
+msgstr "AI-acties die op je bevestiging wachten"
+
+msgid "AI actions"
+msgstr "AI-acties"
+
+msgid "Confirmations must be made by you in your own signed-in browser session."
+msgstr "Bevestigen moet je zelf doen, in je eigen browser waarin je bent ingelogd."
+
+msgid "This action does not belong to you."
+msgstr "Deze actie is niet van jou."
+
+msgid "%d AI action is waiting for your confirmation."
+msgid_plural "%d AI actions are waiting for your confirmation."
+msgstr[0] "%d AI-actie wacht op je bevestiging."
+msgstr[1] "%d AI-acties wachten op je bevestiging."
+
+msgid "Review"
+msgstr "Bekijken"
+
+msgid "Unknown action, or it belongs to another account."
+msgstr "Onbekende actie, of deze hoort bij een ander account."
+
+msgid "An AI agent connected to your account asked to run these actions. Nothing has happened yet: each one runs only if you confirm it here."
+msgstr "Een AI-agent die met je account is verbonden, heeft gevraagd deze acties uit te voeren. Er is nog niets gebeurd: elke actie wordt alleen uitgevoerd als je die hier bevestigt."
+
+msgid "Nothing is waiting."
+msgstr "Er wacht niets."
+
+msgid "Risk"
+msgstr "Risico"
+
+msgid "Agent"
+msgstr "Agent"
+
+msgid "Expires (UTC)"
+msgstr "Verloopt (UTC)"
+
+msgid "Confirmed. The action ran once."
+msgstr "Bevestigd. De actie is één keer uitgevoerd."
+
+msgid "Confirmed, but the action failed. See the result below."
+msgstr "Bevestigd, maar de actie is mislukt. Bekijk het resultaat hieronder."
+
+msgid "Rejected. The action will not run."
+msgstr "Afgewezen. De actie wordt niet uitgevoerd."
+
+msgid "This action was already decided or has expired."
+msgstr "Over deze actie is al beslist of de actie is verlopen."
+
+msgid "Permission removed. The agent must ask you again."
+msgstr "Toestemming verwijderd. De agent moet het je opnieuw vragen."
+
+msgid "That permission was not found."
+msgstr "Die toestemming is niet gevonden."
+
+msgid "Nothing has been done yet. It runs once, only if you confirm it below."
+msgstr "Er is nog niets gedaan. De actie wordt één keer uitgevoerd, alleen als je die hieronder bevestigt."
+
+msgid "Requested by"
+msgstr "Gevraagd door"
+
+msgid "Requested (UTC)"
+msgstr "Gevraagd (UTC)"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Technical details"
+msgstr "Technische details"
+
+msgid "Result"
+msgstr "Resultaat"
+
+msgid "Confirm and run"
+msgstr "Bevestigen en uitvoeren"
+
+msgid "Reject"
+msgstr "Afwijzen"
+
+msgid "Money - this moves or records money"
+msgstr "Geld - dit verplaatst of boekt geld"
+
+msgid "Hard to undo - this deletes or changes something important"
+msgstr "Moeilijk terug te draaien - dit verwijdert of wijzigt iets belangrijks"
+
+msgid "Waiting for your decision"
+msgstr "Wacht op je beslissing"
+
+msgid "Running now"
+msgstr "Wordt nu uitgevoerd"
+
+msgid "Confirmed by you - it ran once"
+msgstr "Door jou bevestigd - één keer uitgevoerd"
+
+msgid "Confirmed by you - it ran once and failed"
+msgstr "Door jou bevestigd - één keer uitgevoerd en mislukt"
+
+msgid "Rejected by you - it did not run"
+msgstr "Door jou afgewezen - niet uitgevoerd"
+
+msgid "Expired - it did not run"
+msgstr "Verlopen - niet uitgevoerd"
+
+msgid "What will happen"
+msgstr "Wat er gaat gebeuren"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "No"
+msgstr "Nee"
+
+msgid "Agents you let act without asking"
+msgstr "Agents die je zonder vragen laat handelen"
+
+msgid "None. Every action above needs your confirmation."
+msgstr "Geen. Elke actie hierboven heeft je bevestiging nodig."
+
+msgid "Since (UTC)"
+msgstr "Sinds (UTC)"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Recent activity"
+msgstr "Recente activiteit"
+
+msgid "When (UTC)"
+msgstr "Wanneer (UTC)"
+
+msgid "Event"
+msgstr "Gebeurtenis"
+
+msgid "Tool"
+msgstr "Tool"

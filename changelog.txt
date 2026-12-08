@@ -1,5 +1,20 @@
-Goldnat AI Connect (goldt-webmcp-bridge) - changelog of versions 1.2.14 and earlier.
+Goldnat AI Connect (goldt-webmcp-bridge) - changelog of versions 1.2.17 and earlier.
 Newer versions are listed in readme.txt.
+
+= 1.2.17 - 2026-11-29 =
+* Fix: when two add-ons register a tool with the same name, the tool list (manifest) now shows the definition that really runs - the first one registered, as the tool endpoint always did. Before, the later definition was shown while the first one ran (wordpress.listComments).
+* Security (SEC-25): the read tools now hide what WordPress itself hides. getMedia, listMedia and searchMedia no longer show an image or file attached to a draft or private post the user may not read (same rule as the WordPress REST API). getMenus shows menus that are not placed in the theme only to users who may edit menus, and drops menu items that point to content the user may not read. getSiteInfo shows the PHP version only to users who may see Site Health.
+* Tests: tests/sec25-view-checks.php.
+
+= 1.2.16 - 2026-11-20 =
+* OAuth: the built-in client `claude-ai` now also accepts Claude's official callback URL `https://claude.ai/api/mcp/auth_callback` (claude.ai, Claude Desktop and mobile), and `goldnat-master` accepts `https://goldnat.ai/oauth/callback`. Until now every built-in client accepted only the copy-the-code flow (`urn:ietf:wg:oauth:2.0:oob`), so a client that sends the user back to its own site was refused.
+* Fix: after the user clicked Approve (or Deny), a client on another site never got its answer - WordPress' safe redirect allows only this site's own address, so the browser landed in wp-admin and the one-time code was lost. The browser now goes to the client's registered address (and only to it, after the exact check).
+* Nothing is removed: the copy-the-code flow keeps working, URLs an administrator added stay, the other built-in clients are unchanged, and the address must still match exactly - any other URL is refused as before.
+* Database: OAuth schema 2.0.10 (added automatically on update).
+
+= 1.2.15 - 2026-11-20 =
+* Fix: a fatal error ("Cannot use object of type stdClass as array") when an add-on registers a tool that needs the user's confirmation and declares its arguments as an object (for example `'properties' => (object) array()` for a tool without arguments, so the manifest shows `{}`). 1.2.14 assumed an array; on such a site every request that built the tool list stopped with the error. Both shapes now work, and the add-on's own tool definition is no longer changed while the `confirm` argument is removed.
+* Tests: tests/unit/ConfirmationSchemaTest.php (PHPUnit, both shapes of `properties`).
 
 = 1.2.14 - 2026-11-17 =
 * Fix: an action that waits for the user's confirmation always carries one plain sentence written for the user - `summary` ("Delete 22 old revisions and 5 spam comments") - and `user_message` (the same, plus what to do next). Before, a tool that declared no summary left it empty, and the confirmation card of an AI client showed the instruction meant for the agent ("Not executed… Do NOT call this tool again…") to the customer. The summary now comes from the tool's own preview (`preview.summary`, built from the real names and numbers), from its `summary` template (placeholders are filled from the arguments and from the preview), from `preview.what`, and as a last resort from a generic sentence - never empty. `message` stays an instruction for the agent and says so.

@@ -2,7 +2,8 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language: it_IT
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language: it_IT\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Goldnat AI Connect"
@@ -263,3 +264,320 @@ msgstr "Importante:"
 msgid "This code expires in 10 minutes and can only be used once."
 msgstr "Questo codice scade tra 10 minuti e può essere utilizzato una sola volta."
 
+msgid "AI permissions"
+msgstr "Autorizzazioni AI"
+
+msgid "Actions that delete things or move money always need the user's own approval. Here you decide whether users may tell an AI app to stop asking for a while. A permission never lets an app do more than the user's own account may do."
+msgstr "Le azioni che eliminano qualcosa o spostano denaro richiedono sempre l’approvazione dell’utente stesso. Qui decidi se gli utenti possono dire a un’app AI di smettere di chiedere per un po’. Un’autorizzazione non permette mai a un’app di fare più di quello che può fare l’account dell’utente."
+
+msgid "Emergency stop"
+msgstr "Arresto di emergenza"
+
+msgid "Pause every permission now: each action asks the user again. Nothing is deleted."
+msgstr "Metti in pausa subito tutte le autorizzazioni: ogni azione chiede di nuovo all’utente. Non viene eliminato nulla."
+
+msgid "New permissions"
+msgstr "Nuove autorizzazioni"
+
+msgid "Users may give new permissions (\"approve and remember\")."
+msgstr "Gli utenti possono dare nuove autorizzazioni (“approva e ricorda”)."
+
+msgid "All hard-to-undo actions"
+msgstr "Tutte le azioni difficili da annullare"
+
+msgid "Allow one permission for all hard-to-undo actions. Money actions are always approved one action at a time."
+msgstr "Consenti una sola autorizzazione per tutte le azioni difficili da annullare. Le azioni con denaro si approvano sempre una alla volta."
+
+msgid "Until removed"
+msgstr "Fino alla rimozione"
+
+msgid "Allow permissions without an end date (\"until I remove it\"). Switching this off pauses the existing ones at once."
+msgstr "Consenti autorizzazioni senza data di fine (“finché non la rimuovo”). Se disattivi questa opzione, quelle esistenti vanno subito in pausa."
+
+msgid "E-mail"
+msgstr "E-mail"
+
+msgid "Also e-mail the user about every new permission (a notice in the dashboard is always shown)."
+msgstr "Invia anche un’e-mail all’utente per ogni nuova autorizzazione (un avviso nella bacheca viene sempre mostrato)."
+
+msgid "Who may give permissions"
+msgstr "Chi può dare autorizzazioni"
+
+msgid "Users in these roles hold the capability goldtwmcp_standing_grant. Everyone else approves every action each time."
+msgstr "Gli utenti con questi ruoli hanno la capacità goldtwmcp_standing_grant. Tutti gli altri approvano ogni azione ogni volta."
+
+msgid "Actions that always ask"
+msgstr "Azioni che chiedono sempre"
+
+msgid "Tool names, one per line (module.* covers a whole module). No permission can cover them."
+msgstr "Nomi degli strumenti, uno per riga (module.* copre un intero modulo). Nessuna autorizzazione può coprirli."
+
+msgid "Trusted AI apps"
+msgstr "App AI attendibili"
+
+msgid "Apps that may show the approval inside the app itself. An app is recognised only by the digital signature of its requests, never by a name it states. Empty = users approve on this site only."
+msgstr "App che possono mostrare l’approvazione dentro l’app stessa. Un’app viene riconosciuta solo dalla firma digitale delle sue richieste, mai dal nome che dichiara. Vuoto = gli utenti approvano solo su questo sito."
+
+msgid "Refused request signatures (latest)"
+msgstr "Firme di richiesta rifiutate (ultime)"
+
+msgid "[%s] An AI app may now act without asking you"
+msgstr "[%s] Un’app AI ora può agire senza chiederti"
+
+msgid "If this was not you, remove the permission now:"
+msgstr "Se non sei stato tu, rimuovi subito l’autorizzazione:"
+
+msgid "%s may now run every hard-to-undo action without asking you."
+msgstr "%s ora può eseguire ogni azione difficile da annullare senza chiederti."
+
+msgid "%1$s may now run %2$s without asking you."
+msgstr "%1$s ora può eseguire %2$s senza chiederti."
+
+msgid "Allowed. Copy this one-time code into the app (valid for 5 minutes): %s"
+msgstr "Consentito. Copia questo codice monouso nell’app (valido per 5 minuti): %s"
+
+msgid "Not allowed. Nothing was changed."
+msgstr "Non consentito. Non è stato cambiato nulla."
+
+msgid "This permission request cannot be used (%s). Nothing was changed."
+msgstr "Questa richiesta di autorizzazione non può essere usata (%s). Non è stato cambiato nulla."
+
+msgid "New AI permission"
+msgstr "Nuova autorizzazione AI"
+
+msgid "Manage permissions"
+msgstr "Gestisci autorizzazioni"
+
+msgid "%d new AI permission"
+msgid_plural "%d new AI permissions"
+msgstr[0] "%d nuova autorizzazione AI"
+msgstr[1] "%d nuove autorizzazioni AI"
+
+msgid "My AI apps' permissions"
+msgstr "Autorizzazioni delle mie app AI"
+
+msgid "If this was not you, remove it below."
+msgstr "Se non sei stato tu, rimuovila qui sotto."
+
+msgid "These AI apps may run the listed actions on your account without asking you each time. They can never do more than your own account may do. Remove a permission at any time: the next request asks you again."
+msgstr "Queste app AI possono eseguire le azioni elencate sul tuo account senza chiederti ogni volta. Non possono mai fare più di quello che può fare il tuo account. Puoi rimuovere un’autorizzazione in qualsiasi momento: la richiesta successiva ti chiederà di nuovo."
+
+msgid "The site administrator has paused all permissions: every action asks you again for now."
+msgstr "L’amministratore del sito ha messo in pausa tutte le autorizzazioni: per ora ogni azione ti chiede di nuovo."
+
+msgid "Your account may not give standing permissions on this site, so every action asks you each time."
+msgstr "Il tuo account non può dare autorizzazioni permanenti su questo sito, quindi ogni azione ti chiede ogni volta."
+
+msgid "Permission request from an AI app"
+msgstr "Richiesta di autorizzazione da un’app AI"
+
+msgid "%s asks to run every hard-to-undo action on your account without asking you each time."
+msgstr "%s chiede di eseguire ogni azione difficile da annullare sul tuo account senza chiederti ogni volta."
+
+msgid "%1$s asks to run %2$s on your account without asking you each time."
+msgstr "%1$s chiede di eseguire %2$s sul tuo account senza chiederti ogni volta."
+
+msgid "You can remove it at any time on your permissions page. It never lets the app do more than your own account may do."
+msgstr "Puoi rimuoverla in qualsiasi momento nella tua pagina delle autorizzazioni. Non permette mai all’app di fare più di quello che può fare il tuo account."
+
+msgid "Allow"
+msgstr "Consenti"
+
+msgid "Don't allow"
+msgstr "Non consentire"
+
+msgid "This time only"
+msgstr "Solo questa volta"
+
+msgid "For 1 hour"
+msgstr "Per 1 ora"
+
+msgid "Until the end of today"
+msgstr "Fino alla fine di oggi"
+
+msgid "For this conversation (24 hours at most)"
+msgstr "Per questa conversazione (al massimo 24 ore)"
+
+msgid "Until I remove it"
+msgstr "Finché non la rimuovo"
+
+msgid "Permission saved. You can remove it at any time on your permissions page."
+msgstr "Autorizzazione salvata. Puoi rimuoverla in qualsiasi momento nella tua pagina delle autorizzazioni."
+
+msgid "The action ran, but the permission was not saved: it is not allowed for this action or for your account."
+msgstr "L’azione è stata eseguita, ma l’autorizzazione non è stata salvata: non è consentita per questa azione o per il tuo account."
+
+msgid "%d other waiting request was approved and ran as well."
+msgid_plural "%d other waiting requests were approved and ran as well."
+msgstr[0] "Anche %d altra richiesta in attesa è stata approvata ed eseguita."
+msgstr[1] "Anche altre %d richieste in attesa sono state approvate ed eseguite."
+
+msgid "Remember my approval for %s:"
+msgstr "Ricorda la mia approvazione per %s:"
+
+msgid "Only this action"
+msgstr "Solo questa azione"
+
+msgid "All hard-to-undo actions (never money actions)"
+msgstr "Tutte le azioni difficili da annullare (mai le azioni con denaro)"
+
+msgid "Also apply to the other waiting requests this rule covers"
+msgstr "Applica anche alle altre richieste in attesa coperte da questa regola"
+
+msgid "May run without asking"
+msgstr "Può essere eseguito senza chiedere"
+
+msgid "Until"
+msgstr "Fino a"
+
+msgid "Used"
+msgstr "Usata"
+
+msgid "paused by the site administrator"
+msgstr "messa in pausa dall’amministratore del sito"
+
+msgid "held by the app only"
+msgstr "conservata solo dall’app"
+
+msgid "Run the action “%s”"
+msgstr "Esegui l’azione “%s”"
+
+msgid "%s — nothing has been done yet. Open the link, check the details and approve or decline."
+msgstr "%s — non è ancora stato fatto nulla. Apri il link, controlla i dettagli e approva o rifiuta."
+
+msgid "AI actions awaiting your confirmation"
+msgstr "Azioni AI in attesa della tua conferma"
+
+msgid "AI actions"
+msgstr "Azioni AI"
+
+msgid "Confirmations must be made by you in your own signed-in browser session."
+msgstr "Le conferme devi farle tu, nel tuo browser con l’accesso effettuato."
+
+msgid "This action does not belong to you."
+msgstr "Questa azione non è tua."
+
+msgid "%d AI action is waiting for your confirmation."
+msgid_plural "%d AI actions are waiting for your confirmation."
+msgstr[0] "%d azione AI attende la tua conferma."
+msgstr[1] "%d azioni AI attendono la tua conferma."
+
+msgid "Review"
+msgstr "Controlla"
+
+msgid "Unknown action, or it belongs to another account."
+msgstr "Azione sconosciuta, oppure appartiene a un altro account."
+
+msgid "An AI agent connected to your account asked to run these actions. Nothing has happened yet: each one runs only if you confirm it here."
+msgstr "Un agente AI collegato al tuo account ha chiesto di eseguire queste azioni. Non è ancora successo nulla: ognuna viene eseguita solo se la confermi qui."
+
+msgid "Nothing is waiting."
+msgstr "Non c’è nulla in attesa."
+
+msgid "Risk"
+msgstr "Rischio"
+
+msgid "Agent"
+msgstr "Agente"
+
+msgid "Expires (UTC)"
+msgstr "Scade (UTC)"
+
+msgid "Confirmed. The action ran once."
+msgstr "Confermata. L’azione è stata eseguita una volta."
+
+msgid "Confirmed, but the action failed. See the result below."
+msgstr "Confermata, ma l’azione non è riuscita. Guarda il risultato qui sotto."
+
+msgid "Rejected. The action will not run."
+msgstr "Rifiutata. L’azione non verrà eseguita."
+
+msgid "This action was already decided or has expired."
+msgstr "Questa azione è già stata decisa oppure è scaduta."
+
+msgid "Permission removed. The agent must ask you again."
+msgstr "Autorizzazione rimossa. L’agente dovrà chiederti di nuovo."
+
+msgid "That permission was not found."
+msgstr "Autorizzazione non trovata."
+
+msgid "Nothing has been done yet. It runs once, only if you confirm it below."
+msgstr "Non è ancora stato fatto nulla. Viene eseguita una volta, solo se la confermi qui sotto."
+
+msgid "Requested by"
+msgstr "Richiesta da"
+
+msgid "Requested (UTC)"
+msgstr "Richiesta (UTC)"
+
+msgid "Status"
+msgstr "Stato"
+
+msgid "Technical details"
+msgstr "Dettagli tecnici"
+
+msgid "Result"
+msgstr "Risultato"
+
+msgid "Confirm and run"
+msgstr "Conferma ed esegui"
+
+msgid "Reject"
+msgstr "Rifiuta"
+
+msgid "Money - this moves or records money"
+msgstr "Denaro - sposta o registra denaro"
+
+msgid "Hard to undo - this deletes or changes something important"
+msgstr "Difficile da annullare - elimina o cambia qualcosa di importante"
+
+msgid "Waiting for your decision"
+msgstr "In attesa della tua decisione"
+
+msgid "Running now"
+msgstr "In esecuzione"
+
+msgid "Confirmed by you - it ran once"
+msgstr "Confermata da te - eseguita una volta"
+
+msgid "Confirmed by you - it ran once and failed"
+msgstr "Confermata da te - eseguita una volta e non riuscita"
+
+msgid "Rejected by you - it did not run"
+msgstr "Rifiutata da te - non è stata eseguita"
+
+msgid "Expired - it did not run"
+msgstr "Scaduta - non è stata eseguita"
+
+msgid "What will happen"
+msgstr "Cosa succederà"
+
+msgid "Yes"
+msgstr "Sì"
+
+msgid "No"
+msgstr "No"
+
+msgid "Agents you let act without asking"
+msgstr "Agenti che lasci agire senza chiedere"
+
+msgid "None. Every action above needs your confirmation."
+msgstr "Nessuno. Ogni azione qui sopra richiede la tua conferma."
+
+msgid "Since (UTC)"
+msgstr "Dal (UTC)"
+
+msgid "Remove"
+msgstr "Rimuovi"
+
+msgid "Recent activity"
+msgstr "Attività recente"
+
+msgid "When (UTC)"
+msgstr "Quando (UTC)"
+
+msgid "Event"
+msgstr "Evento"
+
+msgid "Tool"
+msgstr "Strumento"

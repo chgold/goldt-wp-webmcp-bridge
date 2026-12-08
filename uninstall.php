@@ -25,6 +25,14 @@ $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}goldtwmcp_pending_actions" );
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 $wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}goldtwmcp_autonomy_grants" );
 delete_option( 'goldtwmcp_confirmation_db_version' );
+// Confirmation v2 (1.3.0): replay nonces, cached runtime keys, the signature log and the
+// "new permission" notices always go.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}goldtwmcp_runtime_nonces" );
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'goldtwmcp_runtime_keys_%'" );
+delete_option( 'goldtwmcp_runtime_signature_log' );
+delete_metadata( 'user', 0, 'goldtwmcp_grant_notices', '', true );
 
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 $wpdb->query(
@@ -55,6 +63,9 @@ if ( $goldtwmcp_delete_all ) {
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}goldtwmcp_confirmation_log" );
+	foreach ( array( 'goldtwmcp_grants_enabled', 'goldtwmcp_grants_kill_switch', 'goldtwmcp_grants_category', 'goldtwmcp_grants_permanent', 'goldtwmcp_grants_email', 'goldtwmcp_grants_never', 'goldtwmcp_grants_roles', 'goldtwmcp_trusted_runtimes' ) as $goldtwmcp_option ) {
+		delete_option( $goldtwmcp_option );
+	}
 	delete_option( 'goldtwmcp_rate_limit_per_minute' );
 	delete_option( 'goldtwmcp_rate_limit_per_hour' );
 	delete_option( 'goldtwmcp_delete_on_uninstall' );

@@ -315,9 +315,19 @@ $tag      = 'qacf' . wp_rand( 1000, 9999 );
 $users    = array();
 $tokens   = array();
 
+// 1.3.0: standing grants need the capability goldtwmcp_standing_grant (default: administrators).
+// The fixtures are editors, so the role is added for the run and the option is restored at the end.
+$qacf_roles = get_option( 'goldtwmcp_grants_roles', null );
+update_option( 'goldtwmcp_grants_roles', array( 'administrator', 'editor' ) );
+
 register_shutdown_function(
-	function () use ( &$users, &$tokens ) {
+	function () use ( &$users, &$tokens, $qacf_roles ) {
 		global $wpdb;
+		if ( null === $qacf_roles ) {
+			delete_option( 'goldtwmcp_grants_roles' );
+		} else {
+			update_option( 'goldtwmcp_grants_roles', $qacf_roles );
+		}
 		require_once ABSPATH . 'wp-admin/includes/user.php';
 		foreach ( $tokens as $t ) {
 			$wpdb->delete( $wpdb->prefix . 'goldtwmcp_oauth_tokens', array( 'token' => $t ) );

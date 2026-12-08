@@ -2,7 +2,8 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language: ar
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+"Language: ar\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Goldnat AI Connect"
@@ -263,3 +264,332 @@ msgstr "مهم:"
 msgid "This code expires in 10 minutes and can only be used once."
 msgstr "ينتهي صلاحية هذا الرمز خلال 10 دقائق ولا يمكن استخدامه إلا مرة واحدة."
 
+msgid "AI permissions"
+msgstr "أذونات AI"
+
+msgid "Actions that delete things or move money always need the user's own approval. Here you decide whether users may tell an AI app to stop asking for a while. A permission never lets an app do more than the user's own account may do."
+msgstr "الإجراءات التي تحذف أشياء أو تنقل أموالًا تحتاج دائمًا إلى موافقة المستخدم نفسه. هنا تقرر هل يمكن للمستخدمين أن يطلبوا من تطبيق AI التوقف عن السؤال لفترة. الإذن لا يسمح للتطبيق أبدًا بفعل أكثر مما يُسمح به لحساب المستخدم نفسه."
+
+msgid "Emergency stop"
+msgstr "إيقاف طارئ"
+
+msgid "Pause every permission now: each action asks the user again. Nothing is deleted."
+msgstr "أوقف كل الأذونات مؤقتًا الآن: كل إجراء يسأل المستخدم من جديد. لا يُحذف أي شيء."
+
+msgid "New permissions"
+msgstr "أذونات جديدة"
+
+msgid "Users may give new permissions (\"approve and remember\")."
+msgstr "يمكن للمستخدمين منح أذونات جديدة («وافق وتذكّر»)."
+
+msgid "All hard-to-undo actions"
+msgstr "كل الإجراءات التي يصعب التراجع عنها"
+
+msgid "Allow one permission for all hard-to-undo actions. Money actions are always approved one action at a time."
+msgstr "اسمح بإذن واحد لكل الإجراءات التي يصعب التراجع عنها. الإجراءات المالية تُوافَق عليها دائمًا واحدًا واحدًا."
+
+msgid "Until removed"
+msgstr "حتى الإزالة"
+
+msgid "Allow permissions without an end date (\"until I remove it\"). Switching this off pauses the existing ones at once."
+msgstr "اسمح بأذونات بلا تاريخ انتهاء («حتى أزيله»). إيقاف هذا الخيار يوقف الأذونات الحالية مؤقتًا فورًا."
+
+msgid "E-mail"
+msgstr "البريد الإلكتروني"
+
+msgid "Also e-mail the user about every new permission (a notice in the dashboard is always shown)."
+msgstr "أرسل أيضًا بريدًا إلكترونيًا إلى المستخدم عن كل إذن جديد (يظهر دائمًا إشعار في لوحة التحكم)."
+
+msgid "Who may give permissions"
+msgstr "من يمكنه منح الأذونات"
+
+msgid "Users in these roles hold the capability goldtwmcp_standing_grant. Everyone else approves every action each time."
+msgstr "المستخدمون في هذه الأدوار لديهم الصلاحية goldtwmcp_standing_grant. كل الآخرين يوافقون على كل إجراء في كل مرة."
+
+msgid "Actions that always ask"
+msgstr "إجراءات تسأل دائمًا"
+
+msgid "Tool names, one per line (module.* covers a whole module). No permission can cover them."
+msgstr "أسماء الأدوات، واحد في كل سطر (module.* يشمل وحدة كاملة). لا يمكن لأي إذن أن يشملها."
+
+msgid "Trusted AI apps"
+msgstr "تطبيقات AI موثوقة"
+
+msgid "Apps that may show the approval inside the app itself. An app is recognised only by the digital signature of its requests, never by a name it states. Empty = users approve on this site only."
+msgstr "تطبيقات يمكنها عرض الموافقة داخل التطبيق نفسه. يُعرَف التطبيق فقط بالتوقيع الرقمي لطلباته، وليس أبدًا باسم يذكره. فارغ = المستخدمون يوافقون على هذا الموقع فقط."
+
+msgid "Refused request signatures (latest)"
+msgstr "توقيعات الطلبات المرفوضة (الأحدث)"
+
+msgid "[%s] An AI app may now act without asking you"
+msgstr "[%s] يمكن لتطبيق AI الآن أن يعمل دون أن يسألك"
+
+msgid "If this was not you, remove the permission now:"
+msgstr "إذا لم تكن أنت من فعل ذلك، أزل الإذن الآن:"
+
+msgid "%s may now run every hard-to-undo action without asking you."
+msgstr "يمكن لـ %s الآن تنفيذ كل إجراء يصعب التراجع عنه دون أن يسألك."
+
+msgid "%1$s may now run %2$s without asking you."
+msgstr "يمكن لـ %1$s الآن تنفيذ %2$s دون أن يسألك."
+
+msgid "Allowed. Copy this one-time code into the app (valid for 5 minutes): %s"
+msgstr "تم السماح. انسخ هذا الرمز المستخدم لمرة واحدة إلى التطبيق (صالح لمدة 5 دقائق): %s"
+
+msgid "Not allowed. Nothing was changed."
+msgstr "لم يتم السماح. لم يتغير أي شيء."
+
+msgid "This permission request cannot be used (%s). Nothing was changed."
+msgstr "لا يمكن استخدام طلب الإذن هذا (%s). لم يتغير أي شيء."
+
+msgid "New AI permission"
+msgstr "إذن AI جديد"
+
+msgid "Manage permissions"
+msgstr "إدارة الأذونات"
+
+msgid "%d new AI permission"
+msgid_plural "%d new AI permissions"
+msgstr[0] "%d أذونات AI جديدة"
+msgstr[1] "%d إذن AI جديد"
+msgstr[2] "%d إذنان جديدان لـ AI"
+msgstr[3] "%d أذونات AI جديدة"
+msgstr[4] "%d إذن AI جديدًا"
+msgstr[5] "%d إذن AI جديد"
+
+msgid "My AI apps' permissions"
+msgstr "أذونات تطبيقات AI الخاصة بي"
+
+msgid "If this was not you, remove it below."
+msgstr "إذا لم تكن أنت من فعل ذلك، أزله من الأسفل."
+
+msgid "These AI apps may run the listed actions on your account without asking you each time. They can never do more than your own account may do. Remove a permission at any time: the next request asks you again."
+msgstr "يمكن لتطبيقات AI هذه تنفيذ الإجراءات المذكورة على حسابك دون أن تسألك في كل مرة. لا يمكنها أبدًا فعل أكثر مما يُسمح به لحسابك. أزل أي إذن في أي وقت: الطلب التالي سيسألك من جديد."
+
+msgid "The site administrator has paused all permissions: every action asks you again for now."
+msgstr "أوقف مدير الموقع كل الأذونات مؤقتًا: كل إجراء يسألك من جديد في الوقت الحالي."
+
+msgid "Your account may not give standing permissions on this site, so every action asks you each time."
+msgstr "لا يُسمح لحسابك بمنح أذونات دائمة على هذا الموقع، لذلك كل إجراء يسألك في كل مرة."
+
+msgid "Permission request from an AI app"
+msgstr "طلب إذن من تطبيق AI"
+
+msgid "%s asks to run every hard-to-undo action on your account without asking you each time."
+msgstr "يطلب %s تنفيذ كل إجراء يصعب التراجع عنه على حسابك دون أن يسألك في كل مرة."
+
+msgid "%1$s asks to run %2$s on your account without asking you each time."
+msgstr "يطلب %1$s تنفيذ %2$s على حسابك دون أن يسألك في كل مرة."
+
+msgid "You can remove it at any time on your permissions page. It never lets the app do more than your own account may do."
+msgstr "يمكنك إزالته في أي وقت من صفحة الأذونات الخاصة بك. لا يسمح للتطبيق أبدًا بفعل أكثر مما يُسمح به لحسابك."
+
+msgid "Allow"
+msgstr "السماح"
+
+msgid "Don't allow"
+msgstr "عدم السماح"
+
+msgid "This time only"
+msgstr "هذه المرة فقط"
+
+msgid "For 1 hour"
+msgstr "لمدة ساعة واحدة"
+
+msgid "Until the end of today"
+msgstr "حتى نهاية اليوم"
+
+msgid "For this conversation (24 hours at most)"
+msgstr "لهذه المحادثة (24 ساعة على الأكثر)"
+
+msgid "Until I remove it"
+msgstr "حتى أزيله"
+
+msgid "Permission saved. You can remove it at any time on your permissions page."
+msgstr "تم حفظ الإذن. يمكنك إزالته في أي وقت من صفحة الأذونات الخاصة بك."
+
+msgid "The action ran, but the permission was not saved: it is not allowed for this action or for your account."
+msgstr "تم تنفيذ الإجراء، لكن الإذن لم يُحفظ: غير مسموح به لهذا الإجراء أو لحسابك."
+
+msgid "%d other waiting request was approved and ran as well."
+msgid_plural "%d other waiting requests were approved and ran as well."
+msgstr[0] "تمت الموافقة أيضًا على %d طلب منتظر آخر وتم تنفيذها."
+msgstr[1] "تمت الموافقة أيضًا على طلب منتظر آخر (%d) وتم تنفيذه."
+msgstr[2] "تمت الموافقة أيضًا على طلبين منتظرين آخرين (%d) وتم تنفيذهما."
+msgstr[3] "تمت الموافقة أيضًا على %d طلبات منتظرة أخرى وتم تنفيذها."
+msgstr[4] "تمت الموافقة أيضًا على %d طلبًا منتظرًا آخر وتم تنفيذها."
+msgstr[5] "تمت الموافقة أيضًا على %d طلب منتظر آخر وتم تنفيذها."
+
+msgid "Remember my approval for %s:"
+msgstr "تذكّر موافقتي لـ %s:"
+
+msgid "Only this action"
+msgstr "هذا الإجراء فقط"
+
+msgid "All hard-to-undo actions (never money actions)"
+msgstr "كل الإجراءات التي يصعب التراجع عنها (وليس الإجراءات المالية أبدًا)"
+
+msgid "Also apply to the other waiting requests this rule covers"
+msgstr "طبّق ذلك أيضًا على الطلبات المنتظرة الأخرى التي تشملها هذه القاعدة"
+
+msgid "May run without asking"
+msgstr "يمكن تنفيذه دون سؤال"
+
+msgid "Until"
+msgstr "حتى"
+
+msgid "Used"
+msgstr "الاستخدام"
+
+msgid "paused by the site administrator"
+msgstr "أوقفه مدير الموقع مؤقتًا"
+
+msgid "held by the app only"
+msgstr "محفوظ لدى التطبيق فقط"
+
+msgid "Run the action “%s”"
+msgstr "تنفيذ الإجراء «%s»"
+
+msgid "%s — nothing has been done yet. Open the link, check the details and approve or decline."
+msgstr "%s — لم يُنفَّذ أي شيء بعد. افتح الرابط، راجع التفاصيل ثم وافق أو ارفض."
+
+msgid "AI actions awaiting your confirmation"
+msgstr "إجراءات AI تنتظر تأكيدك"
+
+msgid "AI actions"
+msgstr "إجراءات AI"
+
+msgid "Confirmations must be made by you in your own signed-in browser session."
+msgstr "يجب أن تؤكد أنت بنفسك، من متصفحك وأنت مسجّل الدخول."
+
+msgid "This action does not belong to you."
+msgstr "هذا الإجراء لا يخصك."
+
+msgid "%d AI action is waiting for your confirmation."
+msgid_plural "%d AI actions are waiting for your confirmation."
+msgstr[0] "%d إجراء AI ينتظر تأكيدك."
+msgstr[1] "إجراء AI واحد (%d) ينتظر تأكيدك."
+msgstr[2] "إجراءان من AI (%d) ينتظران تأكيدك."
+msgstr[3] "%d إجراءات AI تنتظر تأكيدك."
+msgstr[4] "%d إجراءً من AI تنتظر تأكيدك."
+msgstr[5] "%d إجراء AI تنتظر تأكيدك."
+
+msgid "Review"
+msgstr "مراجعة"
+
+msgid "Unknown action, or it belongs to another account."
+msgstr "إجراء غير معروف، أو أنه يخص حسابًا آخر."
+
+msgid "An AI agent connected to your account asked to run these actions. Nothing has happened yet: each one runs only if you confirm it here."
+msgstr "طلب وكيل AI متصل بحسابك تنفيذ هذه الإجراءات. لم يحدث أي شيء بعد: كل إجراء يُنفَّذ فقط إذا أكدته هنا."
+
+msgid "Nothing is waiting."
+msgstr "لا شيء ينتظر."
+
+msgid "Risk"
+msgstr "الخطورة"
+
+msgid "Agent"
+msgstr "الوكيل"
+
+msgid "Expires (UTC)"
+msgstr "ينتهي (UTC)"
+
+msgid "Confirmed. The action ran once."
+msgstr "تم التأكيد. نُفِّذ الإجراء مرة واحدة."
+
+msgid "Confirmed, but the action failed. See the result below."
+msgstr "تم التأكيد، لكن الإجراء فشل. انظر النتيجة أدناه."
+
+msgid "Rejected. The action will not run."
+msgstr "تم الرفض. لن يُنفَّذ الإجراء."
+
+msgid "This action was already decided or has expired."
+msgstr "تم البتّ في هذا الإجراء من قبل أو انتهت مدته."
+
+msgid "Permission removed. The agent must ask you again."
+msgstr "تمت إزالة الإذن. على الوكيل أن يسألك من جديد."
+
+msgid "That permission was not found."
+msgstr "لم يُعثر على هذا الإذن."
+
+msgid "Nothing has been done yet. It runs once, only if you confirm it below."
+msgstr "لم يُنفَّذ أي شيء بعد. يُنفَّذ مرة واحدة، فقط إذا أكدته أدناه."
+
+msgid "Requested by"
+msgstr "طلبه"
+
+msgid "Requested (UTC)"
+msgstr "وقت الطلب (UTC)"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Technical details"
+msgstr "تفاصيل تقنية"
+
+msgid "Result"
+msgstr "النتيجة"
+
+msgid "Confirm and run"
+msgstr "تأكيد وتنفيذ"
+
+msgid "Reject"
+msgstr "رفض"
+
+msgid "Money - this moves or records money"
+msgstr "مال - هذا ينقل أموالًا أو يسجّلها"
+
+msgid "Hard to undo - this deletes or changes something important"
+msgstr "يصعب التراجع عنه - هذا يحذف أو يغيّر شيئًا مهمًا"
+
+msgid "Waiting for your decision"
+msgstr "بانتظار قرارك"
+
+msgid "Running now"
+msgstr "قيد التنفيذ الآن"
+
+msgid "Confirmed by you - it ran once"
+msgstr "أكدته أنت - نُفِّذ مرة واحدة"
+
+msgid "Confirmed by you - it ran once and failed"
+msgstr "أكدته أنت - نُفِّذ مرة واحدة وفشل"
+
+msgid "Rejected by you - it did not run"
+msgstr "رفضته أنت - لم يُنفَّذ"
+
+msgid "Expired - it did not run"
+msgstr "انتهت مدته - لم يُنفَّذ"
+
+msgid "What will happen"
+msgstr "ما الذي سيحدث"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "No"
+msgstr "لا"
+
+msgid "Agents you let act without asking"
+msgstr "وكلاء سمحت لهم بالعمل دون سؤال"
+
+msgid "None. Every action above needs your confirmation."
+msgstr "لا يوجد. كل إجراء أعلاه يحتاج إلى تأكيدك."
+
+msgid "Since (UTC)"
+msgstr "منذ (UTC)"
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Recent activity"
+msgstr "النشاط الأخير"
+
+msgid "When (UTC)"
+msgstr "الوقت (UTC)"
+
+msgid "Event"
+msgstr "الحدث"
+
+msgid "Tool"
+msgstr "الأداة"

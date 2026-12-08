@@ -60,12 +60,22 @@ if ( ! defined( 'ABSPATH' ) ) {
  * stored result back instead of a new request. `confirmation_new: true` asks again
  * on purpose (the user wants the same thing a second time).
  *
+ * Version 2 (1.3.0, spec §10-§18): standing grants with a scope (this tool / all
+ * destructive tools; a financial tool only per tool) and a duration (1 hour / today /
+ * this conversation / until removed), gated by the capability goldtwmcp_standing_grant
+ * and the site's switches (Grant_Policy); and in-band approval for a SIGNED client
+ * runtime (Runtime_Signature): a signed call gets a one-time confirm secret in a
+ * response header, the runtime re-sends the same call with that secret after the user
+ * clicked Approve / Decline on its card, and "remember" hands back a grant token —
+ * also in a header only. Nothing of this widens what the user may do: every tool
+ * still runs under the user's own capabilities.
+ *
  * @since 1.2.13
  */
 class Confirmation {
 
 	const FLOW        = 'user-confirm-v1';
-	const DB_VERSION  = '1.1.0';
+	const DB_VERSION  = '1.2.0';
 	const DB_OPTION   = 'goldtwmcp_confirmation_db_version';
 	const PAGE_SLUG   = 'goldtwmcp-ai-actions';
 	const DEFAULT_TTL = 900;
@@ -106,8 +116,13 @@ class Confirmation {
 	 * @var array{channel: string, client_id: string}
 	 */
 	private static $context = array(
-		'channel'   => 'rest',
-		'client_id' => '',
+		'channel'          => 'rest',
+		'client_id'        => '',
+		'runtime'          => '',
+		'grant_token'      => '',
+		'confirm_secret'   => '',
+		'confirm_decision' => '',
+		'remember'         => '',
 	);
 
 	// ---------------------------------------------------------------- state.
@@ -135,13 +150,32 @@ class Confirmation {
 	 *
 	 * @param string $channel   rest | servio | inprocess.
 	 * @param string $client_id OAuth client_id, or the in-process caller name.
+	 * @param array  $v2        1.3.0, REST only: runtime (the runtime that validly SIGNED the
+	 *                          request, from Runtime_Signature — never a value the caller
+	 *                          states), grant_token, confirm_secret, confirm_decision,
+	 *                          remember (request headers).
 	 * @return void
 	 */
-	public static function set_context( $channel, $client_id ) {
+	public static function set_context( $channel, $client_id, array $v2 = array() ) {
 		self::$context = array(
-			'channel'   => sanitize_key( (string) $channel ),
-			'client_id' => substr( sanitize_text_field( (string) $client_id ), 0, 80 ),
+			'channel'          => sanitize_key( (string) $channel ),
+			'client_id'        => substr( sanitize_text_field( (string) $client_id ), 0, 80 ),
+			'runtime'          => substr( sanitize_key( (string) ( $v2['runtime'] ?? '' ) ), 0, 40 ),
+			'grant_token'      => (string) ( $v2['grant_token'] ?? '' ),
+			'confirm_secret'   => (string) ( $v2['confirm_secret'] ?? '' ),
+			'confirm_decision' => sanitize_key( (string) ( $v2['confirm_decision'] ?? '' ) ),
+			'remember'         => sanitize_text_field( (string) ( $v2['remember'] ?? '' ) ),
 		);
+	}
+
+	/**
+	 * The trusted runtime that signed the current call ('' = none).
+	 *
+	 * @since 1.3.0
+	 * @return string
+	 */
+	private static function runtime() {
+		return Grant_Policy::runtime_of( self::$context );
 	}
 
 	/**
@@ -270,16 +304,25 @@ class Confirmation {
 
 		self::maybe_install();
 
-		// Re-submission with confirmation_id (Servio §6.5): report, never execute.
+		// Re-submission with confirmation_id (Servio §6.5): report, never execute — unless a
+		// SIGNED runtime also sends the one-time confirm secret of this request (1.3.0: the
+		// user clicked Approve / Decline on the runtime's card).
 		$conf_id = isset( $raw['confirmation_id'] ) ? (string) $raw['confirmation_id'] : '';
 		if ( '' !== $conf_id ) {
 			return self::resubmission( $conf_id, $full, $hash, $user_id );
 		}
 
-		// Autonomy grant: the user let this client run this tool without asking.
-		$grant = self::find_grant( $user_id, $full, self::client_key() );
-		if ( $grant && self::autonomy_allowed( $full, $conf ) ) {
-			self::log( 'autonomous_execute', '', $user_id, $full, array( 'grant_id' => (int) $grant['id'] ) );
+		// Standing grant: the user let this client run this tool (or all destructive tools)
+		// without asking. 1.3.0: scope, duration, capability and the site's switches are
+		// checked on every call; a grant token (header X-Servio-Grant) counts only on a
+		// call signed by the runtime it was given to.
+		$grant_status = null;
+		$grant        = self::usable_grant( $user_id, $full, self::client_key(), (string) $conf['risk'], self::$context['grant_token'], $grant_status, self::runtime() );
+		if ( null !== $grant_status ) {
+			Grant_Policy::set_response_header( Grant_Policy::HEADER_GRANT_STATUS, $grant_status );
+		}
+		if ( $grant ) {
+			self::use_grant( $grant, $full );
 			$validated['confirm'] = true;
 			self::$mode           = 'confirmed';
 			self::$expected       = array(
@@ -298,7 +341,7 @@ class Confirmation {
 		$existing = self::find_pending( $user_id, $full, $hash, self::client_key() );
 		if ( $existing ) {
 			self::log( 'reused', $existing['id'], $user_id, $full );
-			return self::pending_envelope( $existing, true );
+			return self::with_inline_secret( $existing, true );
 		}
 
 		// The user has just confirmed exactly this call and it ran: report that run instead
@@ -336,7 +379,53 @@ class Confirmation {
 		if ( \is_wp_error( $action ) ) {
 			return $action;
 		}
-		return self::pending_envelope( $action );
+		return self::with_inline_secret( $action, false );
+	}
+
+	/**
+	 * The 202 envelope; a call SIGNED by a trusted runtime also gets a one-time confirm
+	 * secret in the response header X-Servio-Confirm-Secret (never in the JSON body). The
+	 * secret is bound to this pending action (user + tool + arguments hash + client),
+	 * lives as long as the action, and every new 202 for the action replaces it; only its
+	 * HMAC is stored. Any other call gets no secret (link-based confirm page only).
+	 *
+	 * @since 1.3.0
+	 * @param array $action Pending action row.
+	 * @param bool  $reused The call repeated a waiting request.
+	 * @return array
+	 */
+	private static function with_inline_secret( array $action, $reused ) {
+		global $wpdb;
+		$runtime = self::runtime();
+		$inline  = false;
+		if ( '' !== $runtime && 'pending' === $action['status'] && (string) $action['client_key'] === self::client_key() ) {
+			$secret = Grant_Policy::new_secret( 'csec_' );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
+			$ok = $wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$wpdb->prefix}goldtwmcp_pending_actions SET confirm_secret_hash = %s, runtime = %s WHERE id = %s AND status = 'pending'",
+					Grant_Policy::hash_secret( $secret ),
+					$runtime,
+					$action['id']
+				)
+			);
+			if ( false !== $ok ) {
+				// A request first sent unsigned and now re-sent signed is that runtime's request from here on.
+				$action['runtime'] = $runtime;
+				Grant_Policy::set_response_header( Grant_Policy::HEADER_SECRET, $secret );
+				Grant_Policy::set_response_header( 'Cache-Control', 'no-store' );
+				$inline = true;
+			}
+		}
+		$envelope = self::pending_envelope( $action, $reused );
+		if ( $inline ) {
+			$envelope['inline_approval']         = true;
+			$envelope['data']['inline_approval'] = true;
+			$envelope['message']                 = ( $reused ? 'Not executed, and NO new request was created: this exact action is already waiting for the user. ' : 'Not executed. ' )
+				. 'This action needs the user\'s own decision. The app shows the user an approval card for it ("' . $envelope['summary'] . '"); wait for the user to approve or decline there. '
+				. 'Do NOT call this tool again on your own and do not tell the user it was done. (This "message" is an instruction for you, the agent - never show it to the user.)';
+		}
+		return $envelope;
 	}
 
 	/**
@@ -416,6 +505,23 @@ class Confirmation {
 			self::log( 'mismatch', $conf_id, $user_id, $full );
 			return new \WP_Error( 'confirmation_mismatch', 'confirmation_id belongs to a different tool or different arguments. A confirmation covers exactly the previewed call.', array( 'status' => 409 ) );
 		}
+		if ( '' !== self::$context['confirm_secret'] ) {
+			return self::inline_decision( $action, $full, $user_id );
+		}
+		return self::resubmission_status( $action, $full, $user_id );
+	}
+
+	/**
+	 * What a re-submission answers for the action's current state (never executes).
+	 *
+	 * @since 1.3.0
+	 * @param array  $action  Action row.
+	 * @param string $full    Tool.
+	 * @param int    $user_id User.
+	 * @return array|\WP_Error
+	 */
+	private static function resubmission_status( array $action, $full, $user_id ) {
+		$conf_id = $action['id'];
 		switch ( $action['status'] ) {
 			case 'pending':
 				return self::pending_envelope( $action );
@@ -433,23 +539,113 @@ class Confirmation {
 	}
 
 	/**
+	 * A runtime re-sent the call with confirmation_id + the one-time confirm secret
+	 * (header): the user clicked Approve / Decline on the runtime's card. Accepted only
+	 * on a call that a trusted runtime SIGNED, from the client the action belongs to.
+	 * Single use (atomic pending → executing / rejected; the secret is erased); tool and
+	 * arguments were already compared by resubmission().
+	 *
+	 * @since 1.3.0
+	 * @param array  $action  Action row.
+	 * @param string $full    Tool.
+	 * @param int    $user_id User (owner of the action and of the access token).
+	 * @return array|\WP_Error
+	 */
+	private static function inline_decision( array $action, $full, $user_id ) {
+		global $wpdb;
+		$id      = $action['id'];
+		$runtime = self::runtime();
+		$status  = array(
+			'confirmation_id' => $id,
+			'status_url'      => \rest_url( 'goldt-webmcp-bridge/v1/confirmations/' . $id ),
+		);
+		if ( '' === $runtime || (string) $action['client_key'] !== self::client_key() ) {
+			self::log( 'secret_refused', $id, $user_id, $full );
+			return new \WP_Error( 'confirmation_secret_not_allowed', 'This connection may not approve inline. The user confirms on confirm_url.', array( 'status' => 403 ) );
+		}
+		if ( in_array( $action['status'], array( 'executed', 'failed', 'executing' ), true ) ) {
+			self::log( 'secret_replay', $id, $user_id, $full );
+			return new \WP_Error( 'confirmation_secret_used', 'This confirm secret was already used. GET status_url for the result; the action is never run twice.', array( 'status' => 409 ) + $status + array( 'action_status' => $action['status'] ) );
+		}
+		if ( 'pending' !== $action['status'] ) {
+			return self::resubmission_status( $action, $full, $user_id );
+		}
+		$secret = self::$context['confirm_secret'];
+		$stored = (string) ( $action['confirm_secret_hash'] ?? '' );
+		if ( ! Grant_Policy::looks_like( $secret, 'csec_' ) || '' === $stored || ! hash_equals( $stored, Grant_Policy::hash_secret( $secret ) ) ) {
+			self::log( 'secret_mismatch', $id, $user_id, $full );
+			return new \WP_Error( 'confirmation_secret_invalid', 'The confirm secret does not belong to this request (or a newer one replaced it).', array( 'status' => 403 ) );
+		}
+		$now = gmdate( 'Y-m-d H:i:s' );
+		if ( in_array( self::$context['confirm_decision'], array( 'reject', 'decline' ), true ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic compare-and-set on the bridge's own table.
+			$moved = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}goldtwmcp_pending_actions SET status = 'rejected', decided_at = %s, decided_by = %d, confirm_secret_hash = '' WHERE id = %s AND user_id = %d AND status = 'pending' AND confirm_secret_hash = %s", $now, $user_id, $id, $user_id, $stored ) );
+			if ( 1 !== (int) $moved ) {
+				$fresh = self::get_action( $id );
+				return self::resubmission_status( $fresh ? $fresh : $action, $full, $user_id );
+			}
+			self::log( 'rejected_inline', $id, $user_id, $full, array( 'runtime' => $runtime ) );
+			return new \WP_Error( 'confirmation_rejected', 'The user declined this action. Do not retry it unless the user asks again.', array( 'status' => 410 ) + array( 'confirmation_id' => $id ) );
+		}
+
+		$remember = Grant_Policy::parse_remember( self::$context['remember'] );
+		$out      = self::run_confirmed( $action, $user_id, 'confirmed_inline', $stored );
+		if ( ! $out['ran'] ) {
+			// Somebody else decided it a moment ago (page click / a parallel re-send): never run twice.
+			self::log( 'secret_replay', $id, $user_id, $full );
+			return new \WP_Error( 'confirmation_secret_used', 'This request was already decided. GET status_url for the result.', array( 'status' => 409 ) + $status );
+		}
+		$fresh  = self::get_action( $id );
+		$answer = self::executed_answer( $fresh ? $fresh : $action, false, true );
+
+		// "Approve and remember": a grant bound to a NEW grant token, handed back in a response header only.
+		if ( null !== $remember ) {
+			$grant = $out['ok']
+				? self::create_grant( $user_id, array_merge( $action, array( 'runtime' => $runtime ) ), $remember['scope'], $remember['duration'], 'inline_signed', true )
+				: array( 'error' => 'action_failed' );
+			if ( ! empty( $grant['token'] ) ) {
+				Grant_Policy::set_response_header( Grant_Policy::HEADER_GRANT, $grant['token'] );
+				Grant_Policy::set_response_header( Grant_Policy::HEADER_GRANT_EXPIRES, $grant['expires'] ? gmdate( 'c', (int) $grant['expires'] ) : 'never' );
+				Grant_Policy::set_response_header( 'Cache-Control', 'no-store' );
+				$meta = array(
+					'grant_id'   => (int) $grant['grant_id'],
+					'scope'      => 'category' === $remember['scope'] ? Grant_Policy::CATEGORY_DESTRUCTIVE : 'tool',
+					'duration'   => $remember['duration'],
+					'expires_at' => $grant['expires'] ? gmdate( 'c', (int) $grant['expires'] ) : null,
+				);
+			} else {
+				$reason = (string) ( $grant['error'] ?? 'unknown' );
+				Grant_Policy::set_response_header( Grant_Policy::HEADER_GRANT_STATUS, 'refused:' . $reason );
+				$meta = array( 'refused' => $reason );
+			}
+			if ( is_array( $answer ) && isset( $answer['confirmation'] ) ) {
+				$answer['confirmation']['grant'] = $meta;
+			}
+		}
+		return $answer;
+	}
+
+	/**
 	 * Stored result of an executed action (never re-executed).
 	 *
 	 * @param array $action    Action row.
 	 * @param bool  $duplicate True when the agent repeated the call without confirmation_id.
+	 * @param bool  $fresh     1.3.0: this very call ran it (the user approved on the runtime's card).
 	 * @return array|\WP_Error
 	 */
-	private static function executed_answer( array $action, $duplicate = false ) {
+	private static function executed_answer( array $action, $duplicate = false, $fresh = false ) {
 		$result = json_decode( (string) $action['result_json'], true );
 		$when   = self::iso( $action['decided_at'] );
-		$note   = 'Already executed exactly once, at ' . $when . ', after the user confirmed. This call did NOT run it again and nothing new is waiting for the user: what you see is the stored result of that single run.';
+		$note   = $fresh
+			? 'The user approved this action in the app and it ran exactly once, now (' . $when . '). Do not call the tool again for this request.'
+			: 'Already executed exactly once, at ' . $when . ', after the user confirmed. This call did NOT run it again and nothing new is waiting for the user: what you see is the stored result of that single run.';
 		if ( $duplicate ) {
 			$note .= ' Do not call this tool again for the same request and do not ask the user to confirm again. Only if the user explicitly asks to do the very same thing a second time, repeat the call with "confirmation_new": true.';
 		}
 		$meta = array(
 			'confirmation_id'  => $action['id'],
 			'status'           => $action['status'],
-			'already_executed' => true,
+			'already_executed' => ! $fresh,
 			'executed_at'      => $when,
 			'summary'          => self::summary_of( $action ),
 			'note'             => $note,
@@ -458,12 +654,16 @@ class Confirmation {
 		if ( 'failed' === $action['status'] ) {
 			$code = is_array( $result ) && isset( $result['code'] ) ? (string) $result['code'] : 'execution_failed';
 			$msg  = is_array( $result ) && isset( $result['message'] ) ? (string) $result['message'] : 'The confirmed action failed.';
-			return new \WP_Error( $code, 'The user confirmed this action and it ran once, at ' . $when . ', but it FAILED: ' . $msg . ' It was not run again by this call.' . ( $duplicate ? ' To try once more, ask the user first, then call with "confirmation_new": true (the user will be asked to confirm again).' : '' ), array_merge( array( 'status' => is_array( $result ) && isset( $result['status'] ) ? (int) $result['status'] : 400 ), array( 'confirmation' => $meta ) ) );
+			return new \WP_Error( $code, 'The user confirmed this action and it ran once, at ' . $when . ', but it FAILED: ' . $msg . ( $fresh ? '' : ' It was not run again by this call.' ) . ( $duplicate ? ' To try once more, ask the user first, then call with "confirmation_new": true (the user will be asked to confirm again).' : '' ), array_merge( array( 'status' => is_array( $result ) && isset( $result['status'] ) ? (int) $result['status'] : 400 ), array( 'confirmation' => $meta ) ) );
 		}
 		if ( ! is_array( $result ) ) {
 			$result = array( 'data' => $result );
 		}
 		self::redact_delivered_secrets( $action );
+		if ( $fresh ) {
+			$result['confirmation'] = $meta;
+			return $result;
+		}
 		$own                    = isset( $result['message'] ) && is_string( $result['message'] ) ? trim( $result['message'] ) : '';
 		$result['message']      = 'Already executed - the user confirmed and it ran once at ' . $when . '. Not run again by this call; this is the result of that run' . ( '' !== $own ? ': ' . $own : '.' );
 		$result['confirmation'] = $meta;
@@ -682,12 +882,14 @@ class Confirmation {
 	 * The user confirms: run the action once, as the user. Caller has verified the
 	 * session (cookie + nonce) and that the current user owns the action.
 	 *
-	 * @param string $id             Action ID.
-	 * @param bool   $grant_autonomy Also let this client run this tool without asking from now on.
-	 * @return array{ok: bool, status: string, result?: mixed, error?: string}
+	 * @param string     $id    Action ID.
+	 * @param bool|array $grant False = this time only. True (1.2.13 form) = also let this client
+	 *                          run this tool without asking, until removed. Array (1.3.0) =
+	 *                          array( 'scope' => tool|category, 'duration' => 1h|today|permanent,
+	 *                          'apply_waiting' => bool ).
+	 * @return array{ok: bool, status: string, result?: mixed, error?: string, grant?: array, applied?: int}
 	 */
-	public static function confirm( $id, $grant_autonomy = false ) {
-		global $wpdb;
+	public static function confirm( $id, $grant = false ) {
 		$user_id = (int) \get_current_user_id();
 		$action  = self::get_action( $id );
 		if ( ! $action || (int) $action['user_id'] !== $user_id ) {
@@ -697,19 +899,8 @@ class Confirmation {
 				'error'  => 'Unknown action.',
 			);
 		}
-		// Single use: only one request can move pending → executing.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic compare-and-set on the bridge's own table.
-		$moved = $wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$wpdb->prefix}goldtwmcp_pending_actions SET status = 'executing', decided_at = %s, decided_by = %d WHERE id = %s AND user_id = %d AND status = 'pending' AND expires_at > %s",
-				gmdate( 'Y-m-d H:i:s' ),
-				$user_id,
-				$id,
-				$user_id,
-				gmdate( 'Y-m-d H:i:s' )
-			)
-		);
-		if ( 1 !== (int) $moved ) {
+		$out = self::run_confirmed( $action, $user_id, 'confirmed' );
+		if ( ! $out['ran'] ) {
 			$action = self::get_action( $id );
 			self::log( 'replay_blocked', $id, $user_id, $action['tool'] ?? '', array( 'status' => $action['status'] ?? '' ) );
 			return array(
@@ -718,8 +909,62 @@ class Confirmation {
 				'error'  => 'This action can no longer be confirmed (already decided or expired).',
 			);
 		}
+		$answer = array(
+			'ok'     => $out['ok'],
+			'status' => $out['ok'] ? 'executed' : 'failed',
+			'result' => $out['result'],
+		);
+		if ( true === $grant ) {
+			$grant = array(
+				'scope'    => 'tool',
+				'duration' => 'permanent',
+			);
+		}
+		if ( is_array( $grant ) && 'once' !== ( $grant['duration'] ?? 'once' ) ) {
+			$scope           = 'category' === ( $grant['scope'] ?? 'tool' ) ? 'category' : 'tool';
+			$made            = self::create_grant( $user_id, $action, $scope, (string) $grant['duration'], 'confirm_page', false );
+			$answer['grant'] = $made;
+			if ( ! empty( $made['grant_id'] ) && ! empty( $grant['apply_waiting'] ) ) {
+				$answer['applied'] = self::apply_grant_to_waiting( $user_id, (int) $made['grant_id'], $id );
+			}
+		}
+		return $answer;
+	}
+
+	/**
+	 * Move a pending action to "executing" (atomic, single use), run it once as its owner
+	 * and store the outcome.
+	 *
+	 * @since 1.3.0
+	 * @param array  $action      Action row (status pending).
+	 * @param int    $user_id     Owner (= current user).
+	 * @param string $event       Audit event: confirmed | confirmed_inline | confirmed_via_grant.
+	 * @param string $secret_hash When set, the stored confirm-secret hash must still be this one.
+	 * @return array{ran: bool, ok: bool, result: mixed}
+	 */
+	private static function run_confirmed( array $action, $user_id, $event, $secret_hash = '' ) {
+		global $wpdb;
+		$id  = $action['id'];
+		$now = gmdate( 'Y-m-d H:i:s' );
+		// Single use: only one request can move pending → executing. The confirm secret is erased.
+		$sql  = "UPDATE {$wpdb->prefix}goldtwmcp_pending_actions SET status = 'executing', decided_at = %s, decided_by = %d, confirm_secret_hash = '' WHERE id = %s AND user_id = %d AND status = 'pending' AND expires_at > %s";
+		$args = array( $now, $user_id, $id, $user_id, $now );
+		if ( '' !== $secret_hash ) {
+			$sql   .= ' AND confirm_secret_hash = %s';
+			$args[] = $secret_hash;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Atomic compare-and-set on the bridge's own table; $sql is built from literals above.
+		$moved = $wpdb->query( $wpdb->prepare( $sql, $args ) );
+		if ( 1 !== (int) $moved ) {
+			return array(
+				'ran'    => false,
+				'ok'     => false,
+				'result' => null,
+			);
+		}
+		$runtime = (string) ( $action['runtime'] ?? '' );
 		self::use_action_context( $action );
-		self::log( 'confirmed', $id, $user_id, $action['tool'] );
+		self::log( $event, $id, $user_id, $action['tool'], '' !== $runtime ? array( 'runtime' => $runtime ) : array() );
 
 		$args   = json_decode( (string) $action['args_json'], true );
 		$args   = is_array( $args ) ? $args : array();
@@ -748,13 +993,9 @@ class Confirmation {
 			array( '%s' )
 		);
 		self::log( $failed ? 'execution_failed' : 'executed', $id, $user_id, $action['tool'] );
-
-		if ( $grant_autonomy ) {
-			self::grant( $user_id, $action['tool'], (string) $action['client_key'], 'confirm_page' );
-		}
 		return array(
+			'ran'    => true,
 			'ok'     => ! $failed,
-			'status' => $failed ? 'failed' : 'executed',
 			'result' => $stored,
 		);
 	}
@@ -808,7 +1049,7 @@ class Confirmation {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
 		$moved = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$wpdb->prefix}goldtwmcp_pending_actions SET status = 'rejected', decided_at = %s, decided_by = %d WHERE id = %s AND user_id = %d AND status = 'pending'",
+				"UPDATE {$wpdb->prefix}goldtwmcp_pending_actions SET status = 'rejected', decided_at = %s, decided_by = %d, confirm_secret_hash = '' WHERE id = %s AND user_id = %d AND status = 'pending'",
 				gmdate( 'Y-m-d H:i:s' ),
 				$user_id,
 				$id,
@@ -833,11 +1074,8 @@ class Confirmation {
 	 * @return void
 	 */
 	private static function use_action_context( array $action ) {
-		$parts         = explode( ':', (string) $action['client_key'], 2 );
-		self::$context = array(
-			'channel'   => $parts[0],
-			'client_id' => $parts[1] ?? '',
-		);
+		$parts = explode( ':', (string) $action['client_key'], 2 );
+		self::set_context( $parts[0], $parts[1] ?? '' );
 	}
 
 	// ---------------------------------------------------------------- grants.
@@ -862,7 +1100,21 @@ class Confirmation {
 	}
 
 	/**
-	 * Grant autonomy (user + tool + client).
+	 * May this user be offered "approve and remember" for this tool right now?
+	 *
+	 * @since 1.3.0
+	 * @param int    $user_id User.
+	 * @param string $tool    Full tool name.
+	 * @param string $risk    financial | destructive.
+	 * @return bool
+	 */
+	public static function grants_offered_for( $user_id, $tool, $risk ) {
+		return Grant_Policy::user_may_grant( $user_id ) && null === Grant_Policy::refusal( $tool, $risk, 'tool', '1h' );
+	}
+
+	/**
+	 * Grant autonomy (user + tool + client), until removed — the 1.2.13 form, kept for
+	 * callers of that version. Subject to the same rules as every grant.
 	 *
 	 * @param int    $user_id User.
 	 * @param string $tool    Tool.
@@ -871,37 +1123,332 @@ class Confirmation {
 	 * @return bool
 	 */
 	public static function grant( $user_id, $tool, $client, $via = 'confirm_page' ) {
-		global $wpdb;
-		self::maybe_install();
-		if ( self::find_grant( $user_id, $tool, $client ) ) {
-			return true;
-		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Bridge's own table.
-		$ok = $wpdb->insert(
-			$wpdb->prefix . 'goldtwmcp_autonomy_grants',
+		$def  = self::tool_definition( $tool );
+		$made = self::create_grant(
+			(int) $user_id,
 			array(
-				'user_id'     => (int) $user_id,
-				'tool'        => (string) $tool,
-				'client_key'  => (string) $client,
-				'granted_at'  => gmdate( 'Y-m-d H:i:s' ),
-				'granted_via' => (string) $via,
+				'tool'       => (string) $tool,
+				'risk'       => $def ? $def['risk'] : 'destructive',
+				'client_key' => (string) $client,
+				'runtime'    => '',
 			),
-			array( '%d', '%s', '%s', '%s', '%s' )
+			'tool',
+			Grant_Policy::permanent_allowed() ? 'permanent' : 'today',
+			$via,
+			false
 		);
-		if ( $ok ) {
-			self::log( 'autonomy_granted', '', (int) $user_id, (string) $tool, array( 'client' => $client ) );
-		}
-		return (bool) $ok;
+		return ! empty( $made['grant_id'] );
 	}
 
 	/**
-	 * Revoke one of the current user's grants.
+	 * Risk of a registered gated tool, or null when the tool is unknown / not gated.
 	 *
-	 * @param int $grant_id Grant ID.
-	 * @param int $user_id  Owner.
+	 * @since 1.3.0
+	 * @param string $full Full tool name.
+	 * @return array{risk: string}|null
+	 */
+	public static function tool_definition( $full ) {
+		$plugin   = class_exists( '\GoldtWebMCP_Plugin' ) ? \GoldtWebMCP_Plugin::instance() : null;
+		$endpoint = $plugin ? $plugin->get_tools_endpoint() : null;
+		$def      = $endpoint ? $endpoint->resolve_tool( (string) $full ) : null;
+		if ( ! $def ) {
+			return null;
+		}
+		$tools = $def['module']->get_tools();
+		$conf  = $tools[ $def['method'] ]['confirmation'] ?? null;
+		if ( empty( $conf ) ) {
+			return null;
+		}
+		return array(
+			'risk'           => (string) ( $conf['risk'] ?? 'destructive' ),
+			'required_scope' => (string) $def['required_scope'],
+		);
+	}
+
+	/**
+	 * Create a grant for the client (and runtime) of a confirmation row.
+	 *
+	 * The user must hold the capability goldtwmcp_standing_grant; the site's switches,
+	 * the "never" list and the financial rule are applied (Grant_Policy::refusal()).
+	 * A token-less grant of the same user + client + runtime + target is extended; a
+	 * token-bound grant is always a new row (each token is separately revocable).
+	 *
+	 * @since 1.3.0
+	 * @param int    $user_id    User.
+	 * @param array  $row        tool, risk, client_key, runtime.
+	 * @param string $scope      tool | category.
+	 * @param string $duration   1h | today | conversation | permanent.
+	 * @param string $via        confirm_page | inline_signed | permissions_page | grant_request.
+	 * @param bool   $with_token Bind the grant to a new grant token (signed runtime only).
+	 * @return array{grant_id: int, token: ?string, expires: int, error?: string}
+	 */
+	public static function create_grant( $user_id, array $row, $scope, $duration, $via, $with_token ) {
+		global $wpdb;
+		self::maybe_install();
+		$user_id = (int) $user_id;
+		$tool    = (string) $row['tool'];
+		$risk    = (string) ( $row['risk'] ?? 'destructive' );
+		$client  = substr( (string) $row['client_key'], 0, 120 );
+		$runtime = substr( (string) ( $row['runtime'] ?? '' ), 0, 40 );
+		$fail    = static function ( $error ) {
+			return array(
+				'grant_id' => 0,
+				'token'    => null,
+				'expires'  => 0,
+				'error'    => $error,
+			);
+		};
+		if ( ! Grant_Policy::user_may_grant( $user_id ) ) {
+			return $fail( 'no_permission' );
+		}
+		$refusal = Grant_Policy::refusal( $tool, $risk, $scope, $duration );
+		if ( null === $refusal && '' === $client ) {
+			$refusal = 'no_client';
+		}
+		if ( null === $refusal && $with_token && '' === $runtime ) {
+			$refusal = 'client_not_trusted';
+		}
+		if ( null !== $refusal ) {
+			self::log( 'grant_refused', '', $user_id, $tool, array( 'reason' => $refusal ) );
+			return $fail( $refusal );
+		}
+		$table   = $wpdb->prefix . 'goldtwmcp_autonomy_grants';
+		$target  = Grant_Policy::grant_target( $tool, $scope );
+		$expires = Grant_Policy::expires_for( $duration );
+		$cols    = array(
+			'scope_type' => $scope,
+			'duration'   => $duration,
+			'expires_at' => $expires ? gmdate( 'Y-m-d H:i:s', $expires ) : null,
+		);
+		$id      = 0;
+		$token   = null;
+		if ( ! $with_token ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Must be live; table name from $wpdb->prefix.
+			$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE user_id = %d AND client_key = %s AND tool = %s AND runtime = %s AND revoked_at IS NULL AND state = 'active' AND token_hash = '' AND ( expires_at IS NULL OR expires_at > %s ) LIMIT 1", $user_id, $client, $target, $runtime, gmdate( 'Y-m-d H:i:s' ) ) );
+		}
+		if ( $id ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
+			$wpdb->update( $table, $cols, array( 'id' => $id ) );
+		} else {
+			$insert = $cols + array(
+				'user_id'     => $user_id,
+				'tool'        => substr( $target, 0, 191 ),
+				'client_key'  => $client,
+				'runtime'     => $runtime,
+				'granted_at'  => gmdate( 'Y-m-d H:i:s' ),
+				'granted_via' => substr( (string) $via, 0, 40 ),
+				'state'       => 'active',
+			);
+			if ( $with_token ) {
+				$token                  = Grant_Policy::new_secret( 'sgr_' );
+				$insert['token_hash']   = Grant_Policy::hash_secret( $token );
+				$insert['token_prefix'] = substr( $token, 0, 10 );
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Bridge's own table.
+			if ( ! $wpdb->insert( $table, $insert ) ) {
+				return $fail( 'not_created' );
+			}
+			$id = (int) $wpdb->insert_id;
+		}
+		self::log(
+			$with_token ? 'grant_token_issued' : 'autonomy_granted',
+			'',
+			$user_id,
+			$target,
+			array(
+				'grant_id' => $id,
+				'client'   => $client,
+				'runtime'  => $runtime,
+				'duration' => $duration,
+				'via'      => (string) $via,
+			)
+		);
+		self::notify_grant( $user_id, $id, $target, $client, $runtime, $expires );
+		return array(
+			'grant_id' => $id,
+			'token'    => $token,
+			'expires'  => $expires,
+		);
+	}
+
+	/**
+	 * A new grant is a safety signal against a hijacked session. WordPress has no alert
+	 * centre, so the user gets a notice on every dashboard screen and a red item in the
+	 * admin bar ("goldnat may now run … without asking you — Manage") until they open
+	 * their permissions page; the site owner can also switch on an e-mail (default off).
+	 * Never blocks the grant.
+	 *
+	 * @since 1.3.0
+	 * @param int    $user_id  User.
+	 * @param int    $grant_id Grant.
+	 * @param string $target   Tool or category:destructive.
+	 * @param string $client   Client key.
+	 * @param string $runtime  Runtime ('' = none).
+	 * @param int    $expires  Unix time, 0 = until removed.
+	 * @return void
+	 */
+	private static function notify_grant( $user_id, $grant_id, $target, $client, $runtime, $expires ) {
+		try {
+			$notices   = \get_user_meta( $user_id, 'goldtwmcp_grant_notices', true );
+			$notices   = is_array( $notices ) ? $notices : array();
+			$notices[] = array(
+				'grant_id' => (int) $grant_id,
+				'tool'     => (string) $target,
+				'client'   => Grant_Policy::client_label( $runtime, $client ),
+				'expires'  => (int) $expires,
+				'time'     => time(),
+			);
+			\update_user_meta( $user_id, 'goldtwmcp_grant_notices', array_slice( $notices, -10 ) );
+
+			$user = Grant_Policy::email_on_grant() ? \get_userdata( $user_id ) : null;
+			if ( $user && $user->user_email ) {
+				$switched = function_exists( 'switch_to_user_locale' ) && \switch_to_user_locale( $user_id );
+				/* translators: %s: site name */
+				$subject = sprintf( __( '[%s] An AI app may now act without asking you', 'goldt-webmcp-bridge' ), \wp_specialchars_decode( \get_bloginfo( 'name' ), ENT_QUOTES ) );
+				$body    = self::grant_sentence( Grant_Policy::client_label( $runtime, $client ), $target ) . "\n\n"
+					. __( 'If this was not you, remove the permission now:', 'goldt-webmcp-bridge' ) . "\n" . self::page_url( 'permissions' ) . "\n";
+				if ( $switched ) {
+					\restore_previous_locale();
+				}
+				\wp_mail( $user->user_email, $subject, $body );
+			}
+		} catch ( \Throwable $e ) {
+			unset( $e ); // A failed notification never blocks the grant.
+		}
+	}
+
+	/**
+	 * "{client} may now run {what} without asking you." in the current locale.
+	 *
+	 * @since 1.3.0
+	 * @param string $client Client label.
+	 * @param string $target Tool or category:destructive.
+	 * @return string
+	 */
+	public static function grant_sentence( $client, $target ) {
+		if ( Grant_Policy::CATEGORY_DESTRUCTIVE === $target ) {
+			/* translators: %s: AI app name */
+			return sprintf( __( '%s may now run every hard-to-undo action without asking you.', 'goldt-webmcp-bridge' ), $client );
+		}
+		/* translators: 1: AI app name, 2: tool name */
+		return sprintf( __( '%1$s may now run %2$s without asking you.', 'goldt-webmcp-bridge' ), $client, $target );
+	}
+
+	/**
+	 * The grant that lets this call run without asking, or null.
+	 *
+	 * @since 1.3.0
+	 * @param int         $user_id User.
+	 * @param string      $tool    Full tool name.
+	 * @param string      $client  Client key.
+	 * @param string      $risk    financial | destructive.
+	 * @param string      $token   Value of X-Servio-Grant ('' = none).
+	 * @param string|null $status  Out: value for X-Servio-Grant-Status when a presented token was not usable.
+	 * @param string      $runtime The runtime that signed the call ('' = unsigned).
+	 * @return array|null
+	 */
+	public static function usable_grant( $user_id, $tool, $client, $risk = 'destructive', $token = '', &$status = null, $runtime = '' ) {
+		global $wpdb;
+		$status = null;
+		if ( ! self::installed() ) {
+			return null;
+		}
+		if ( '' !== (string) $token ) {
+			$checked = self::check_presented_token( $user_id, $tool, $client, $risk, (string) $token, $runtime );
+			if ( is_array( $checked ) ) {
+				return $checked;
+			}
+			$status = $checked;
+		}
+		if ( Grant_Policy::killed() || ! Grant_Policy::user_may_grant( $user_id ) || Grant_Policy::never_grantable( $tool ) || ! self::autonomy_allowed( $tool, array( 'risk' => $risk ) ) ) {
+			return null;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Must be live (a revoke takes effect on the next call).
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE user_id = %d AND client_key = %s AND tool IN (%s, %s) AND revoked_at IS NULL AND state = 'active' AND token_hash = '' ORDER BY id DESC LIMIT 10", (int) $user_id, (string) $client, (string) $tool, Grant_Policy::CATEGORY_DESTRUCTIVE ), ARRAY_A );
+		foreach ( $rows as $row ) {
+			// A grant given to a signed runtime is used only by calls that runtime signs.
+			if ( '' !== (string) $row['runtime'] && (string) $row['runtime'] !== (string) $runtime ) {
+				continue;
+			}
+			if ( Grant_Policy::in_force( $row ) && Grant_Policy::covers( $row, $tool, $risk ) ) {
+				return $row;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * A grant token in X-Servio-Grant: the grant row when it is usable for THIS call, else
+	 * a status for X-Servio-Grant-Status: invalid | unsigned | other_client | revoked | off |
+	 * expired | not_covering. A token of another user, client or runtime is refused and logged.
+	 *
+	 * @since 1.3.0
+	 * @param int    $user_id User.
+	 * @param string $tool    Tool.
+	 * @param string $client  Client key.
+	 * @param string $risk    Risk.
+	 * @param string $token   Token.
+	 * @param string $runtime Runtime that signed the call.
+	 * @return array|string
+	 */
+	private static function check_presented_token( $user_id, $tool, $client, $risk, $token, $runtime ) {
+		global $wpdb;
+		if ( ! Grant_Policy::looks_like( $token, 'sgr_' ) ) {
+			return 'invalid';
+		}
+		if ( '' === (string) $runtime ) {
+			// Honoured only on a call signed by a trusted runtime (the runtime keeps the token).
+			return 'unsigned';
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Must be live.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE token_hash = %s LIMIT 1", Grant_Policy::hash_secret( $token ) ), ARRAY_A );
+		if ( ! $row ) {
+			return 'invalid';
+		}
+		if ( (int) $row['user_id'] !== (int) $user_id || (string) $row['client_key'] !== (string) $client || (string) $row['runtime'] !== (string) $runtime ) {
+			self::log( 'grant_token_refused', '', (int) $row['user_id'], $tool, array( 'grant_id' => (int) $row['id'] ) );
+			return 'other_client';
+		}
+		if ( ! empty( $row['revoked_at'] ) ) {
+			return 'revoked';
+		}
+		if ( Grant_Policy::killed() || ! Grant_Policy::user_may_grant( $user_id ) ) {
+			return 'off';
+		}
+		if ( ! Grant_Policy::in_force( $row ) ) {
+			return empty( $row['expires_at'] ) ? 'off' : 'expired';
+		}
+		if ( Grant_Policy::never_grantable( $tool ) || ! self::autonomy_allowed( $tool, array( 'risk' => $risk ) ) || ! Grant_Policy::covers( $row, $tool, $risk ) ) {
+			return 'not_covering';
+		}
+		return $row;
+	}
+
+	/**
+	 * A run under a grant: counted on the grant + an audit event.
+	 *
+	 * @since 1.3.0
+	 * @param array  $grant Grant row.
+	 * @param string $tool  Tool that runs.
+	 * @return void
+	 */
+	private static function use_grant( array $grant, $tool ) {
+		global $wpdb;
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}goldtwmcp_autonomy_grants SET use_count = use_count + 1, last_used_at = %s, last_used_ip = %s WHERE id = %d", gmdate( 'Y-m-d H:i:s' ), substr( $ip, 0, 45 ), (int) $grant['id'] ) );
+		self::log( 'autonomous_execute', '', (int) $grant['user_id'], $tool, array( 'grant_id' => (int) $grant['id'] ) );
+	}
+
+	/**
+	 * Revoke one of the user's grants: from the next call on, the tool asks again.
+	 *
+	 * @param int    $grant_id Grant ID.
+	 * @param int    $user_id  Owner.
+	 * @param string $via      user_page | runtime.
 	 * @return bool
 	 */
-	public static function revoke_grant( $grant_id, $user_id ) {
+	public static function revoke_grant( $grant_id, $user_id, $via = 'user_page' ) {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE id = %d AND user_id = %d AND revoked_at IS NULL", (int) $grant_id, (int) $user_id ), ARRAY_A );
@@ -910,12 +1457,44 @@ class Confirmation {
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
 		$wpdb->update( $wpdb->prefix . 'goldtwmcp_autonomy_grants', array( 'revoked_at' => gmdate( 'Y-m-d H:i:s' ) ), array( 'id' => (int) $grant_id ), array( '%s' ), array( '%d' ) );
-		self::log( 'autonomy_revoked', '', (int) $user_id, (string) $row['tool'], array( 'client' => $row['client_key'] ) );
+		self::use_action_context( $row );
+		self::log(
+			'runtime' === $via ? 'grant_revoked_runtime' : 'autonomy_revoked',
+			'',
+			(int) $user_id,
+			(string) $row['tool'],
+			array(
+				'grant_id' => (int) $grant_id,
+				'client'   => $row['client_key'],
+			)
+		);
 		return true;
 	}
 
 	/**
-	 * Active grant for user + tool + client.
+	 * The runtime revokes its own grant token (end of a conversation, toggle off).
+	 *
+	 * @since 1.3.0
+	 * @param int    $user_id User of the access token.
+	 * @param string $client  Client key of the access token.
+	 * @param string $token   Grant token.
+	 * @return bool
+	 */
+	public static function revoke_by_token( $user_id, $client, $token ) {
+		global $wpdb;
+		if ( ! self::installed() || ! Grant_Policy::looks_like( $token, 'sgr_' ) ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Must be live.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE token_hash = %s LIMIT 1", Grant_Policy::hash_secret( $token ) ), ARRAY_A );
+		if ( ! $row || (int) $row['user_id'] !== (int) $user_id || (string) $row['client_key'] !== (string) $client ) {
+			return false;
+		}
+		return ! empty( $row['revoked_at'] ) || self::revoke_grant( (int) $row['id'], (int) $user_id, 'runtime' );
+	}
+
+	/**
+	 * Active token-less grant for user + tool + client (exact tool; the 1.2.13 lookup).
 	 *
 	 * @param int    $user_id User.
 	 * @param string $tool    Tool.
@@ -928,12 +1507,17 @@ class Confirmation {
 			return null;
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Must be live (a revoke takes effect on the next call).
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE user_id = %d AND tool = %s AND client_key = %s AND revoked_at IS NULL LIMIT 1", (int) $user_id, (string) $tool, (string) $client ), ARRAY_A );
-		return $row ? $row : null;
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE user_id = %d AND tool = %s AND client_key = %s AND revoked_at IS NULL AND state = 'active' ORDER BY id DESC LIMIT 10", (int) $user_id, (string) $tool, (string) $client ), ARRAY_A );
+		foreach ( $rows as $row ) {
+			if ( Grant_Policy::in_force( $row ) ) {
+				return $row;
+			}
+		}
+		return null;
 	}
 
 	/**
-	 * The user's active grants.
+	 * The user's grants that are in force (newest first).
 	 *
 	 * @param int $user_id User.
 	 * @return array
@@ -944,7 +1528,270 @@ class Confirmation {
 			return array();
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
-		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE user_id = %d AND revoked_at IS NULL ORDER BY granted_at DESC", (int) $user_id ), ARRAY_A );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE user_id = %d AND revoked_at IS NULL AND state = 'active' AND ( expires_at IS NULL OR expires_at > %s ) ORDER BY id DESC LIMIT 100", (int) $user_id, gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A );
+		return $rows;
+	}
+
+	// ------------------------------------------- apply a new grant to waiting requests.
+
+	/**
+	 * The user's other requests that are still WAITING (pending, not expired), from the
+	 * same client (and the same runtime, for a runtime's grant), that $grant covers: the
+	 * same tool for a per-tool grant; every destructive tool for a category grant (a
+	 * financial tool only by its own per-tool grant); never a tool on the "never" list.
+	 * Other users, other clients, decided or expired requests: never.
+	 *
+	 * @since 1.3.0
+	 * @param int    $user_id    User.
+	 * @param array  $grant      A stored grant row, or hypothetical_grant().
+	 * @param string $exclude_id Confirmation to leave out.
+	 * @return array
+	 */
+	public static function covered_waiting( $user_id, array $grant, $exclude_id = '' ) {
+		global $wpdb;
+		if ( $user_id <= 0 || Grant_Policy::killed() || ! Grant_Policy::in_force( $grant ) || ! self::installed() ) {
+			return array();
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Must be live.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_pending_actions WHERE user_id = %d AND client_key = %s AND status = 'pending' AND expires_at > %s AND id <> %s ORDER BY created_at ASC LIMIT 100", (int) $user_id, (string) $grant['client_key'], gmdate( 'Y-m-d H:i:s' ), (string) $exclude_id ), ARRAY_A );
+		$out  = array();
+		foreach ( $rows as $r ) {
+			if ( '' !== (string) ( $grant['runtime'] ?? '' ) && (string) $r['runtime'] !== (string) $grant['runtime'] ) {
+				continue;
+			}
+			$risk = '' !== (string) $r['risk'] ? (string) $r['risk'] : 'destructive';
+			if ( Grant_Policy::never_grantable( $r['tool'] ) || ! self::autonomy_allowed( $r['tool'], array( 'risk' => $risk ) ) || ! Grant_Policy::covers( $grant, $r['tool'], $risk ) ) {
+				continue;
+			}
+			$out[] = $r;
+		}
+		return $out;
+	}
+
+	/**
+	 * The grant "Approve and remember" would create for this request (for counting before it exists).
+	 *
+	 * @since 1.3.0
+	 * @param array  $action Action row.
+	 * @param string $scope  tool | category.
+	 * @return array
+	 */
+	public static function hypothetical_grant( array $action, $scope ) {
+		return array(
+			'tool'       => Grant_Policy::grant_target( (string) $action['tool'], 'category' === $scope ? 'category' : 'tool' ),
+			'client_key' => (string) $action['client_key'],
+			'runtime'    => (string) ( $action['runtime'] ?? '' ),
+			'revoked_at' => null,
+			'state'      => 'active',
+			'expires_at' => gmdate( 'Y-m-d H:i:s', time() + HOUR_IN_SECONDS ),
+		);
+	}
+
+	/**
+	 * Approve (and run) the other waiting requests the user's new grant covers. Each one
+	 * passes the same checks as a confirmation by hand, is logged (confirmed_via_grant +
+	 * executed / execution_failed) and counted on the grant. Each request runs once,
+	 * whoever gets there first (atomic pending → executing).
+	 *
+	 * @since 1.3.0
+	 * @param int    $user_id    User (= current user).
+	 * @param int    $grant_id   The new grant.
+	 * @param string $exclude_id The request the user has just approved.
+	 * @return int Requests approved.
+	 */
+	public static function apply_grant_to_waiting( $user_id, $grant_id, $exclude_id ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Must be live.
+		$grant = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE id = %d AND user_id = %d", (int) $grant_id, (int) $user_id ), ARRAY_A );
+		if ( ! $grant || ! Grant_Policy::user_may_grant( $user_id ) || (int) \get_current_user_id() !== (int) $user_id ) {
+			return 0;
+		}
+		$n = 0;
+		foreach ( self::covered_waiting( (int) $user_id, $grant, (string) $exclude_id ) as $r ) {
+			$out = self::run_confirmed( $r, (int) $user_id, 'confirmed_via_grant' );
+			if ( $out['ran'] ) {
+				++$n;
+				self::use_grant( $grant, (string) $r['tool'] );
+			}
+		}
+		return $n;
+	}
+
+	// ------------------------------------------------- grant request (settings toggle).
+
+	/**
+	 * The user allowed a grant request of a trusted runtime on the grant-request page
+	 * (own session + nonce). A grant row waits in state 'awaiting_exchange' with a
+	 * one-time grant code (5 minutes, PKCE S256); the runtime exchanges it with a SIGNED
+	 * call for the grant token.
+	 *
+	 * @since 1.3.0
+	 * @param int    $user_id   User.
+	 * @param string $client_id Client of the user's connection.
+	 * @param string $tool      Full tool name ('' for a category request).
+	 * @param string $risk      Risk of the tool.
+	 * @param string $scope     tool | category.
+	 * @param string $duration  Duration.
+	 * @param string $challenge PKCE S256 challenge.
+	 * @param string $runtime   The runtime the code is for.
+	 * @return array{code: ?string, grant_id: int, error?: string}
+	 */
+	public static function create_grant_request( $user_id, $client_id, $tool, $risk, $scope, $duration, $challenge, $runtime ) {
+		global $wpdb;
+		self::maybe_install();
+		$fail = static function ( $error ) {
+			return array(
+				'code'     => null,
+				'grant_id' => 0,
+				'error'    => $error,
+			);
+		};
+		if ( ! Grant_Policy::user_may_grant( $user_id ) ) {
+			return $fail( 'no_permission' );
+		}
+		if ( '' === (string) $runtime || ! in_array( $runtime, Grant_Policy::verifiable_runtimes(), true ) ) {
+			return $fail( 'client_not_trusted' );
+		}
+		$refusal = Grant_Policy::refusal( 'category' === $scope ? '' : $tool, $risk, $scope, $duration );
+		if ( null !== $refusal ) {
+			return $fail( $refusal );
+		}
+		$code    = Grant_Policy::new_secret( 'sgc_' );
+		$target  = Grant_Policy::grant_target( $tool, $scope );
+		$expires = Grant_Policy::expires_for( $duration );
+		$client  = 'rest:' . substr( (string) $client_id, 0, 80 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Bridge's own table.
+		$ok = $wpdb->insert(
+			$wpdb->prefix . 'goldtwmcp_autonomy_grants',
+			array(
+				'user_id'         => (int) $user_id,
+				'tool'            => substr( $target, 0, 191 ),
+				'client_key'      => $client,
+				'runtime'         => substr( (string) $runtime, 0, 40 ),
+				'granted_at'      => gmdate( 'Y-m-d H:i:s' ),
+				'granted_via'     => 'grant_request',
+				'scope_type'      => $scope,
+				'duration'        => $duration,
+				'expires_at'      => $expires ? gmdate( 'Y-m-d H:i:s', $expires ) : null,
+				'state'           => 'awaiting_exchange',
+				'code_hash'       => Grant_Policy::hash_secret( $code ),
+				'code_challenge'  => substr( (string) $challenge, 0, 128 ),
+				'code_expires_at' => gmdate( 'Y-m-d H:i:s', time() + Grant_Policy::GRANT_CODE_TTL ),
+			)
+		);
+		if ( ! $ok ) {
+			return $fail( 'not_created' );
+		}
+		$id = (int) $wpdb->insert_id;
+		self::log(
+			'grant_requested',
+			'',
+			(int) $user_id,
+			$target,
+			array(
+				'grant_id' => $id,
+				'client'   => $client,
+				'runtime'  => (string) $runtime,
+			)
+		);
+		return array(
+			'code'     => $code,
+			'grant_id' => $id,
+		);
+	}
+
+	/**
+	 * The runtime exchanges the one-time grant code (+ PKCE verifier) for the grant
+	 * token. Same user + same client as the access token, the runtime the user approved,
+	 * single use (atomic state change).
+	 *
+	 * @since 1.3.0
+	 * @param int    $user_id   User of the access token.
+	 * @param string $client_id Client of the access token.
+	 * @param string $code      Grant code.
+	 * @param string $verifier  PKCE verifier.
+	 * @param string $runtime   Runtime that signed the call.
+	 * @return array{token?: string, row?: array, error?: string}
+	 */
+	public static function exchange_grant_code( $user_id, $client_id, $code, $verifier, $runtime ) {
+		global $wpdb;
+		$bad = array( 'error' => 'invalid_grant' );
+		if ( ! self::installed() || ! Grant_Policy::looks_like( $code, 'sgc_' ) || '' === (string) $runtime ) {
+			return $bad;
+		}
+		$table = $wpdb->prefix . 'goldtwmcp_autonomy_grants';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Must be live; table name from $wpdb->prefix.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE code_hash = %s AND state = 'awaiting_exchange' LIMIT 1", Grant_Policy::hash_secret( $code ) ), ARRAY_A );
+		if ( ! $row || (int) $row['user_id'] !== (int) $user_id || 'rest:' . (string) $client_id !== (string) $row['client_key'] || (string) $row['runtime'] !== (string) $runtime ) {
+			return $bad;
+		}
+		if ( (int) strtotime( $row['code_expires_at'] . ' UTC' ) < time() || ! Grant_Policy::user_may_grant( $user_id ) || Grant_Policy::killed() ) {
+			return $bad;
+		}
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- PKCE S256 (RFC 7636).
+		$expected = rtrim( strtr( base64_encode( hash( 'sha256', (string) $verifier, true ) ), '+/', '-_' ), '=' );
+		if ( '' === (string) $verifier || ! hash_equals( (string) $row['code_challenge'], $expected ) ) {
+			return $bad;
+		}
+		$token = Grant_Policy::new_secret( 'sgr_' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Atomic single use; table name from $wpdb->prefix.
+		$moved = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET state = 'active', code_hash = '', token_hash = %s, token_prefix = %s WHERE id = %d AND state = 'awaiting_exchange'", Grant_Policy::hash_secret( $token ), substr( $token, 0, 10 ), (int) $row['id'] ) );
+		if ( 1 !== (int) $moved ) {
+			return $bad;
+		}
+		self::use_action_context( $row );
+		self::log(
+			'grant_token_issued',
+			'',
+			(int) $user_id,
+			(string) $row['tool'],
+			array(
+				'grant_id' => (int) $row['id'],
+				'runtime'  => (string) $runtime,
+				'via'      => 'grant_request',
+			)
+		);
+		self::notify_grant( (int) $user_id, (int) $row['id'], (string) $row['tool'], (string) $row['client_key'], (string) $runtime, empty( $row['expires_at'] ) ? 0 : (int) strtotime( $row['expires_at'] . ' UTC' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Bridge's own table.
+		$fresh = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", (int) $row['id'] ), ARRAY_A );
+		return array(
+			'token' => $token,
+			'row'   => $fresh ? $fresh : $row,
+		);
+	}
+
+	/**
+	 * A grant row without secrets (grants API).
+	 *
+	 * @since 1.3.0
+	 * @param array $row Grant row.
+	 * @return array
+	 */
+	public static function public_grant( array $row ) {
+		$category = Grant_Policy::CATEGORY_DESTRUCTIVE === (string) $row['tool'];
+		return array(
+			'grant_id'     => (int) $row['id'],
+			'scope'        => $category ? Grant_Policy::CATEGORY_DESTRUCTIVE : 'tool',
+			'tool'         => $category ? null : (string) $row['tool'],
+			'duration'     => (string) $row['duration'],
+			'token_bound'  => '' !== (string) $row['token_prefix'],
+			'created_at'   => self::iso( $row['granted_at'] ),
+			'expires_at'   => self::iso( $row['expires_at'] ),
+			'last_used_at' => self::iso( $row['last_used_at'] ),
+			'use_count'    => (int) $row['use_count'],
+		);
+	}
+
+	/**
+	 * URL of the user's AI-actions page (wp-admin; works for every role).
+	 *
+	 * @since 1.3.0
+	 * @param string $view '' (waiting requests) | permissions | grant-request.
+	 * @return string
+	 */
+	public static function page_url( $view = '' ) {
+		$url = \admin_url( 'admin.php?page=' . self::PAGE_SLUG );
+		return '' !== $view ? $url . '&view=' . rawurlencode( $view ) : $url;
 	}
 
 	// ----------------------------------------------------------------- store.
@@ -1262,6 +2109,10 @@ class Confirmation {
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}goldtwmcp_pending_actions WHERE status <> 'pending' AND created_at < %s", gmdate( 'Y-m-d H:i:s', time() - self::KEEP_DAYS * DAY_IN_SECONDS ) ) );
+		// Grant requests whose one-time code was never exchanged (1.3.0).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}goldtwmcp_autonomy_grants WHERE state = 'awaiting_exchange' AND code_expires_at < %s", gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) ) );
+		Runtime_Signature::cleanup();
 	}
 
 	// ---------------------------------------------------------------- schema.
@@ -1276,8 +2127,11 @@ class Confirmation {
 	}
 
 	/**
-	 * Create / upgrade the three tables (dbDelta, idempotent). 1.1.0 (bridge 1.2.14)
-	 * adds pending_actions.delivered_at.
+	 * Create / upgrade the tables (dbDelta, idempotent). 1.1.0 (bridge 1.2.14) adds
+	 * pending_actions.delivered_at; 1.2.0 (bridge 1.3.0) adds the confirm secret + runtime
+	 * of a request, scope / duration / expiry / token / runtime / usage of a grant and the
+	 * nonce table of the signed runtime. Grants of 1.2.13–1.2.18 stay as they are: this
+	 * tool, this client, until removed.
 	 *
 	 * @return void
 	 */
@@ -1306,6 +2160,8 @@ class Confirmation {
             decided_by BIGINT(20) UNSIGNED NULL,
             result_json LONGTEXT NULL,
             delivered_at DATETIME NULL,
+            confirm_secret_hash CHAR(64) NOT NULL DEFAULT '',
+            runtime VARCHAR(40) NOT NULL DEFAULT '',
             PRIMARY KEY  (id),
             KEY user_status (user_id,status),
             KEY lookup (user_id,tool,args_hash)
@@ -1320,8 +2176,31 @@ class Confirmation {
             granted_at DATETIME NOT NULL,
             granted_via VARCHAR(40) NOT NULL DEFAULT '',
             revoked_at DATETIME NULL,
+            scope_type VARCHAR(20) NOT NULL DEFAULT 'tool',
+            duration VARCHAR(20) NOT NULL DEFAULT 'permanent',
+            expires_at DATETIME NULL,
+            state VARCHAR(20) NOT NULL DEFAULT 'active',
+            runtime VARCHAR(40) NOT NULL DEFAULT '',
+            token_hash CHAR(64) NOT NULL DEFAULT '',
+            token_prefix VARCHAR(16) NOT NULL DEFAULT '',
+            code_hash CHAR(64) NOT NULL DEFAULT '',
+            code_challenge VARCHAR(128) NOT NULL DEFAULT '',
+            code_expires_at DATETIME NULL,
+            last_used_at DATETIME NULL,
+            last_used_ip VARCHAR(45) NOT NULL DEFAULT '',
+            use_count INT(10) UNSIGNED NOT NULL DEFAULT 0,
             PRIMARY KEY  (id),
-            KEY user_tool (user_id,tool)
+            KEY user_tool (user_id,tool),
+            KEY token_hash (token_hash),
+            KEY code_hash (code_hash)
+        ) $cc;"
+		);
+		dbDelta(
+			"CREATE TABLE {$wpdb->prefix}goldtwmcp_runtime_nonces (
+            nonce_hash CHAR(64) NOT NULL,
+            expires_at BIGINT(20) UNSIGNED NOT NULL,
+            PRIMARY KEY  (nonce_hash),
+            KEY expires_at (expires_at)
         ) $cc;"
 		);
 		dbDelta(
