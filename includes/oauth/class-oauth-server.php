@@ -123,6 +123,10 @@ class OAuth_Server {
 			return new \WP_Error( 'invalid_grant', 'PKCE verification failed' );
 		}
 
+		if ( ! self::token_user_exists( $auth_code->user_id ) ) {
+			return new \WP_Error( 'invalid_grant', 'The user who approved this authorization code no longer exists' );
+		}
+
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Mark OAuth code as used
 		$wpdb->update(
 			"{$wpdb->prefix}goldtwmcp_oauth_codes",
@@ -233,6 +237,13 @@ class OAuth_Server {
 			return new \WP_Error( 'invalid_token', 'Token has been revoked' );
 		}
 
+		// 1.3.0: a token of a user that no longer exists is dead (RFC 6750 invalid_token).
+		// Before, it kept working and every call ran as a guest (user ID 0).
+		if ( ! self::token_user_exists( $token_data->user_id ) ) {
+			self::revoke_tokens_of_user( (int) $token_data->user_id );
+			return new \WP_Error( 'invalid_token', 'The user this token belongs to no longer exists' );
+		}
+
 		return array(
 			'user_id'   => $token_data->user_id,
 			'client_id' => $token_data->client_id,
@@ -264,6 +275,12 @@ class OAuth_Server {
 
 		if ( $token_data->client_id !== $client_id ) {
 			return new \WP_Error( 'invalid_client', 'Client ID mismatch' );
+		}
+
+		// 1.3.0: never mint a new pair for a user that no longer exists (RFC 6749 §5.2 invalid_grant).
+		if ( ! self::token_user_exists( $token_data->user_id ) ) {
+			self::revoke_tokens_of_user( (int) $token_data->user_id );
+			return new \WP_Error( 'invalid_grant', 'The user of this refresh token no longer exists' );
 		}
 
 		if ( null !== $token_data->revoked_at ) {
@@ -328,6 +345,65 @@ class OAuth_Server {
 		}
 
 		return $new_token;
+	}
+
+	/**
+	 * Does the WordPress user a token / code belongs to still exist?
+	 *
+	 * @param int|string $user_id User ID stored with the token.
+	 * @return bool
+	 */
+	public static function token_user_exists( $user_id ) {
+		$user_id = (int) $user_id;
+		return $user_id > 0 && false !== \get_userdata( $user_id );
+	}
+
+	/**
+	 * Revoke every AI Connect token of a user (1.3.0): registry rows + their OAuth rows
+	 * (Token_Registry::revoke_all_for_user), plus OAuth rows that have no registry row,
+	 * and unused authorization codes. Runs on delete_user / wpmu_delete_user (before
+	 * WordPress removes the user) and lazily when a token of a deleted user shows up.
+	 *
+	 * @param int $user_id WordPress user ID.
+	 * @return void
+	 */
+	public static function revoke_tokens_of_user( $user_id ) {
+		global $wpdb;
+
+		$user_id = (int) $user_id;
+		if ( $user_id <= 0 ) {
+			return;
+		}
+
+		Token_Registry::revoke_all_for_user( $user_id, \get_current_user_id() );
+
+		$now_mysql = gmdate( 'Y-m-d H:i:s' );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- revoke the user's own OAuth rows (plugin table).
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}goldtwmcp_oauth_tokens SET revoked_at = %s WHERE user_id = %d AND revoked_at IS NULL",
+				$now_mysql,
+				$user_id
+			)
+		);
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- burn the user's unused authorization codes (plugin table).
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->prefix}goldtwmcp_oauth_codes SET used_at = %s WHERE user_id = %d AND used_at IS NULL",
+				$now_mysql,
+				$user_id
+			)
+		);
+	}
+
+	/**
+	 * Hook: a user is being deleted (delete_user, wpmu_delete_user) — revoke the tokens.
+	 *
+	 * @param int $user_id WordPress user ID.
+	 * @return void
+	 */
+	public static function on_delete_user( $user_id ) {
+		self::revoke_tokens_of_user( (int) $user_id );
 	}
 
 	/**

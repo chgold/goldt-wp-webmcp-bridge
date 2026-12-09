@@ -235,6 +235,11 @@ class GoldtWebMCP_Plugin {
 		add_filter( 'query_vars', array( $this, 'register_query_vars' ) );
 		add_action( 'template_redirect', array( $this, 'handle_aiconnect_api' ), 1 );
 
+		// 1.3.0: deleting a user (wp-admin, REST, WP-CLI, network admin) revokes that user's
+		// AI Connect tokens, on the same hooks WordPress itself fires before the user is removed.
+		add_action( 'delete_user', array( '\GoldtWebMCP\OAuth\OAuth_Server', 'on_delete_user' ) );
+		add_action( 'wpmu_delete_user', array( '\GoldtWebMCP\OAuth\OAuth_Server', 'on_delete_user' ) );
+
 		// Initialize OAuth components.
 		$authorize_endpoint = new \GoldtWebMCP\OAuth\Authorize_Endpoint();
 		$authorize_endpoint->init();
@@ -378,6 +383,13 @@ class GoldtWebMCP_Plugin {
 		$auth_result = $bearer_auth->authenticate_request();
 		if ( \is_wp_error( $auth_result ) ) {
 			status_header( 401 );
+			// RFC 6750 §3: a presented token that is not valid (revoked, expired, unknown,
+			// or its user was deleted) answers error="invalid_token".
+			if ( 'rest_invalid_token' === $auth_result->get_error_code() ) {
+				header( 'WWW-Authenticate: Bearer error="invalid_token", error_description="' . str_replace( '"', '', $auth_result->get_error_message() ) . '"' );
+			} else {
+				header( 'WWW-Authenticate: Bearer' );
+			}
 			echo wp_json_encode(
 				array(
 					'code'    => $auth_result->get_error_code(),

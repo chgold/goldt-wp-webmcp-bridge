@@ -368,6 +368,8 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 * Manifest: `confirmation.version` 2 with `inline`, `runtime_signature` and `grants`. New REST routes `/grants` and `/grants/revoke` (signed requests only).
 * Changed: permissions given in 1.2.13-1.2.18 keep working for users whose role may give permissions (default: administrators); for other roles every action asks again until the site owner adds the role.
 * Database: confirmation schema 1.2.0 (added automatically). Tests: tests/confirmation-v2-regression.php.
+* Fix: the AI tokens of a deleted user stop working at once. Deleting a user revokes that user's tokens, and a token of a user that no longer exists is refused (401, invalid_token; a refresh answers invalid_grant). Before, such a token kept working and ran as a guest.
+* Fix: listPosts / listPages with a status they do not support (for example trash) answer 400 with the allowed values (publish, future, draft, pending, private, any), like the WordPress REST API. Before, they silently listed published posts. Tests: tests/deleted-user-and-status-regression.php.
 
 = 1.2.18 - 2026-12-01 =
 * Name: the plugin is now called **Goldnat AI Connect** everywhere you see it - the plugin list, the admin menu, the settings and connect pages, the /ai-connect/ page and the sign-in screen - the same name as the rest of the Goldnat AI Connect family. Only names change: the plugin folder and wordpress.org address (`goldt-webmcp-bridge`), the text domain, settings, database tables, REST and OAuth addresses, tokens and tools are all unchanged, so connected AI agents keep working.

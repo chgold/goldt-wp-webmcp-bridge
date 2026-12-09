@@ -259,7 +259,7 @@ class Core_Module extends Module_Base {
 					'properties' => array(
 						'status'   => array(
 							'type'        => 'string',
-							'description' => 'publish | draft | pending | private | any',
+							'description' => 'publish | future | draft | pending | private | any (default publish; any other value is refused with 400)',
 						),
 						'category' => array(
 							'type'        => 'string',
@@ -1074,9 +1074,13 @@ class Core_Module extends Module_Base {
 	 * @return array
 	 */
 	public function execute_listPosts( $params ) {
+		$status = $this->resolve_list_status( $params );
+		if ( \is_wp_error( $status ) ) {
+			return $status;
+		}
 		$args = array(
 			'post_type'      => 'post',
-			'post_status'    => $this->sanitize_status( $params['status'] ?? 'publish' ),
+			'post_status'    => $status,
 			'posts_per_page' => absint( $params['per_page'] ?? 10 ),
 			'offset'         => absint( $params['offset'] ?? 0 ),
 		);
@@ -1112,9 +1116,13 @@ class Core_Module extends Module_Base {
 	 * @return array
 	 */
 	public function execute_listPages( $params ) {
+		$status = $this->resolve_list_status( $params );
+		if ( \is_wp_error( $status ) ) {
+			return $status;
+		}
 		$args = array(
 			'post_type'      => 'page',
-			'post_status'    => $this->sanitize_status( $params['status'] ?? 'publish' ),
+			'post_status'    => $status,
 			'posts_per_page' => absint( $params['per_page'] ?? 10 ),
 			'offset'         => absint( $params['offset'] ?? 0 ),
 		);
@@ -1677,14 +1685,39 @@ class Core_Module extends Module_Base {
 	}
 
 	/**
-	 * Normalize a requested post status to an allowed value.
+	 * Post statuses listPosts / listPages accept.
 	 *
-	 * @param string $status Requested status.
-	 * @return string
+	 * @var string[]
 	 */
-	private function sanitize_status( $status ) {
-		$s = sanitize_key( (string) $status );
-		return in_array( $s, array( 'publish', 'draft', 'pending', 'private', 'future', 'any' ), true ) ? $s : 'publish';
+	const LIST_STATUSES = array( 'publish', 'future', 'draft', 'pending', 'private', 'any' );
+
+	/**
+	 * The status a listPosts / listPages call asks for (1.3.0). No status (or an empty one)
+	 * means publish; an unsupported one (trash, a typo, ...) is refused with 400 and the
+	 * allowed values, as the WordPress REST API answers an invalid status (rest_invalid_param).
+	 * Before, an unsupported status silently listed published posts.
+	 *
+	 * @param array $params Tool parameters.
+	 * @return string|\WP_Error
+	 */
+	private function resolve_list_status( $params ) {
+		if ( ! isset( $params['status'] ) || '' === $params['status'] ) {
+			return 'publish';
+		}
+		$s = is_scalar( $params['status'] ) ? sanitize_key( (string) $params['status'] ) : '';
+		if ( in_array( $s, self::LIST_STATUSES, true ) ) {
+			return $s;
+		}
+		$allowed = implode( ', ', self::LIST_STATUSES );
+		return new \WP_Error(
+			'rest_invalid_param',
+			'Invalid parameter(s): status (status is not one of ' . $allowed . ').',
+			array(
+				'status'  => 400,
+				'params'  => array( 'status' => 'status is not one of ' . $allowed . '.' ),
+				'allowed' => self::LIST_STATUSES,
+			)
+		);
 	}
 
 	/**
