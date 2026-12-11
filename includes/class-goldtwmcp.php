@@ -591,7 +591,12 @@ class GoldtWebMCP_Plugin {
 
 		if ( '' === $grant_type ) {
 			status_header( 400 );
-			echo wp_json_encode( array( 'error' => 'Missing grant_type' ) );
+			echo wp_json_encode(
+				array(
+					'error'             => 'invalid_request',
+					'error_description' => 'Missing grant_type',
+				)
+			);
 			return;
 		}
 
@@ -626,7 +631,13 @@ class GoldtWebMCP_Plugin {
 			$result        = $oauth->exchange_code_for_token( $code, $client_id, $code_verifier, $redirect_uri );
 		} else {
 			status_header( 400 );
-			echo wp_json_encode( array( 'error' => 'Unsupported grant_type: ' . $grant_type ) );
+			// RFC 6749 §5.2: the registered error code; the detail goes to error_description.
+			echo wp_json_encode(
+				array(
+					'error'             => 'unsupported_grant_type',
+					'error_description' => 'Unsupported grant_type: ' . $grant_type,
+				)
+			);
 			return;
 		}
 
