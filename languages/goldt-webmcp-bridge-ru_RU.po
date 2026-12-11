@@ -21,7 +21,7 @@ msgstr "Goldnat AI Connect"
 #. Plugin URI of the plugin
 #: goldt-webmcp-bridge.php
 msgid "https://plugins.goldnat.ai/wordpress/wordpress-plugin"
-msgstr ""
+msgstr "https://plugins.goldnat.ai/wordpress/wordpress-plugin"
 
 #. Description of the plugin
 #: goldt-webmcp-bridge.php
@@ -44,71 +44,71 @@ msgstr "https://goldnat.ai"
 
 #: goldt-webmcp-bridge.php:133
 msgid "Goldnat AI Connect: Missing Dependencies"
-msgstr ""
+msgstr "Goldnat AI Connect: отсутствуют зависимости"
 
 #: goldt-webmcp-bridge.php:134
 msgid "The plugin cannot run because vendor/ directory is missing."
-msgstr ""
+msgstr "Плагин не может работать, потому что отсутствует каталог vendor/."
 
 #: goldt-webmcp-bridge.php:137
 msgid "Error during activation:"
-msgstr ""
+msgstr "Ошибка при активации:"
 
 #: goldt-webmcp-bridge.php:140
 msgid "How to fix this:"
-msgstr ""
+msgstr "Как исправить:"
 
 #: goldt-webmcp-bridge.php:142
 msgid "Option 1 (Recommended):"
-msgstr ""
+msgstr "Вариант 1 (рекомендуется):"
 
 #. translators: %s: GitHub Releases link
 #: goldt-webmcp-bridge.php:146
 #, php-format
 msgid "Download the complete plugin with vendor/ included from %s"
-msgstr ""
+msgstr "Скачайте полную версию плагина с каталогом vendor/ из %s"
 
 #: goldt-webmcp-bridge.php:147
 msgid "GitHub Releases"
-msgstr ""
+msgstr "GitHub Releases"
 
 #: goldt-webmcp-bridge.php:150
 msgid "Option 2 (Advanced):"
-msgstr ""
+msgstr "Вариант 2 (для опытных):"
 
 #: goldt-webmcp-bridge.php:151
 msgid "Run this command in the plugin directory:"
-msgstr ""
+msgstr "Выполните эту команду в каталоге плагина:"
 
 #: goldt-webmcp-bridge.php:156
 msgid "After fixing, deactivate and reactivate the plugin."
-msgstr ""
+msgstr "После исправления деактивируйте и снова активируйте плагин."
 
 #: goldt-webmcp-bridge.php:173
 msgid "Goldnat AI Connect: Database Tables Missing"
-msgstr ""
+msgstr "Goldnat AI Connect: отсутствуют таблицы базы данных"
 
 #: goldt-webmcp-bridge.php:174
 msgid "The OAuth database tables were not created during activation."
-msgstr ""
+msgstr "Таблицы OAuth в базе данных не были созданы при активации."
 
 #: goldt-webmcp-bridge.php:175
 msgid "To fix this:"
-msgstr ""
+msgstr "Чтобы исправить:"
 
 #: goldt-webmcp-bridge.php:177
 msgid "Deactivate the plugin"
-msgstr ""
+msgstr "Деактивируйте плагин"
 
 #: goldt-webmcp-bridge.php:178
 msgid "Reactivate the plugin"
-msgstr ""
+msgstr "Снова активируйте плагин"
 
 #: goldt-webmcp-bridge.php:179
 msgid ""
 "If the problem persists, check that your database user has CREATE TABLE "
 "permissions"
-msgstr ""
+msgstr "Если проблема не исчезнет, проверьте, что у пользователя базы данных есть право CREATE TABLE"
 
 #: goldt-webmcp-bridge.php:215 includes/admin/class-audit-admin-pages.php:449
 #: includes/class-goldtwmcp.php:667 includes/class-goldtwmcp.php:668
@@ -661,11 +661,11 @@ msgstr "Сохранить"
 #: includes/admin/class-token-registry-admin.php:66
 #: includes/admin/class-token-registry-admin.php:67
 msgid "Token Registry"
-msgstr ""
+msgstr "Реестр токенов"
 
 #: includes/admin/class-token-registry-admin.php:81
 msgid "You do not have permission to view this page."
-msgstr ""
+msgstr "У вас нет прав для просмотра этой страницы."
 
 #: includes/admin/class-token-registry-admin.php:94
 #: includes/oauth/class-admin-ui.php:91
@@ -675,25 +675,25 @@ msgstr "Токен успешно отозван."
 #: includes/admin/class-token-registry-admin.php:96
 #: includes/user/class-my-tokens-page.php:119
 msgid "Token could not be revoked (already revoked or not found)."
-msgstr ""
+msgstr "Не удалось отозвать токен (уже отозван или не найден)."
 
 #. translators: %d: number of tokens revoked
 #: includes/admin/class-token-registry-admin.php:108
 #, php-format
 msgid "%d unused token revoked."
 msgid_plural "%d unused tokens revoked."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Отозван %d неиспользуемый токен."
+msgstr[1] "Отозвано %d неиспользуемых токена."
+msgstr[2] "Отозвано %d неиспользуемых токенов."
 
 #. translators: %d: number of tokens revoked
 #: includes/admin/class-token-registry-admin.php:119
 #, php-format
 msgid "%d inactive token revoked."
 msgid_plural "%d inactive tokens revoked."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Отозван %d неактивный токен."
+msgstr[1] "Отозвано %d неактивных токена."
+msgstr[2] "Отозвано %d неактивных токенов."
 
 #. translators: %d: number of tokens revoked
 #: includes/admin/class-token-registry-admin.php:178
@@ -701,21 +701,21 @@ msgstr[2] ""
 #, php-format
 msgid "%d token revoked."
 msgid_plural "%d tokens revoked."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Отозван %d токен."
+msgstr[1] "Отозвано %d токена."
+msgstr[2] "Отозвано %d токенов."
 
 #: includes/admin/class-token-registry-admin.php:271
 msgid "Sorry, you are not allowed to manage Goldnat AI Connect tokens."
-msgstr ""
+msgstr "К сожалению, вам не разрешено управлять токенами Goldnat AI Connect."
 
 #: includes/admin/class-token-registry-admin.php:316
 msgid "Token registry row not found."
-msgstr ""
+msgstr "Запись в реестре токенов не найдена."
 
 #: includes/admin/class-token-registry-admin.php:325
 msgid "Token was already revoked."
-msgstr ""
+msgstr "Токен уже был отозван."
 
 #: includes/admin/class-token-registry-admin.php:356
 #: includes/admin/views/admin-token-registry.php:26
@@ -724,13 +724,13 @@ msgstr ""
 #: includes/user/views/my-tokens-list.php:27
 #: includes/user/views/my-tokens-list.php:167
 msgid "Revoked"
-msgstr ""
+msgstr "Отозван"
 
 #: includes/admin/class-token-registry-admin.php:362
 #: includes/admin/views/admin-token-registry.php:24
 #: includes/user/views/my-tokens-list.php:25
 msgid "Renewable"
-msgstr ""
+msgstr "Продлеваемый"
 
 #: includes/admin/class-token-registry-admin.php:365
 #: includes/admin/views/admin-token-registry.php:25
@@ -750,7 +750,7 @@ msgstr "Не используется"
 #: includes/admin/views/admin-token-registry.php:23
 #: includes/user/views/my-tokens-list.php:24
 msgid "Inactive"
-msgstr ""
+msgstr "Неактивен"
 
 #: includes/admin/class-token-registry-admin.php:376
 #: includes/admin/views/admin-token-registry.php:21
@@ -765,7 +765,7 @@ msgstr "Все"
 
 #: includes/admin/views/admin-token-registry.php:33
 msgid "Goldnat AI Connect — Token Registry"
-msgstr ""
+msgstr "Goldnat AI Connect — Реестр токенов"
 
 #: includes/admin/views/admin-token-registry.php:37
 msgid ""
@@ -773,35 +773,35 @@ msgid ""
 "16 characters (token prefix) are stored so this list is safe to expose to "
 "administrators. Revoking a token here also blocks any further bearer-auth "
 "lookups AND invalidates the refresh token."
-msgstr ""
+msgstr "Список всех токенов доступа, выданных сервером OAuth. Хранятся только первые 16 символов (префикс токена), поэтому список можно безопасно показывать администраторам. Отзыв токена здесь также блокирует любую дальнейшую bearer-аутентификацию И делает недействительным токен обновления."
 
 #: includes/admin/views/admin-token-registry.php:76
 msgid "Bulk Actions:"
-msgstr ""
+msgstr "Массовые действия:"
 
 #: includes/admin/views/admin-token-registry.php:77
 msgid "Revoke all unused tokens (never used, >30 days old)?"
-msgstr ""
+msgstr "Отозвать все неиспользуемые токены (ни разу не использованы, старше 30 дней)?"
 
 #: includes/admin/views/admin-token-registry.php:80
 msgid "Revoke Unused (30d)"
-msgstr ""
+msgstr "Отозвать неиспользуемые (30 дн.)"
 
 #: includes/admin/views/admin-token-registry.php:83
 msgid "Revoke all inactive tokens (not used in 180 days)?"
-msgstr ""
+msgstr "Отозвать все неактивные токены (не использовались 180 дней)?"
 
 #: includes/admin/views/admin-token-registry.php:86
 msgid "Revoke Inactive (180d)"
-msgstr ""
+msgstr "Отозвать неактивные (180 дн.)"
 
 #: includes/admin/views/admin-token-registry.php:89
 msgid "DANGER: Revoke ALL active tokens? All AI agents will be disconnected."
-msgstr ""
+msgstr "ОПАСНО: отозвать ВСЕ активные токены? Все ИИ-агенты будут отключены."
 
 #: includes/admin/views/admin-token-registry.php:92
 msgid "Revoke ALL (Danger)"
-msgstr ""
+msgstr "Отозвать ВСЕ (опасно)"
 
 #: includes/admin/views/admin-token-registry.php:100
 msgid "Prefix"
@@ -818,13 +818,13 @@ msgstr "Клиент"
 #: includes/user/views/my-tokens-list.php:104
 #: includes/user/views/my-tokens-revoke.php:38
 msgid "Source"
-msgstr ""
+msgstr "Источник"
 
 #: includes/admin/views/admin-token-registry.php:104
 #: includes/user/views/my-tokens-list.php:105
 #: includes/user/views/my-tokens-revoke.php:42
 msgid "Issued"
-msgstr ""
+msgstr "Выдан"
 
 #: includes/admin/views/admin-token-registry.php:105
 msgid "Expires"
@@ -834,17 +834,17 @@ msgstr "Истекает"
 #: includes/user/views/my-tokens-list.php:106
 #: includes/user/views/my-tokens-revoke.php:46
 msgid "Last used"
-msgstr ""
+msgstr "Последнее использование"
 
 #: includes/admin/views/admin-token-registry.php:107
 #: includes/user/views/my-tokens-list.php:107
 #: includes/user/views/my-tokens-revoke.php:59
 msgid "Last IP"
-msgstr ""
+msgstr "Последний IP"
 
 #: includes/admin/views/admin-token-registry.php:108
 msgid "Last UA"
-msgstr ""
+msgstr "Последний UA"
 
 #: includes/admin/views/admin-token-registry.php:109
 #: includes/user/views/my-tokens-list.php:109
@@ -860,11 +860,11 @@ msgstr "Действия"
 #: includes/admin/views/admin-token-registry.php:118
 #: includes/user/views/my-tokens-list.php:117
 msgid "No tokens found for this filter."
-msgstr ""
+msgstr "Для этого фильтра токены не найдены."
 
 #: includes/admin/views/admin-token-registry.php:149
 msgid "(expired)"
-msgstr ""
+msgstr "(истёк)"
 
 #: includes/admin/views/admin-token-registry.php:187
 msgid "by"
@@ -876,7 +876,7 @@ msgstr "система"
 
 #: includes/admin/views/admin-token-registry.php:204
 msgid "Revoke this token? The AI agent using it will be disconnected."
-msgstr ""
+msgstr "Отозвать этот токен? Использующий его ИИ-агент будет отключён."
 
 #: includes/admin/views/admin-token-registry.php:205
 #: includes/oauth/views/admin-tokens.php:78
@@ -890,7 +890,7 @@ msgstr "REST API"
 
 #: includes/admin/views/admin-token-registry.php:218
 msgid "Admins (manage_options) can manage tokens via these endpoints:"
-msgstr ""
+msgstr "Администраторы (manage_options) могут управлять токенами через эти конечные точки:"
 
 #. translators: %s: version number
 #: includes/class-goldtwmcp.php:689
@@ -930,7 +930,7 @@ msgstr "Доступ пользователя успешно восстанов�
 msgid ""
 "All active tokens have been revoked. Connected AI agents will need to re-"
 "authorize."
-msgstr ""
+msgstr "Все активные токены отозваны. Подключённым ИИ-агентам потребуется повторная авторизация."
 
 #: includes/class-goldtwmcp.php:900
 msgid "API Rate Limiting"
@@ -954,37 +954,37 @@ msgstr "Максимальное количество запросов к API в
 
 #: includes/class-goldtwmcp.php:918
 msgid "Translation"
-msgstr ""
+msgstr "Перевод"
 
 #: includes/class-goldtwmcp.php:921
 msgid "Translation Provider"
-msgstr ""
+msgstr "Поставщик перевода"
 
 #: includes/class-goldtwmcp.php:926
 msgid "AI Self-Translate"
-msgstr ""
+msgstr "Самостоятельный перевод ИИ"
 
 #: includes/class-goldtwmcp.php:927
 msgid ""
 "AI agent translates using its own built-in language abilities (no external "
 "API, no limits)"
-msgstr ""
+msgstr "ИИ-агент переводит собственными языковыми возможностями (без внешнего API и ограничений)"
 
 #: includes/class-goldtwmcp.php:931
 msgid "MyMemory API"
-msgstr ""
+msgstr "MyMemory API"
 
 #: includes/class-goldtwmcp.php:932
 msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
-msgstr ""
+msgstr "Использует бесплатный API перевода MyMemory (лимит ~5 000 символов в день)"
 
 #: includes/class-goldtwmcp.php:936
 msgid "Disabled"
-msgstr ""
+msgstr "Отключено"
 
 #: includes/class-goldtwmcp.php:937
 msgid "No translation capability exposed to AI agents"
-msgstr ""
+msgstr "Функция перевода недоступна ИИ-агентам"
 
 #: includes/class-goldtwmcp.php:944
 msgid "Data Management"
@@ -1016,7 +1016,7 @@ msgstr "Примечание:"
 msgid ""
 "Sensitive security data (OAuth tokens, refresh tokens) will always be "
 "deleted regardless of this setting."
-msgstr ""
+msgstr "Конфиденциальные данные безопасности (токены OAuth, токены обновления) всегда удаляются независимо от этой настройки."
 
 #: includes/class-goldtwmcp.php:969
 msgid "Security"
@@ -1024,18 +1024,18 @@ msgstr "Безопасность"
 
 #: includes/class-goldtwmcp.php:971
 msgid "Revoke All Active Tokens"
-msgstr ""
+msgstr "Отозвать все активные токены"
 
 #: includes/class-goldtwmcp.php:972
 msgid ""
 "This will immediately revoke all active access tokens and refresh tokens."
-msgstr ""
+msgstr "Это немедленно отзовёт все активные токены доступа и обновления."
 
 #: includes/class-goldtwmcp.php:973
 msgid ""
 "All AI agents currently connected will be disconnected. Users will need to "
 "authorize again to get new tokens."
-msgstr ""
+msgstr "Все подключённые ИИ-агенты будут отключены. Пользователям нужно будет снова дать разрешение, чтобы получить новые токены."
 
 #: includes/class-goldtwmcp.php:976
 msgid "Warning:"
@@ -1049,12 +1049,12 @@ msgstr "Это действие нельзя отменить."
 msgid ""
 "Are you sure you want to revoke all active tokens? All connected AI agents "
 "will be disconnected."
-msgstr ""
+msgstr "Вы уверены, что хотите отозвать все активные токены? Все подключённые ИИ-агенты будут отключены."
 
 #: includes/class-goldtwmcp.php:981
 #: includes/user/views/my-tokens-revoke-all.php:30
 msgid "Revoke All Tokens"
-msgstr ""
+msgstr "Отозвать все токены"
 
 #: includes/class-goldtwmcp.php:986
 msgid "Manage User Access"
@@ -1488,7 +1488,7 @@ msgstr "Просмотр и управление учетными записям
 
 #: includes/oauth/class-scopes.php:45
 msgid "Site administration"
-msgstr ""
+msgstr "Администрирование сайта"
 
 #: includes/oauth/class-scopes.php:46
 msgid ""
@@ -1496,7 +1496,7 @@ msgid ""
 "change user roles. Only granted to users who can manage the site "
 "(manage_options), and every tool still checks the matching WordPress "
 "capability on each call."
-msgstr ""
+msgstr "Использовать инструменты только для администраторов: менять настройки всего сайта, создавать пользователей и менять их роли. Выдаётся только тем, кто может управлять сайтом (manage_options), и каждый инструмент при каждом вызове всё равно проверяет соответствующее право WordPress."
 
 #: includes/oauth/views/admin-tokens.php:13
 msgid "OAuth Access Tokens"
@@ -1573,13 +1573,13 @@ msgstr "Это позволит приложению:"
 #: includes/oauth/views/consent-screen.php:68
 msgid ""
 "Requested but not granted (your account does not have these permissions):"
-msgstr ""
+msgstr "Запрошены, но не предоставлены (у вашей учётной записи нет этих прав):"
 
 #: includes/oauth/views/consent-screen.php:81
 msgid ""
 "The application can never do more than your own WordPress account is allowed "
 "to do, and every action is checked against your current permissions."
-msgstr ""
+msgstr "Приложение никогда не может делать больше, чем разрешено вашей учётной записи WordPress, и каждое действие проверяется по вашим текущим правам."
 
 #: includes/oauth/views/consent-screen.php:97
 msgid "Deny"
@@ -1608,12 +1608,12 @@ msgstr "Создание и изменение записей"
 
 #: includes/oauth/views/consent-screen.php:122
 msgid "Delete posts, pages and other content"
-msgstr ""
+msgstr "Удаление записей, страниц и другого контента"
 
 #: includes/oauth/views/consent-screen.php:124
 msgid ""
 "Site administration: change site settings, create users and change roles"
-msgstr ""
+msgstr "Администрирование сайта: изменение настроек, создание пользователей и смена ролей"
 
 #: includes/oauth/views/oob-code.php:17 includes/oauth/views/oob-code.php:26
 msgid "Authorization Successful"
@@ -2040,45 +2040,45 @@ msgstr "Событие"
 #: includes/user/class-my-tokens-page.php:69
 #: includes/user/views/my-tokens-list.php:34
 msgid "My AI Tokens"
-msgstr ""
+msgstr "Мои ИИ-токены"
 
 #: includes/user/class-my-tokens-page.php:83
 msgid "You must be logged in to view this page."
-msgstr ""
+msgstr "Чтобы просмотреть эту страницу, нужно войти."
 
 #: includes/user/class-my-tokens-page.php:117
 msgid "Token revoked. The AI agent using it has been disconnected."
-msgstr ""
+msgstr "Токен отозван. Использовавший его ИИ-агент отключён."
 
 #: includes/user/class-my-tokens-page.php:123
 msgid "Permission denied."
-msgstr ""
+msgstr "Доступ запрещён."
 
 #: includes/user/views/my-tokens-list.php:37
 msgid ""
 "These are the access tokens issued to AI agents on your behalf. Revoking a "
 "token immediately disconnects the agent — it will need to re-authorize to "
 "regain access."
-msgstr ""
+msgstr "Это токены доступа, выданные ИИ-агентам от вашего имени. Отзыв токена сразу отключает агента — чтобы вернуть доступ, ему придётся снова получить разрешение."
 
 #: includes/user/views/my-tokens-list.php:89
 msgid "Revoke all my tokens"
-msgstr ""
+msgstr "Отозвать все мои токены"
 
 #. translators: %s: filter label
 #: includes/user/views/my-tokens-list.php:92
 #, php-format
 msgid "Revoke all %s tokens"
-msgstr ""
+msgstr "Отозвать все токены «%s»"
 
 #: includes/user/views/my-tokens-list.php:102
 #: includes/user/views/my-tokens-revoke.php:30
 msgid "Token prefix"
-msgstr ""
+msgstr "Префикс токена"
 
 #: includes/user/views/my-tokens-list.php:108
 msgid "Last agent"
-msgstr ""
+msgstr "Последний агент"
 
 #: includes/user/views/my-tokens-list.php:136
 #: includes/user/views/my-tokens-revoke.php:50
@@ -2087,7 +2087,7 @@ msgstr "Никогда"
 
 #: includes/user/views/my-tokens-revoke-all.php:34
 msgid "⚠️ This action cannot be undone."
-msgstr ""
+msgstr "⚠️ Это действие нельзя отменить."
 
 #. translators: %d: number of tokens that will be revoked
 #: includes/user/views/my-tokens-revoke-all.php:39
@@ -2098,32 +2098,32 @@ msgid ""
 msgid_plural ""
 "You are about to revoke %d tokens. All AI agents using these tokens will be "
 "immediately disconnected."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Вы собираетесь отозвать %d токен. Все ИИ-агенты, использующие эти токены, будут сразу отключены."
+msgstr[1] "Вы собираетесь отозвать %d токена. Все ИИ-агенты, использующие эти токены, будут сразу отключены."
+msgstr[2] "Вы собираетесь отозвать %d токенов. Все ИИ-агенты, использующие эти токены, будут сразу отключены."
 
 #: includes/user/views/my-tokens-revoke-all.php:56
 msgid "Yes, revoke all matching tokens"
-msgstr ""
+msgstr "Да, отозвать все подходящие токены"
 
 #: includes/user/views/my-tokens-revoke-all.php:60
 #: includes/user/views/my-tokens-revoke.php:75
 msgid "Cancel"
-msgstr ""
+msgstr "Отмена"
 
 #: includes/user/views/my-tokens-revoke.php:19
 msgid "Revoke AI Token"
-msgstr ""
+msgstr "Отозвать ИИ-токен"
 
 #: includes/user/views/my-tokens-revoke.php:24
 msgid ""
 "The AI agent using it will be immediately disconnected and will need to re-"
 "authorize."
-msgstr ""
+msgstr "Использующий его ИИ-агент будет сразу отключён и должен будет снова получить разрешение."
 
 #: includes/user/views/my-tokens-revoke.php:71
 msgid "Yes, revoke this token"
-msgstr ""
+msgstr "Да, отозвать этот токен"
 
 #~ msgid "chgold"
 #~ msgstr "chgold"

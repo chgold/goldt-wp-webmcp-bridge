@@ -20,7 +20,7 @@ msgstr "Goldnat AI Connect"
 #. Plugin URI of the plugin
 #: goldt-webmcp-bridge.php
 msgid "https://plugins.goldnat.ai/wordpress/wordpress-plugin"
-msgstr ""
+msgstr "https://plugins.goldnat.ai/wordpress/wordpress-plugin"
 
 #. Description of the plugin
 #: goldt-webmcp-bridge.php
@@ -43,71 +43,71 @@ msgstr "https://goldnat.ai"
 
 #: goldt-webmcp-bridge.php:133
 msgid "Goldnat AI Connect: Missing Dependencies"
-msgstr ""
+msgstr "Goldnat AI Connect: חסרים רכיבים נדרשים"
 
 #: goldt-webmcp-bridge.php:134
 msgid "The plugin cannot run because vendor/ directory is missing."
-msgstr ""
+msgstr "התוסף לא יכול לפעול כי התיקייה vendor/ חסרה."
 
 #: goldt-webmcp-bridge.php:137
 msgid "Error during activation:"
-msgstr ""
+msgstr "שגיאה בזמן ההפעלה:"
 
 #: goldt-webmcp-bridge.php:140
 msgid "How to fix this:"
-msgstr ""
+msgstr "איך לתקן:"
 
 #: goldt-webmcp-bridge.php:142
 msgid "Option 1 (Recommended):"
-msgstr ""
+msgstr "אפשרות 1 (מומלצת):"
 
 #. translators: %s: GitHub Releases link
 #: goldt-webmcp-bridge.php:146
 #, php-format
 msgid "Download the complete plugin with vendor/ included from %s"
-msgstr ""
+msgstr "הורידו את התוסף המלא, כולל vendor/, מ-%s"
 
 #: goldt-webmcp-bridge.php:147
 msgid "GitHub Releases"
-msgstr ""
+msgstr "GitHub Releases"
 
 #: goldt-webmcp-bridge.php:150
 msgid "Option 2 (Advanced):"
-msgstr ""
+msgstr "אפשרות 2 (מתקדמת):"
 
 #: goldt-webmcp-bridge.php:151
 msgid "Run this command in the plugin directory:"
-msgstr ""
+msgstr "הריצו את הפקודה הזו בתיקיית התוסף:"
 
 #: goldt-webmcp-bridge.php:156
 msgid "After fixing, deactivate and reactivate the plugin."
-msgstr ""
+msgstr "אחרי התיקון, השביתו את התוסף והפעילו אותו מחדש."
 
 #: goldt-webmcp-bridge.php:173
 msgid "Goldnat AI Connect: Database Tables Missing"
-msgstr ""
+msgstr "Goldnat AI Connect: חסרות טבלאות במסד הנתונים"
 
 #: goldt-webmcp-bridge.php:174
 msgid "The OAuth database tables were not created during activation."
-msgstr ""
+msgstr "טבלאות ה-OAuth לא נוצרו במסד הנתונים בזמן ההפעלה."
 
 #: goldt-webmcp-bridge.php:175
 msgid "To fix this:"
-msgstr ""
+msgstr "כדי לתקן:"
 
 #: goldt-webmcp-bridge.php:177
 msgid "Deactivate the plugin"
-msgstr ""
+msgstr "השביתו את התוסף"
 
 #: goldt-webmcp-bridge.php:178
 msgid "Reactivate the plugin"
-msgstr ""
+msgstr "הפעילו את התוסף מחדש"
 
 #: goldt-webmcp-bridge.php:179
 msgid ""
 "If the problem persists, check that your database user has CREATE TABLE "
 "permissions"
-msgstr ""
+msgstr "אם הבעיה נמשכת, ודאו שלמשתמש מסד הנתונים יש הרשאת CREATE TABLE"
 
 #: goldt-webmcp-bridge.php:215 includes/admin/class-audit-admin-pages.php:449
 #: includes/class-goldtwmcp.php:667 includes/class-goldtwmcp.php:668
@@ -645,11 +645,11 @@ msgstr "שמירה"
 #: includes/admin/class-token-registry-admin.php:66
 #: includes/admin/class-token-registry-admin.php:67
 msgid "Token Registry"
-msgstr ""
+msgstr "מרשם אסימונים"
 
 #: includes/admin/class-token-registry-admin.php:81
 msgid "You do not have permission to view this page."
-msgstr ""
+msgstr "אין לך הרשאה לצפות בדף הזה."
 
 #: includes/admin/class-token-registry-admin.php:94
 #: includes/oauth/class-admin-ui.php:91
@@ -659,23 +659,23 @@ msgstr "האסימון בוטל בהצלחה."
 #: includes/admin/class-token-registry-admin.php:96
 #: includes/user/class-my-tokens-page.php:119
 msgid "Token could not be revoked (already revoked or not found)."
-msgstr ""
+msgstr "לא ניתן היה לבטל את האסימון (כבר בוטל או שלא נמצא)."
 
 #. translators: %d: number of tokens revoked
 #: includes/admin/class-token-registry-admin.php:108
 #, php-format
 msgid "%d unused token revoked."
 msgid_plural "%d unused tokens revoked."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "אסימון %d שלא נוצל בוטל."
+msgstr[1] "%d אסימונים שלא נוצלו בוטלו."
 
 #. translators: %d: number of tokens revoked
 #: includes/admin/class-token-registry-admin.php:119
 #, php-format
 msgid "%d inactive token revoked."
 msgid_plural "%d inactive tokens revoked."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "אסימון לא פעיל %d בוטל."
+msgstr[1] "%d אסימונים לא פעילים בוטלו."
 
 #. translators: %d: number of tokens revoked
 #: includes/admin/class-token-registry-admin.php:178
@@ -683,20 +683,20 @@ msgstr[1] ""
 #, php-format
 msgid "%d token revoked."
 msgid_plural "%d tokens revoked."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "אסימון %d בוטל."
+msgstr[1] "%d אסימונים בוטלו."
 
 #: includes/admin/class-token-registry-admin.php:271
 msgid "Sorry, you are not allowed to manage Goldnat AI Connect tokens."
-msgstr ""
+msgstr "מצטערים, אין לך הרשאה לנהל אסימונים של Goldnat AI Connect."
 
 #: includes/admin/class-token-registry-admin.php:316
 msgid "Token registry row not found."
-msgstr ""
+msgstr "הרשומה במרשם האסימונים לא נמצאה."
 
 #: includes/admin/class-token-registry-admin.php:325
 msgid "Token was already revoked."
-msgstr ""
+msgstr "האסימון כבר בוטל."
 
 #: includes/admin/class-token-registry-admin.php:356
 #: includes/admin/views/admin-token-registry.php:26
@@ -705,13 +705,13 @@ msgstr ""
 #: includes/user/views/my-tokens-list.php:27
 #: includes/user/views/my-tokens-list.php:167
 msgid "Revoked"
-msgstr ""
+msgstr "בוטל"
 
 #: includes/admin/class-token-registry-admin.php:362
 #: includes/admin/views/admin-token-registry.php:24
 #: includes/user/views/my-tokens-list.php:25
 msgid "Renewable"
-msgstr ""
+msgstr "ניתן לחידוש"
 
 #: includes/admin/class-token-registry-admin.php:365
 #: includes/admin/views/admin-token-registry.php:25
@@ -731,7 +731,7 @@ msgstr "לא בשימוש"
 #: includes/admin/views/admin-token-registry.php:23
 #: includes/user/views/my-tokens-list.php:24
 msgid "Inactive"
-msgstr ""
+msgstr "לא פעיל"
 
 #: includes/admin/class-token-registry-admin.php:376
 #: includes/admin/views/admin-token-registry.php:21
@@ -746,7 +746,7 @@ msgstr "הכל"
 
 #: includes/admin/views/admin-token-registry.php:33
 msgid "Goldnat AI Connect — Token Registry"
-msgstr ""
+msgstr "Goldnat AI Connect — מרשם אסימונים"
 
 #: includes/admin/views/admin-token-registry.php:37
 msgid ""
@@ -754,35 +754,35 @@ msgid ""
 "16 characters (token prefix) are stored so this list is safe to expose to "
 "administrators. Revoking a token here also blocks any further bearer-auth "
 "lookups AND invalidates the refresh token."
-msgstr ""
+msgstr "רשימה של כל אסימוני הגישה שהנפיק שרת ה-OAuth. נשמרים רק 16 התווים הראשונים (קידומת האסימון), ולכן בטוח להציג את הרשימה למנהלים. ביטול אסימון כאן חוסם כל שימוש נוסף בו לאימות וגם מבטל את אסימון הרענון."
 
 #: includes/admin/views/admin-token-registry.php:76
 msgid "Bulk Actions:"
-msgstr ""
+msgstr "פעולות מרובות:"
 
 #: includes/admin/views/admin-token-registry.php:77
 msgid "Revoke all unused tokens (never used, >30 days old)?"
-msgstr ""
+msgstr "לבטל את כל האסימונים שלא נוצלו (מעולם לא שימשו, בני יותר מ-30 יום)?"
 
 #: includes/admin/views/admin-token-registry.php:80
 msgid "Revoke Unused (30d)"
-msgstr ""
+msgstr "ביטול שלא נוצלו (30 יום)"
 
 #: includes/admin/views/admin-token-registry.php:83
 msgid "Revoke all inactive tokens (not used in 180 days)?"
-msgstr ""
+msgstr "לבטל את כל האסימונים הלא פעילים (לא שימשו 180 יום)?"
 
 #: includes/admin/views/admin-token-registry.php:86
 msgid "Revoke Inactive (180d)"
-msgstr ""
+msgstr "ביטול לא פעילים (180 יום)"
 
 #: includes/admin/views/admin-token-registry.php:89
 msgid "DANGER: Revoke ALL active tokens? All AI agents will be disconnected."
-msgstr ""
+msgstr "סכנה: לבטל את כל האסימונים הפעילים? כל סוכני ה-AI ינותקו."
 
 #: includes/admin/views/admin-token-registry.php:92
 msgid "Revoke ALL (Danger)"
-msgstr ""
+msgstr "ביטול הכול (סכנה)"
 
 #: includes/admin/views/admin-token-registry.php:100
 msgid "Prefix"
@@ -799,13 +799,13 @@ msgstr "לָקוּחַ"
 #: includes/user/views/my-tokens-list.php:104
 #: includes/user/views/my-tokens-revoke.php:38
 msgid "Source"
-msgstr ""
+msgstr "מקור"
 
 #: includes/admin/views/admin-token-registry.php:104
 #: includes/user/views/my-tokens-list.php:105
 #: includes/user/views/my-tokens-revoke.php:42
 msgid "Issued"
-msgstr ""
+msgstr "הונפק"
 
 #: includes/admin/views/admin-token-registry.php:105
 msgid "Expires"
@@ -815,17 +815,17 @@ msgstr "תוקף עד"
 #: includes/user/views/my-tokens-list.php:106
 #: includes/user/views/my-tokens-revoke.php:46
 msgid "Last used"
-msgstr ""
+msgstr "שימוש אחרון"
 
 #: includes/admin/views/admin-token-registry.php:107
 #: includes/user/views/my-tokens-list.php:107
 #: includes/user/views/my-tokens-revoke.php:59
 msgid "Last IP"
-msgstr ""
+msgstr "IP אחרון"
 
 #: includes/admin/views/admin-token-registry.php:108
 msgid "Last UA"
-msgstr ""
+msgstr "UA אחרון"
 
 #: includes/admin/views/admin-token-registry.php:109
 #: includes/user/views/my-tokens-list.php:109
@@ -841,11 +841,11 @@ msgstr "פעולות"
 #: includes/admin/views/admin-token-registry.php:118
 #: includes/user/views/my-tokens-list.php:117
 msgid "No tokens found for this filter."
-msgstr ""
+msgstr "לא נמצאו אסימונים לסינון הזה."
 
 #: includes/admin/views/admin-token-registry.php:149
 msgid "(expired)"
-msgstr ""
+msgstr "(פג תוקף)"
 
 #: includes/admin/views/admin-token-registry.php:187
 msgid "by"
@@ -857,7 +857,7 @@ msgstr "מערכת"
 
 #: includes/admin/views/admin-token-registry.php:204
 msgid "Revoke this token? The AI agent using it will be disconnected."
-msgstr ""
+msgstr "לבטל את האסימון? סוכן ה-AI שמשתמש בו ינותק."
 
 #: includes/admin/views/admin-token-registry.php:205
 #: includes/oauth/views/admin-tokens.php:78
@@ -871,7 +871,7 @@ msgstr "REST API"
 
 #: includes/admin/views/admin-token-registry.php:218
 msgid "Admins (manage_options) can manage tokens via these endpoints:"
-msgstr ""
+msgstr "מנהלים (manage_options) יכולים לנהל אסימונים דרך הכתובות האלה:"
 
 #. translators: %s: version number
 #: includes/class-goldtwmcp.php:689
@@ -911,7 +911,7 @@ msgstr "גישת המשתמש שוחזרה בהצלחה."
 msgid ""
 "All active tokens have been revoked. Connected AI agents will need to re-"
 "authorize."
-msgstr ""
+msgstr "כל האסימונים הפעילים בוטלו. סוכני AI מחוברים יצטרכו לאשר גישה מחדש."
 
 #: includes/class-goldtwmcp.php:900
 msgid "API Rate Limiting"
@@ -935,37 +935,37 @@ msgstr "מקסימום בקשות API לשעה למשתמש"
 
 #: includes/class-goldtwmcp.php:918
 msgid "Translation"
-msgstr ""
+msgstr "תרגום"
 
 #: includes/class-goldtwmcp.php:921
 msgid "Translation Provider"
-msgstr ""
+msgstr "ספק התרגום"
 
 #: includes/class-goldtwmcp.php:926
 msgid "AI Self-Translate"
-msgstr ""
+msgstr "תרגום עצמי של ה-AI"
 
 #: includes/class-goldtwmcp.php:927
 msgid ""
 "AI agent translates using its own built-in language abilities (no external "
 "API, no limits)"
-msgstr ""
+msgstr "סוכן ה-AI מתרגם בעזרת יכולות השפה שלו (בלי שירות חיצוני ובלי מגבלות)"
 
 #: includes/class-goldtwmcp.php:931
 msgid "MyMemory API"
-msgstr ""
+msgstr "MyMemory API"
 
 #: includes/class-goldtwmcp.php:932
 msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
-msgstr ""
+msgstr "משתמש בשירות התרגום החינמי MyMemory (מגבלה של כ-5,000 תווים ביום)"
 
 #: includes/class-goldtwmcp.php:936
 msgid "Disabled"
-msgstr ""
+msgstr "מושבת"
 
 #: includes/class-goldtwmcp.php:937
 msgid "No translation capability exposed to AI agents"
-msgstr ""
+msgstr "לא מוצעת לסוכני AI אפשרות תרגום"
 
 #: includes/class-goldtwmcp.php:944
 msgid "Data Management"
@@ -996,7 +996,7 @@ msgstr "פֶּתֶק:"
 msgid ""
 "Sensitive security data (OAuth tokens, refresh tokens) will always be "
 "deleted regardless of this setting."
-msgstr ""
+msgstr "נתוני אבטחה רגישים (אסימוני OAuth ואסימוני רענון) יימחקו תמיד, בלי קשר להגדרה הזו."
 
 #: includes/class-goldtwmcp.php:969
 msgid "Security"
@@ -1004,18 +1004,18 @@ msgstr "בִּטָחוֹן"
 
 #: includes/class-goldtwmcp.php:971
 msgid "Revoke All Active Tokens"
-msgstr ""
+msgstr "ביטול כל האסימונים הפעילים"
 
 #: includes/class-goldtwmcp.php:972
 msgid ""
 "This will immediately revoke all active access tokens and refresh tokens."
-msgstr ""
+msgstr "הפעולה תבטל מיד את כל אסימוני הגישה ואסימוני הרענון הפעילים."
 
 #: includes/class-goldtwmcp.php:973
 msgid ""
 "All AI agents currently connected will be disconnected. Users will need to "
 "authorize again to get new tokens."
-msgstr ""
+msgstr "כל סוכני ה-AI המחוברים כעת ינותקו. המשתמשים יצטרכו לאשר גישה מחדש כדי לקבל אסימונים חדשים."
 
 #: includes/class-goldtwmcp.php:976
 msgid "Warning:"
@@ -1029,12 +1029,12 @@ msgstr "אי אפשר לבטל את הפעולה הזו."
 msgid ""
 "Are you sure you want to revoke all active tokens? All connected AI agents "
 "will be disconnected."
-msgstr ""
+msgstr "לבטל בוודאות את כל האסימונים הפעילים? כל סוכני ה-AI המחוברים ינותקו."
 
 #: includes/class-goldtwmcp.php:981
 #: includes/user/views/my-tokens-revoke-all.php:30
 msgid "Revoke All Tokens"
-msgstr ""
+msgstr "ביטול כל האסימונים"
 
 #: includes/class-goldtwmcp.php:986
 msgid "Manage User Access"
@@ -1448,7 +1448,7 @@ msgstr "הצג ונהל חשבונות משתמשים"
 
 #: includes/oauth/class-scopes.php:45
 msgid "Site administration"
-msgstr ""
+msgstr "ניהול האתר"
 
 #: includes/oauth/class-scopes.php:46
 msgid ""
@@ -1456,7 +1456,7 @@ msgid ""
 "change user roles. Only granted to users who can manage the site "
 "(manage_options), and every tool still checks the matching WordPress "
 "capability on each call."
-msgstr ""
+msgstr "שימוש בכלים למנהלים בלבד: שינוי הגדרות של כל האתר, יצירת משתמשים ושינוי תפקידים. ניתן רק למשתמשים שיכולים לנהל את האתר (manage_options), וכל כלי עדיין בודק את ההרשאה המתאימה בוורדפרס בכל קריאה."
 
 #: includes/oauth/views/admin-tokens.php:13
 msgid "OAuth Access Tokens"
@@ -1531,13 +1531,13 @@ msgstr "זה יאפשר לאפליקציה:"
 #: includes/oauth/views/consent-screen.php:68
 msgid ""
 "Requested but not granted (your account does not have these permissions):"
-msgstr ""
+msgstr "התבקשו אך לא ניתנו (לחשבון שלך אין את ההרשאות האלה):"
 
 #: includes/oauth/views/consent-screen.php:81
 msgid ""
 "The application can never do more than your own WordPress account is allowed "
 "to do, and every action is checked against your current permissions."
-msgstr ""
+msgstr "האפליקציה לעולם לא יכולה לעשות יותר ממה שמותר לחשבון הוורדפרס שלך, וכל פעולה נבדקת מול ההרשאות הנוכחיות שלך."
 
 #: includes/oauth/views/consent-screen.php:97
 msgid "Deny"
@@ -1565,12 +1565,12 @@ msgstr "יצירה ושינוי של פוסטים"
 
 #: includes/oauth/views/consent-screen.php:122
 msgid "Delete posts, pages and other content"
-msgstr ""
+msgstr "מחיקת פוסטים, עמודים ותוכן אחר"
 
 #: includes/oauth/views/consent-screen.php:124
 msgid ""
 "Site administration: change site settings, create users and change roles"
-msgstr ""
+msgstr "ניהול האתר: שינוי הגדרות האתר, יצירת משתמשים ושינוי תפקידים"
 
 #: includes/oauth/views/oob-code.php:17 includes/oauth/views/oob-code.php:26
 msgid "Authorization Successful"
@@ -1974,45 +1974,45 @@ msgstr "אירוע"
 #: includes/user/class-my-tokens-page.php:69
 #: includes/user/views/my-tokens-list.php:34
 msgid "My AI Tokens"
-msgstr ""
+msgstr "אסימוני ה-AI שלי"
 
 #: includes/user/class-my-tokens-page.php:83
 msgid "You must be logged in to view this page."
-msgstr ""
+msgstr "יש להתחבר כדי לצפות בדף הזה."
 
 #: includes/user/class-my-tokens-page.php:117
 msgid "Token revoked. The AI agent using it has been disconnected."
-msgstr ""
+msgstr "האסימון בוטל. סוכן ה-AI שהשתמש בו נותק."
 
 #: includes/user/class-my-tokens-page.php:123
 msgid "Permission denied."
-msgstr ""
+msgstr "אין הרשאה."
 
 #: includes/user/views/my-tokens-list.php:37
 msgid ""
 "These are the access tokens issued to AI agents on your behalf. Revoking a "
 "token immediately disconnects the agent — it will need to re-authorize to "
 "regain access."
-msgstr ""
+msgstr "אלה אסימוני הגישה שהונפקו לסוכני AI בשמך. ביטול אסימון מנתק את הסוכן מיד — הוא יצטרך לאשר גישה מחדש כדי לחזור."
 
 #: includes/user/views/my-tokens-list.php:89
 msgid "Revoke all my tokens"
-msgstr ""
+msgstr "ביטול כל האסימונים שלי"
 
 #. translators: %s: filter label
 #: includes/user/views/my-tokens-list.php:92
 #, php-format
 msgid "Revoke all %s tokens"
-msgstr ""
+msgstr "ביטול כל האסימונים מסוג %s"
 
 #: includes/user/views/my-tokens-list.php:102
 #: includes/user/views/my-tokens-revoke.php:30
 msgid "Token prefix"
-msgstr ""
+msgstr "קידומת האסימון"
 
 #: includes/user/views/my-tokens-list.php:108
 msgid "Last agent"
-msgstr ""
+msgstr "סוכן אחרון"
 
 #: includes/user/views/my-tokens-list.php:136
 #: includes/user/views/my-tokens-revoke.php:50
@@ -2021,7 +2021,7 @@ msgstr "אף פעם"
 
 #: includes/user/views/my-tokens-revoke-all.php:34
 msgid "⚠️ This action cannot be undone."
-msgstr ""
+msgstr "⚠️ אי אפשר לבטל את הפעולה הזו."
 
 #. translators: %d: number of tokens that will be revoked
 #: includes/user/views/my-tokens-revoke-all.php:39
@@ -2032,31 +2032,31 @@ msgid ""
 msgid_plural ""
 "You are about to revoke %d tokens. All AI agents using these tokens will be "
 "immediately disconnected."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "עומד להתבטל אסימון %d. כל סוכני ה-AI שמשתמשים בו ינותקו מיד."
+msgstr[1] "עומדים להתבטל %d אסימונים. כל סוכני ה-AI שמשתמשים בהם ינותקו מיד."
 
 #: includes/user/views/my-tokens-revoke-all.php:56
 msgid "Yes, revoke all matching tokens"
-msgstr ""
+msgstr "כן, לבטל את כל האסימונים המתאימים"
 
 #: includes/user/views/my-tokens-revoke-all.php:60
 #: includes/user/views/my-tokens-revoke.php:75
 msgid "Cancel"
-msgstr ""
+msgstr "ביטול"
 
 #: includes/user/views/my-tokens-revoke.php:19
 msgid "Revoke AI Token"
-msgstr ""
+msgstr "ביטול אסימון AI"
 
 #: includes/user/views/my-tokens-revoke.php:24
 msgid ""
 "The AI agent using it will be immediately disconnected and will need to re-"
 "authorize."
-msgstr ""
+msgstr "סוכן ה-AI שמשתמש בו ינותק מיד ויצטרך לאשר גישה מחדש."
 
 #: includes/user/views/my-tokens-revoke.php:71
 msgid "Yes, revoke this token"
-msgstr ""
+msgstr "כן, לבטל את האסימון"
 
 #~ msgid "chgold"
 #~ msgstr "chgold"
