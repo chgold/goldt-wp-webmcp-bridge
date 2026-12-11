@@ -376,11 +376,19 @@ class Tools_Endpoint {
 	 * @param string $message Message.
 	 * @param int    $status  HTTP status.
 	 * @param string $layer   Refusing layer.
-	 * @return \WP_Error
+	 * @return \WP_Error|\WP_REST_Response
 	 */
 	private function audited_error( $tool, $params, $code, $message, $status, $layer ) {
-		\GoldtWebMCP\Core\Audit_Log::record_denied( $tool, is_array( $params ) ? $params : array(), $code, $status, $layer );
-		return new \WP_Error( $code, $message, array( 'status' => $status ) );
+		$audit_id = \GoldtWebMCP\Core\Audit_Log::record_denied( $tool, is_array( $params ) ? $params : array(), $code, $status, $layer );
+		$error    = new \WP_Error( $code, $message, array( 'status' => $status ) );
+		\GoldtWebMCP\Core\Audit_Log::take_last_audit_id();
+		if ( '' === $audit_id || ! function_exists( 'rest_convert_error_to_response' ) ) {
+			return $error;
+		}
+		// servio-audit-v1: a refused call carries its audit id too.
+		$response = \rest_convert_error_to_response( $error );
+		$response->header( \GoldtWebMCP\Core\Audit_Log::HEADER_AUDIT_ID, $audit_id );
+		return $response;
 	}
 
 	/**

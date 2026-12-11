@@ -42,6 +42,15 @@ class Audit_Module extends Module_Base {
 	protected $module_version = '1.4.0';
 
 	/**
+	 * Register undoAction? Set by the plugin before the module is built: true when another module
+	 * (Pro / an add-on) registered a write tool — on a core-only site there is nothing to undo and
+	 * the free core stays read-only (SEC-02).
+	 *
+	 * @var bool
+	 */
+	public static $offer_undo = true;
+
+	/**
 	 * Register the tools.
 	 *
 	 * @return void
@@ -80,6 +89,9 @@ class Audit_Module extends Module_Base {
 			)
 		);
 
+		if ( ! self::$offer_undo ) {
+			return;
+		}
 		$this->register_tool(
 			'undoAction',
 			array(

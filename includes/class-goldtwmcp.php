@@ -185,6 +185,15 @@ class GoldtWebMCP_Plugin {
 
 		// Action audit log (1.4.0): the activity-log tools (listActionLog, undoAction), after
 		// every other module so the built-in undo handlers see the content tools.
+		// undoAction only where something can be undone: another module (Pro / an add-on) has a write
+		// tool. The core alone stays read-only (Free = read, SEC-02).
+		\GoldtWebMCP\Modules\Audit_Module::$offer_undo = false;
+		foreach ( $this->tools_endpoint->get_all_tools() as $goldtwmcp_tool ) {
+			if ( 'read' !== ( $goldtwmcp_tool['required_scope'] ?? 'write' ) ) {
+				\GoldtWebMCP\Modules\Audit_Module::$offer_undo = true;
+				break;
+			}
+		}
 		$audit_module           = new \GoldtWebMCP\Modules\Audit_Module( $this->manifest );
 		$this->modules['audit'] = $audit_module;
 		$this->tools_endpoint->register_module( $audit_module );
