@@ -2,22 +2,24 @@
 # This file is distributed under the GPL v3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Goldnat AI Connect 1.3.0\n"
+"Project-Id-Version: Goldnat AI Connect 1.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goldt-webmcp-bridge\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T23:39:19+00:00\n"
+"POT-Creation-Date: 2026-12-11T09:43:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: goldt-webmcp-bridge\n"
 
 #. Plugin Name of the plugin
 #: goldt-webmcp-bridge.php
-#: includes/class-goldtwmcp.php:548
-#: includes/class-goldtwmcp.php:549
+#: includes/class-goldtwmcp.php:656
+#: includes/class-goldtwmcp.php:657
+#: includes/core/class-abilities-bridge.php:159
+#: includes/core/class-audit-log.php:1325
 msgid "Goldnat AI Connect"
 msgstr ""
 
@@ -41,76 +43,364 @@ msgstr ""
 msgid "https://goldnat.ai"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:129
+#: goldt-webmcp-bridge.php:133
 msgid "Goldnat AI Connect: Missing Dependencies"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:130
+#: goldt-webmcp-bridge.php:134
 msgid "The plugin cannot run because vendor/ directory is missing."
 msgstr ""
 
-#: goldt-webmcp-bridge.php:133
+#: goldt-webmcp-bridge.php:137
 msgid "Error during activation:"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:136
+#: goldt-webmcp-bridge.php:140
 msgid "How to fix this:"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:138
+#: goldt-webmcp-bridge.php:142
 msgid "Option 1 (Recommended):"
 msgstr ""
 
 #. translators: %s: GitHub Releases link
-#: goldt-webmcp-bridge.php:142
+#: goldt-webmcp-bridge.php:146
 #, php-format
 msgid "Download the complete plugin with vendor/ included from %s"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:143
+#: goldt-webmcp-bridge.php:147
 msgid "GitHub Releases"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:146
+#: goldt-webmcp-bridge.php:150
 msgid "Option 2 (Advanced):"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:147
+#: goldt-webmcp-bridge.php:151
 msgid "Run this command in the plugin directory:"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:152
+#: goldt-webmcp-bridge.php:156
 msgid "After fixing, deactivate and reactivate the plugin."
 msgstr ""
 
-#: goldt-webmcp-bridge.php:169
+#: goldt-webmcp-bridge.php:173
 msgid "Goldnat AI Connect: Database Tables Missing"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:170
+#: goldt-webmcp-bridge.php:174
 msgid "The OAuth database tables were not created during activation."
 msgstr ""
 
-#: goldt-webmcp-bridge.php:171
+#: goldt-webmcp-bridge.php:175
 msgid "To fix this:"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:173
+#: goldt-webmcp-bridge.php:177
 msgid "Deactivate the plugin"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:174
+#: goldt-webmcp-bridge.php:178
 msgid "Reactivate the plugin"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:175
+#: goldt-webmcp-bridge.php:179
 msgid "If the problem persists, check that your database user has CREATE TABLE permissions"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:211
-#: includes/class-goldtwmcp.php:559
-#: includes/class-goldtwmcp.php:560
+#: goldt-webmcp-bridge.php:215
+#: includes/admin/class-audit-admin-pages.php:449
+#: includes/class-goldtwmcp.php:667
+#: includes/class-goldtwmcp.php:668
 msgid "Settings"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:50
+#: includes/admin/class-audit-admin-pages.php:51
+#: includes/admin/class-audit-admin-pages.php:152
+msgid "AI activity log"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:59
+#: includes/admin/class-audit-admin-pages.php:60
+#: includes/admin/class-audit-admin-pages.php:152
+msgid "My AI activity"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:119
+#: includes/admin/class-audit-admin-pages.php:131
+msgid "Sorry, you are not allowed to access this page."
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:155
+msgid "Everything AI agents did on this site — allowed, refused, failed and waiting for confirmation. Changes can be undone while the undo window is open."
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:156
+msgid "What AI agents did on this site on your behalf. You can undo changes while the undo window is open."
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:160
+msgid "The action was undone."
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:162
+msgid "The action could not be undone."
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:165
+msgid "Settings saved."
+msgstr ""
+
+#. translators: 1: number of rows, 2: page, 3: pages
+#: includes/admin/class-audit-admin-pages.php:180
+#, php-format
+msgid "%1$d actions · page %2$d of %3$d"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:182
+msgid "Newer"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:185
+msgid "Older"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:212
+msgid "Any result"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:213
+#: includes/admin/class-audit-admin-pages.php:252
+msgid "Done"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:214
+#: includes/admin/class-audit-admin-pages.php:253
+msgid "Refused"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:215
+#: includes/admin/class-audit-admin-pages.php:254
+msgid "Failed"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:216
+#: includes/admin/class-audit-admin-pages.php:255
+msgid "Waiting for confirmation"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:217
+#: includes/admin/class-audit-admin-pages.php:256
+msgid "Rejected by the user"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:218
+#: includes/admin/class-audit-admin-pages.php:257
+msgid "Repeated (not run again)"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:225
+msgid "User name"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:226
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:398
+#: includes/core/class-audit-log.php:1277
+msgid "AI app"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:228
+msgid "Tool name, e.g. updatePost"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:234
+msgid "From"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:235
+msgid "To"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:236
+msgid "Filter"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:239
+msgid "Export CSV"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:271
+#: includes/admin/class-audit-admin-pages.php:396
+msgid "When"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:273
+#: includes/admin/class-audit-admin-pages.php:397
+#: includes/admin/views/admin-token-registry.php:101
+#: includes/oauth/views/admin-tokens.php:20
+msgid "User"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:400
+#: includes/core/class-audit-log.php:1269
+#: includes/user/class-confirmation-page.php:736
+msgid "Tool"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:403
+msgid "Item"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:401
+#: includes/core/class-audit-log.php:1273
+#: includes/user/class-confirmation-page.php:567
+msgid "Result"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:376
+#: includes/admin/class-audit-admin-pages.php:419
+msgid "Undo"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:281
+msgid "No AI activity in this period."
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:292
+msgid "undo of an earlier action"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:318
+#: includes/admin/class-audit-admin-pages.php:341
+msgid "Undo window closed"
+msgstr ""
+
+#. translators: 1: date, 2: user
+#: includes/admin/class-audit-admin-pages.php:335
+#, php-format
+msgid "Undone %1$s by %2$s"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:338
+msgid "Cannot be undone"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:365
+msgid "This overwrites the later change."
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:376
+msgid "Undo anyway"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:390
+msgid "No such action in the log."
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:393
+msgid "Back to the list"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:395
+msgid "Audit id"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:399
+msgid "Channel"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:402
+msgid "Confirmation"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:404
+msgid "Duration"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:407
+#: includes/core/class-audit-log.php:1281
+msgid "IP address"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:410
+msgid "Undo of"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:422
+msgid "the undo"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:425
+msgid "Input (shortened, secrets and personal data masked)"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:426
+msgid "Answer (shortened)"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:428
+msgid "Previous values (kept until the undo window closes)"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:454
+msgid "Keep the log for"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:454
+msgid "days (0 = keep forever; at least 7)"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:455
+msgid "Undo window"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:455
+msgid "days (0 = undo off; never longer than the log is kept)"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:456
+msgid "Read-only actions"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:456
+msgid "Also log successful read-only actions (refused reads are always logged)"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:458
+msgid "IP addresses"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:461
+msgid "Store the full address"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:462
+msgid "Store a shortened address"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:463
+msgid "Do not store"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:469
+msgid "Save settings"
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:480
+msgid "This action is only available in your browser session."
+msgstr ""
+
+#: includes/admin/class-audit-admin-pages.php:494
+#: includes/admin/class-audit-admin-pages.php:525
+#: includes/admin/class-audit-admin-pages.php:551
+msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
 #: includes/admin/class-grant-settings.php:49
@@ -120,7 +410,8 @@ msgid "AI permissions"
 msgstr ""
 
 #: includes/admin/class-grant-settings.php:103
-#: includes/class-goldtwmcp.php:767
+#: includes/admin/class-mcp-settings.php:89
+#: includes/class-goldtwmcp.php:886
 msgid "Settings saved!"
 msgstr ""
 
@@ -193,12 +484,91 @@ msgid "Apps that may show the approval inside the app itself. An app is recognis
 msgstr ""
 
 #: includes/admin/class-grant-settings.php:128
-#: includes/class-goldtwmcp.php:845
+#: includes/class-goldtwmcp.php:964
 msgid "Save Settings"
 msgstr ""
 
 #: includes/admin/class-grant-settings.php:133
 msgid "Refused request signatures (latest)"
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:43
+#: includes/admin/class-mcp-settings.php:44
+#: includes/admin/class-mcp-settings.php:87
+msgid "Connect AI apps (MCP)"
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:93
+msgid "Your site's MCP address"
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:96
+msgid "In Claude: Settings › Connectors › Add custom connector (in ChatGPT or another MCP app: add an MCP server / connector)."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:97
+msgid "Paste the address above and save."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:98
+msgid "Click Connect: this site opens, you sign in and approve. The app then works with your own account's permissions."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:100
+msgid "Every member connects with their own account. Actions that delete things or move money still wait for the member's own approval on this site, and every action is in the AI activity log."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:106
+#: includes/class-goldtwmcp.php:740
+msgid "MCP address"
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:106
+msgid "AI apps may connect directly through the MCP address."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:107
+msgid "Apps that introduce themselves"
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:107
+msgid "Accept apps that identify with a client metadata document on their own website (how Claude connects). Without it, only the built-in app list can connect."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:108
+msgid "Only these app websites"
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:108
+msgid "One host per line, for example claude.ai. Empty = any app website."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:109
+msgid "Browser pages allowed"
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:109
+msgid "Only for MCP apps that run inside a web browser. One origin per line, for example https://app.example. This site is always allowed."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:111
+msgid "WordPress Abilities"
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:111
+msgid "Offer these tools as WordPress Abilities (group \"Goldnat AI Connect\"), so the WordPress MCP Adapter and other AI features of WordPress can use them."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:113
+msgid "Each tool runs as the signed-in user, with the same permissions, limits and activity log as above. Actions that delete things or move money still wait for the user's own approval on this site."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:115
+msgid "This WordPress version has no Abilities API yet (it comes with WordPress 6.9). The setting takes effect after you update WordPress."
+msgstr ""
+
+#: includes/admin/class-mcp-settings.php:119
+msgid "Save"
 msgstr ""
 
 #: includes/admin/class-token-registry-admin.php:66
@@ -343,11 +713,6 @@ msgstr ""
 msgid "Prefix"
 msgstr ""
 
-#: includes/admin/views/admin-token-registry.php:101
-#: includes/oauth/views/admin-tokens.php:20
-msgid "User"
-msgstr ""
-
 #: includes/admin/views/admin-token-registry.php:102
 #: includes/oauth/views/admin-tokens.php:19
 #: includes/user/views/my-tokens-list.php:103
@@ -434,195 +799,239 @@ msgid "Admins (manage_options) can manage tokens via these endpoints:"
 msgstr ""
 
 #. translators: %s: version number
-#: includes/class-goldtwmcp.php:581
+#: includes/class-goldtwmcp.php:689
 #, php-format
 msgid "✅ Goldnat AI Connect v%s is active and ready!"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:587
+#: includes/class-goldtwmcp.php:695
 msgid "Environment Status"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:650
+#: includes/class-goldtwmcp.php:744
+msgid "how to connect Claude / ChatGPT"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:746
+msgid "Off"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:769
 msgid "Dependencies Missing"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:651
+#: includes/class-goldtwmcp.php:770
 msgid "Run the following command in the plugin directory:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:717
+#: includes/class-goldtwmcp.php:836
 msgid "User access revoked successfully."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:732
+#: includes/class-goldtwmcp.php:851
 msgid "User access restored successfully."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:750
+#: includes/class-goldtwmcp.php:869
 msgid "All active tokens have been revoked. Connected AI agents will need to re-authorize."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:781
+#: includes/class-goldtwmcp.php:900
 msgid "API Rate Limiting"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:784
+#: includes/class-goldtwmcp.php:903
 msgid "Rate Limit (per minute)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:787
+#: includes/class-goldtwmcp.php:906
 msgid "Maximum API requests per minute per user"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:791
+#: includes/class-goldtwmcp.php:910
 msgid "Rate Limit (per hour)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:794
+#: includes/class-goldtwmcp.php:913
 msgid "Maximum API requests per hour per user"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:799
+#: includes/class-goldtwmcp.php:918
 msgid "Translation"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:802
+#: includes/class-goldtwmcp.php:921
 msgid "Translation Provider"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:807
+#: includes/class-goldtwmcp.php:926
 msgid "AI Self-Translate"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:808
+#: includes/class-goldtwmcp.php:927
 msgid "AI agent translates using its own built-in language abilities (no external API, no limits)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:812
+#: includes/class-goldtwmcp.php:931
 msgid "MyMemory API"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:813
+#: includes/class-goldtwmcp.php:932
 msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:817
+#: includes/class-goldtwmcp.php:936
 msgid "Disabled"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:818
+#: includes/class-goldtwmcp.php:937
 msgid "No translation capability exposed to AI agents"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:825
+#: includes/class-goldtwmcp.php:944
 msgid "Data Management"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:828
+#: includes/class-goldtwmcp.php:947
 msgid "Uninstall Cleanup"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:833
+#: includes/class-goldtwmcp.php:952
 msgid "Delete all plugin data when uninstalling"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:836
+#: includes/class-goldtwmcp.php:955
 msgid "When enabled, all OAuth clients, tokens, and settings will be permanently deleted when you uninstall this plugin. Leave unchecked to preserve data for reinstallation."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:838
+#: includes/class-goldtwmcp.php:957
 msgid "Note:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:838
+#: includes/class-goldtwmcp.php:957
 msgid "Sensitive security data (OAuth tokens, refresh tokens) will always be deleted regardless of this setting."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:850
+#: includes/class-goldtwmcp.php:969
 msgid "Security"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:852
+#: includes/class-goldtwmcp.php:971
 msgid "Revoke All Active Tokens"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:853
+#: includes/class-goldtwmcp.php:972
 msgid "This will immediately revoke all active access tokens and refresh tokens."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:854
+#: includes/class-goldtwmcp.php:973
 msgid "All AI agents currently connected will be disconnected. Users will need to authorize again to get new tokens."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:857
+#: includes/class-goldtwmcp.php:976
 msgid "Warning:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:857
+#: includes/class-goldtwmcp.php:976
+#: includes/core/class-undo-registry.php:233
 msgid "This action cannot be undone."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:860
+#: includes/class-goldtwmcp.php:979
 msgid "Are you sure you want to revoke all active tokens? All connected AI agents will be disconnected."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:862
+#: includes/class-goldtwmcp.php:981
 #: includes/user/views/my-tokens-revoke-all.php:30
 msgid "Revoke All Tokens"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:867
+#: includes/class-goldtwmcp.php:986
 msgid "Manage User Access"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:868
+#: includes/class-goldtwmcp.php:987
 msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:873
+#: includes/class-goldtwmcp.php:992
 msgid "Blocked Users"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:875
+#: includes/class-goldtwmcp.php:994
 msgid "User ID"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:875
+#: includes/class-goldtwmcp.php:994
 msgid "Username"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:875
+#: includes/class-goldtwmcp.php:994
 msgid "Email"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:875
+#: includes/class-goldtwmcp.php:994
 #: includes/user/class-confirmation-page.php:407
 msgid "Action"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:888
+#: includes/class-goldtwmcp.php:1007
 msgid "Restore Access"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:896
+#: includes/class-goldtwmcp.php:1015
 msgid "No users are currently blocked."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:902
+#: includes/class-goldtwmcp.php:1021
 msgid "Block a User"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:906
+#: includes/class-goldtwmcp.php:1025
 msgid "User ID:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:908
+#: includes/class-goldtwmcp.php:1027
 msgid "Enter the WordPress user ID to block"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:910
+#: includes/class-goldtwmcp.php:1029
 msgid "Block User"
+msgstr ""
+
+#: includes/core/class-abilities-bridge.php:160
+msgid "Site tools of Goldnat AI Connect and its installed add-ons. Each runs as the signed-in user, within that user's own permissions; actions that delete things or move money wait for the user's own approval on this site, and every call is in the AI activity log."
+msgstr ""
+
+#: includes/core/class-abilities-bridge.php:413
+msgid "The site administrator has turned off Goldnat tools for WordPress Abilities."
+msgstr ""
+
+#: includes/core/class-abilities-bridge.php:416
+msgid "Sign in to use this tool."
+msgstr ""
+
+#: includes/core/class-audit-log.php:1220
+#: includes/core/class-audit-log.php:1234
+msgid "Goldnat AI Connect — AI activity"
+msgstr ""
+
+#: includes/core/class-audit-log.php:1261
+msgid "AI activity"
+msgstr ""
+
+#: includes/core/class-audit-log.php:1265
+msgid "Date"
+msgstr ""
+
+#: includes/core/class-audit-log.php:1285
+msgid "Arguments"
+msgstr ""
+
+#. translators: 1: retention days, 2: undo days
+#: includes/core/class-audit-log.php:1329
+#, php-format
+msgid "When you connect an AI assistant to this site, every action it takes on your behalf is recorded in an activity log: the time, your user name, the AI app, the action, a shortened summary of its input with passwords and e-mail addresses masked, the result and your IP address. The log is kept for %1$d days; changes can be undone for %2$d days. You can see your own activity under Users › My AI activity. The log is deleted when your account is deleted."
 msgstr ""
 
 #. translators: %s: action name in plain words, e.g. "delete order"
@@ -638,25 +1047,241 @@ msgid "%s — nothing has been done yet. Open the link, check the details and ap
 msgstr ""
 
 #. translators: %s: site name
-#: includes/core/class-confirmation.php:1307
+#: includes/core/class-confirmation.php:1317
 #, php-format
 msgid "[%s] An AI app may now act without asking you"
 msgstr ""
 
-#: includes/core/class-confirmation.php:1309
+#: includes/core/class-confirmation.php:1319
 msgid "If this was not you, remove the permission now:"
 msgstr ""
 
 #. translators: %s: AI app name
-#: includes/core/class-confirmation.php:1331
+#: includes/core/class-confirmation.php:1341
 #, php-format
 msgid "%s may now run every hard-to-undo action without asking you."
 msgstr ""
 
 #. translators: 1: AI app name, 2: tool name
-#: includes/core/class-confirmation.php:1334
+#: includes/core/class-confirmation.php:1344
 #, php-format
 msgid "%1$s may now run %2$s without asking you."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:221
+msgid "An e-mail or message already reached people."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:222
+msgid "Notifications were already delivered."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:223
+msgid "Payments and refunds are undone with the shop's own refund or cancel flow."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:224
+msgid "An outside service was called."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:225
+msgid "It was deleted for good (not moved to the trash)."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:226
+msgid "Changes to user accounts are not undone automatically."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:227
+msgid "Site settings are restored by hand — the previous values are in the details."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:228
+msgid "The plugin that owns this action does not support undo yet."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:229
+msgid "The previous state could not be saved before the change."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:230
+msgid "Undo is switched off on this site."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:231
+msgid "Nothing was changed."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:244
+msgid "E-mails that were already sent are not recalled."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:245
+msgid "Notifications that were already delivered are not recalled."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:246
+msgid "It was public for a while — readers, feeds and caches may have seen it."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:247
+msgid "The category or tag is deleted (terms have no trash)."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:277
+msgid "Sign in to undo an action."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:281
+#: includes/core/class-undo-registry.php:401
+#: includes/modules/class-audit-module.php:148
+msgid "No such action in your activity log."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:284
+msgid "An undo cannot itself be undone."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:290
+msgid "This action was already undone."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:292
+#: includes/core/class-undo-registry.php:314
+msgid "The undo window for this action has closed."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:346
+msgid "Later AI actions changed the same item. Undo the newest one first."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:360
+#: includes/core/class-wp-undo-handlers.php:287
+#: includes/core/class-wp-undo-handlers.php:309
+msgid "The item no longer exists."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:365
+msgid "Someone changed this item after the AI did. Undoing now would overwrite that later change."
+msgstr ""
+
+#: includes/core/class-undo-registry.php:424
+msgid "The undo did not complete."
+msgstr ""
+
+#. translators: 1: what the undo does, 2: item
+#: includes/core/class-undo-registry.php:510
+#, php-format
+msgid "Undo the AI action on %2$s: %1$s"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:43
+msgid "Move the new item to the trash"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:56
+msgid "Restore the previous title, content, status and date"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:68
+msgid "Take the item out of the trash (previous status)"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:82
+msgid "Move the item back to the trash"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:88
+msgid "Set the comment back to its previous status"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:100
+msgid "Move the new comment to the trash"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:115
+msgid "Restore the previous comment text and status"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:125
+msgid "Delete the new category / tag"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:140
+msgid "Restore the previous name, slug, description and parent"
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:290
+msgid "You may not move this item to the trash."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:295
+msgid "Could not move the item to the trash."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:312
+msgid "You may not edit this item."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:316
+msgid "Restoring the previous status needs the right to publish."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:372
+msgid "The item was deleted for good."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:375
+msgid "You may not restore this item."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:383
+msgid "Could not restore the item."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:497
+#: includes/core/class-wp-undo-handlers.php:514
+#: includes/core/class-wp-undo-handlers.php:532
+msgid "The comment no longer exists."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:500
+#: includes/core/class-wp-undo-handlers.php:517
+msgid "You may not moderate this comment."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:502
+#: includes/core/class-wp-undo-handlers.php:549
+msgid "Could not change the comment status."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:519
+msgid "Could not trash the comment."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:535
+msgid "You may not edit this comment."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:620
+#: includes/core/class-wp-undo-handlers.php:642
+msgid "The term no longer exists."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:623
+msgid "You may not delete this term."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:629
+msgid "The default category cannot be deleted."
+msgstr ""
+
+#: includes/core/class-wp-undo-handlers.php:645
+msgid "You may not edit this term."
+msgstr ""
+
+#: includes/modules/class-audit-module.php:162
+msgid "The item was changed after the AI action — that later change will be overwritten."
 msgstr ""
 
 #: includes/oauth/class-admin-ui.php:38
@@ -693,7 +1318,7 @@ msgid "Manage users"
 msgstr ""
 
 #: includes/oauth/class-scopes.php:42
-#: includes/oauth/views/consent-screen.php:102
+#: includes/oauth/views/consent-screen.php:123
 msgid "View and manage user accounts"
 msgstr ""
 
@@ -751,43 +1376,59 @@ msgstr ""
 msgid "is requesting access to your account"
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:35
+#. translators: %s: host name that published the app's identity document, e.g. claude.ai
+#: includes/oauth/views/consent-screen.php:36
+#, php-format
+msgid "App identity published by: %s"
+msgstr ""
+
+#. translators: %s: host name the browser returns to after approval
+#: includes/oauth/views/consent-screen.php:44
+#, php-format
+msgid "After you approve, you return to: %s"
+msgstr ""
+
+#: includes/oauth/views/consent-screen.php:50
+msgid "This app runs on your own computer. Approve only if you started the connection yourself just now."
+msgstr ""
+
+#: includes/oauth/views/consent-screen.php:56
 msgid "This will allow the application to:"
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:47
+#: includes/oauth/views/consent-screen.php:68
 msgid "Requested but not granted (your account does not have these permissions):"
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:60
+#: includes/oauth/views/consent-screen.php:81
 msgid "The application can never do more than your own WordPress account is allowed to do, and every action is checked against your current permissions."
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:76
+#: includes/oauth/views/consent-screen.php:97
 msgid "Deny"
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:79
+#: includes/oauth/views/consent-screen.php:100
 msgid "Approve"
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:85
+#: includes/oauth/views/consent-screen.php:106
 msgid "Only approve if you trust this application. It will have access to your account data based on the permissions above."
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:99
+#: includes/oauth/views/consent-screen.php:120
 msgid "Read your posts and content"
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:100
+#: includes/oauth/views/consent-screen.php:121
 msgid "Create and modify posts"
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:101
+#: includes/oauth/views/consent-screen.php:122
 msgid "Delete posts, pages and other content"
 msgstr ""
 
-#: includes/oauth/views/consent-screen.php:103
+#: includes/oauth/views/consent-screen.php:124
 msgid "Site administration: change site settings, create users and change roles"
 msgstr ""
 
@@ -1044,10 +1685,6 @@ msgstr ""
 msgid "Technical details"
 msgstr ""
 
-#: includes/user/class-confirmation-page.php:567
-msgid "Result"
-msgstr ""
-
 #. translators: %s: AI app name
 #: includes/user/class-confirmation-page.php:585
 #, php-format
@@ -1166,10 +1803,6 @@ msgstr ""
 
 #: includes/user/class-confirmation-page.php:736
 msgid "Event"
-msgstr ""
-
-#: includes/user/class-confirmation-page.php:736
-msgid "Tool"
 msgstr ""
 
 #: includes/user/class-my-tokens-page.php:68

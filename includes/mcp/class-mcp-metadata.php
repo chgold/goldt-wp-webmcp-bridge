@@ -219,18 +219,18 @@ class Mcp_Metadata {
 	}
 
 	/**
-	 * Is $resource (RFC 8707) one of this site's resources: the MCP endpoint or the site base URL?
+	 * Is $value (RFC 8707 resource) one of this site's resources: the MCP endpoint or the site base URL?
 	 * Scheme and host compare case-insensitively, one trailing slash is ignored. Empty = not sent = OK.
 	 *
-	 * @param string $resource Value of the resource parameter.
+	 * @param string $value  Value of the resource parameter.
 	 * @return bool
 	 */
-	public static function resource_allowed( $resource ) {
-		$resource = trim( (string) $resource );
-		if ( '' === $resource ) {
+	public static function resource_allowed( $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value ) {
 			return true;
 		}
-		$norm = static function ( $u ) {
+		$norm  = static function ( $u ) {
 			$p = \wp_parse_url( (string) $u );
 			if ( ! is_array( $p ) || empty( $p['scheme'] ) || empty( $p['host'] ) || isset( $p['fragment'] ) ) {
 				return null;
@@ -240,7 +240,7 @@ class Mcp_Metadata {
 			$qs   = isset( $p['query'] ) ? '?' . $p['query'] : '';
 			return strtolower( $p['scheme'] ) . '://' . strtolower( $p['host'] ) . $port . $path . $qs;
 		};
-		$given = $norm( $resource );
+		$given = $norm( $value );
 		if ( null === $given ) {
 			return false;
 		}

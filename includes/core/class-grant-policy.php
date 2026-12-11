@@ -254,8 +254,8 @@ class Grant_Policy {
 	 * exchange it. The copy-the-code address is accepted only when the request's client
 	 * IS the runtime's client.
 	 *
-	 * @param string                         $client_id    Client of the user's connection.
-	 * @param string                         $redirect_uri Redirect URI of the request.
+	 * @param string                          $client_id    Client of the user's connection.
+	 * @param string                          $redirect_uri Redirect URI of the request.
 	 * @param \GoldtWebMCP\OAuth\OAuth_Server $oauth        OAuth server.
 	 * @return string
 	 */

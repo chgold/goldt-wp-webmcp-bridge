@@ -338,7 +338,7 @@ class Undo_Registry {
 		global $wpdb;
 		$table = Audit_Log::table();
 		if ( '' !== $target['type'] ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Bridge's own table.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Bridge's own table.
 			$later = $wpdb->get_col( $wpdb->prepare( "SELECT audit_id FROM {$table} WHERE target_type = %s AND target_id = %s AND log_id > %d AND undo_state = 'available' AND undo_of = '' ORDER BY log_id DESC LIMIT 10", $target['type'], $target['id'], (int) $row['log_id'] ) );
 			if ( $later ) {
 				return new \WP_Error(

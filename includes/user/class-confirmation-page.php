@@ -700,7 +700,7 @@ class Confirmation_Page {
 		$form_url = Confirmation::page_url( 'permissions' );
 		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Agent', 'goldt-webmcp-bridge' ) . '</th><th>' . esc_html__( 'May run without asking', 'goldt-webmcp-bridge' ) . '</th><th>' . esc_html__( 'Since (UTC)', 'goldt-webmcp-bridge' ) . '</th><th>' . esc_html__( 'Until', 'goldt-webmcp-bridge' ) . '</th><th>' . esc_html__( 'Used', 'goldt-webmcp-bridge' ) . '</th><th></th></tr></thead><tbody>';
 		foreach ( $grants as $g ) {
-			$what = \GoldtWebMCP\Core\Grant_Policy::CATEGORY_DESTRUCTIVE === $g['tool']
+			$what  = \GoldtWebMCP\Core\Grant_Policy::CATEGORY_DESTRUCTIVE === $g['tool']
 				? esc_html__( 'All hard-to-undo actions (never money actions)', 'goldt-webmcp-bridge' )
 				: '<code>' . esc_html( $g['tool'] ) . '</code>';
 			$until = empty( $g['expires_at'] ) ? __( 'Until I remove it', 'goldt-webmcp-bridge' ) : $g['expires_at'] . ' UTC';

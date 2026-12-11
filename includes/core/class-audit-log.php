@@ -988,7 +988,7 @@ class Audit_Log {
 				$values[] = '(' . implode( ',', $ph ) . ')';
 			}
 			$sql = 'INSERT INTO ' . self::table() . ' (`' . implode( '`,`', $cols ) . '`) VALUES ' . implode( ',', $values );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Column names are the fixed keys of base_row(); every value is a placeholder.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Column names are the fixed keys of base_row(); every value is a placeholder.
 			$ok = $params ? $wpdb->query( $wpdb->prepare( $sql, $params ) ) : $wpdb->query( $sql );
 			if ( false === $ok && defined( 'WP_DEBUG_LOG' ) && WP_DEBUG_LOG ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Debug log only: an audit write must never break the tool call.
@@ -1018,7 +1018,7 @@ class Audit_Log {
 		}
 		global $wpdb;
 		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Bridge's own table.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Bridge's own table.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE audit_id = %s", (string) $audit_id ), ARRAY_A );
 		return $row ? $row : null;
 	}
@@ -1082,7 +1082,7 @@ class Audit_Log {
 		$offset        = max( 0, (int) $offset );
 		$count_sql     = "SELECT COUNT(*) FROM {$table} WHERE {$w}";
 		$rows_sql      = "SELECT * FROM {$table} WHERE {$w} ORDER BY log_id DESC LIMIT %d OFFSET %d";
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Bridge's own table; WHERE built by where() from fixed column names, values are placeholders.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Bridge's own table; WHERE built by where() from fixed column names, values are placeholders.
 		$total = (int) ( $p ? $wpdb->get_var( $wpdb->prepare( $count_sql, $p ) ) : $wpdb->get_var( $count_sql ) );
 		$rows  = (array) $wpdb->get_results( $wpdb->prepare( $rows_sql, array_merge( $p, array( $limit, $offset ) ) ), ARRAY_A );
 		// phpcs:enable
@@ -1173,7 +1173,7 @@ class Audit_Log {
 		$expired = 0;
 		$started = time();
 		$days    = self::retention_days();
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Bridge's own table, batched retention cleanup.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Bridge's own table, batched retention cleanup.
 		if ( $days > 0 ) {
 			$cutoff = $now - $days * DAY_IN_SECONDS;
 			do {

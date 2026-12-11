@@ -36,7 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *         WordPress Address (Settings › General) — so a reverse proxy that changes the
  *         Host header does not break it. X-Forwarded-Host is never read.
  *   path  REQUEST_URI exactly as received, including the query string and the site's
- *         folder (e.g. /blog/api/aiconnect-tools?name=wordpress.deletePost or
+ *         folder (e.g. /blog/api/aiconnect-tools?name={module}.deletePost or
  *         /blog/wp-json/goldt-webmcp-bridge/v1/tools/wordpress.deletePost, and with
  *         plain permalinks /blog/index.php?rest_route=/goldt-webmcp-bridge/v1/…). When a
  *         proxy strips the site's folder, the folder of the Site Address (or WordPress

@@ -1,586 +1,2178 @@
 # Translation file
 msgid ""
 msgstr ""
-"Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goldt-webmcp-"
+"bridge\n"
+"POT-Creation-Date: 2026-12-11T09:43:43+00:00\n"
 "Language: ru_RU\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#. Plugin Name of the plugin
+#: goldt-webmcp-bridge.php includes/class-goldtwmcp.php:656
+#: includes/class-goldtwmcp.php:657
+#: includes/core/class-abilities-bridge.php:159
+#: includes/core/class-audit-log.php:1325
 msgid "Goldnat AI Connect"
 msgstr "Goldnat AI Connect"
 
-msgid "Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol."
-msgstr "Подключайте ИИ-агентов (Claude, ChatGPT, Gemini, Grok и других) к своему сайту через OAuth 2.0 и протокол Servio."
+#. Plugin URI of the plugin
+#: goldt-webmcp-bridge.php
+msgid "https://plugins.goldnat.ai/wordpress/wordpress-plugin"
+msgstr ""
 
-msgid "chgold"
-msgstr "chgold"
+#. Description of the plugin
+#: goldt-webmcp-bridge.php
+msgid ""
+"Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with "
+"OAuth 2.0 and the Servio Protocol."
+msgstr ""
+"Подключайте ИИ-агентов (Claude, ChatGPT, Gemini, Grok и других) к своему "
+"сайту через OAuth 2.0 и протокол Servio."
 
+#. Author of the plugin
+#: goldt-webmcp-bridge.php
+msgid "Goldnat"
+msgstr "Goldnat"
+
+#. Author URI of the plugin
+#: goldt-webmcp-bridge.php
 msgid "https://goldnat.ai"
 msgstr "https://goldnat.ai"
 
+#: goldt-webmcp-bridge.php:133
+msgid "Goldnat AI Connect: Missing Dependencies"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:134
+msgid "The plugin cannot run because vendor/ directory is missing."
+msgstr ""
+
+#: goldt-webmcp-bridge.php:137
+msgid "Error during activation:"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:140
+msgid "How to fix this:"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:142
+msgid "Option 1 (Recommended):"
+msgstr ""
+
+#. translators: %s: GitHub Releases link
+#: goldt-webmcp-bridge.php:146
+#, php-format
+msgid "Download the complete plugin with vendor/ included from %s"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:147
+msgid "GitHub Releases"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:150
+msgid "Option 2 (Advanced):"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:151
+msgid "Run this command in the plugin directory:"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:156
+msgid "After fixing, deactivate and reactivate the plugin."
+msgstr ""
+
+#: goldt-webmcp-bridge.php:173
+msgid "Goldnat AI Connect: Database Tables Missing"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:174
+msgid "The OAuth database tables were not created during activation."
+msgstr ""
+
+#: goldt-webmcp-bridge.php:175
+msgid "To fix this:"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:177
+msgid "Deactivate the plugin"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:178
+msgid "Reactivate the plugin"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:179
+msgid ""
+"If the problem persists, check that your database user has CREATE TABLE "
+"permissions"
+msgstr ""
+
+#: goldt-webmcp-bridge.php:215 includes/admin/class-audit-admin-pages.php:449
+#: includes/class-goldtwmcp.php:667 includes/class-goldtwmcp.php:668
 msgid "Settings"
 msgstr "Настройки"
 
-msgid "✅ Goldnat AI Connect v%s is active and ready!"
-msgstr "✅ Goldnat AI Connect v%s активирован и готов к работе!"
+#: includes/admin/class-audit-admin-pages.php:50
+#: includes/admin/class-audit-admin-pages.php:51
+#: includes/admin/class-audit-admin-pages.php:152
+msgid "AI activity log"
+msgstr "Журнал действий AI"
 
-msgid "Environment Status"
-msgstr "Состояние окружающей среды"
+#: includes/admin/class-audit-admin-pages.php:59
+#: includes/admin/class-audit-admin-pages.php:60
+#: includes/admin/class-audit-admin-pages.php:152
+msgid "My AI activity"
+msgstr "Мои действия AI"
 
-msgid "Dependencies Missing"
-msgstr "Отсутствуют зависимости"
+#: includes/admin/class-audit-admin-pages.php:119
+#: includes/admin/class-audit-admin-pages.php:131
+msgid "Sorry, you are not allowed to access this page."
+msgstr "Извините, у вас нет доступа к этой странице."
 
-msgid "Run the following command in the plugin directory:"
-msgstr "Выполните следующую команду в каталоге плагина:"
+#: includes/admin/class-audit-admin-pages.php:155
+msgid ""
+"Everything AI agents did on this site — allowed, refused, failed and waiting "
+"for confirmation. Changes can be undone while the undo window is open."
+msgstr ""
+"Всё, что AI-агенты сделали на этом сайте — разрешённые, отклонённые, "
+"неудачные действия и ожидающие подтверждения. Изменения можно отменить, пока "
+"открыто окно отмены."
 
-msgid "User access revoked successfully."
-msgstr "Доступ пользователя успешно отозван."
+#: includes/admin/class-audit-admin-pages.php:156
+msgid ""
+"What AI agents did on this site on your behalf. You can undo changes while "
+"the undo window is open."
+msgstr ""
+"Что AI-агенты сделали на этом сайте от вашего имени. Вы можете отменить "
+"изменения, пока открыто окно отмены."
 
-msgid "User access restored successfully."
-msgstr "Доступ пользователя успешно восстановлен."
+#: includes/admin/class-audit-admin-pages.php:160
+msgid "The action was undone."
+msgstr "Действие отменено."
 
-msgid "JWT Secret rotated successfully! All existing tokens have been invalidated."
-msgstr "JWT Secret успешно прошёл ротацию! Все существующие токены аннулированы."
+#: includes/admin/class-audit-admin-pages.php:162
+msgid "The action could not be undone."
+msgstr "Не удалось отменить действие."
 
-msgid "Settings saved!"
-msgstr "Настройки сохранены!"
+#: includes/admin/class-audit-admin-pages.php:165
+msgid "Settings saved."
+msgstr "Настройки сохранены."
 
-msgid "API Rate Limiting"
-msgstr "Ограничение скорости запросов к API"
+#. translators: 1: number of rows, 2: page, 3: pages
+#: includes/admin/class-audit-admin-pages.php:180
+#, php-format
+msgid "%1$d actions · page %2$d of %3$d"
+msgstr "Действий: %1$d · страница %2$d из %3$d"
 
-msgid "Rate Limit (per minute)"
-msgstr "Лимит скорости (в минуту)"
+#: includes/admin/class-audit-admin-pages.php:182
+msgid "Newer"
+msgstr "Новее"
 
-msgid "Maximum API requests per minute per user"
-msgstr "Максимальное количество запросов к API в минуту на одного пользователя"
+#: includes/admin/class-audit-admin-pages.php:185
+msgid "Older"
+msgstr "Старее"
 
-msgid "Rate Limit (per hour)"
-msgstr "Ограничение скорости (в час)"
+#: includes/admin/class-audit-admin-pages.php:212
+msgid "Any result"
+msgstr "Любой результат"
 
-msgid "Maximum API requests per hour per user"
-msgstr "Максимальное количество запросов к API в час на одного пользователя"
+#: includes/admin/class-audit-admin-pages.php:213
+#: includes/admin/class-audit-admin-pages.php:252
+msgid "Done"
+msgstr "Выполнено"
 
-msgid "Data Management"
-msgstr "Управление данными"
+#: includes/admin/class-audit-admin-pages.php:214
+#: includes/admin/class-audit-admin-pages.php:253
+msgid "Refused"
+msgstr "Отклонено"
 
-msgid "Uninstall Cleanup"
-msgstr "Удаление и очистка"
+#: includes/admin/class-audit-admin-pages.php:215
+#: includes/admin/class-audit-admin-pages.php:254
+msgid "Failed"
+msgstr "Ошибка"
 
-msgid "Delete all plugin data when uninstalling"
-msgstr "При удалении плагина необходимо удалить все его данные."
+#: includes/admin/class-audit-admin-pages.php:216
+#: includes/admin/class-audit-admin-pages.php:255
+msgid "Waiting for confirmation"
+msgstr "Ожидает подтверждения"
 
-msgid "When enabled, all OAuth clients, tokens, and settings will be permanently deleted when you uninstall this plugin. Leave unchecked to preserve data for reinstallation."
-msgstr "При включении этой опции все клиенты OAuth, токены и настройки будут безвозвратно удалены при деинсталляции плагина. Оставьте флажок снятым, чтобы сохранить данные для повторной установки."
+#: includes/admin/class-audit-admin-pages.php:217
+#: includes/admin/class-audit-admin-pages.php:256
+msgid "Rejected by the user"
+msgstr "Отклонено пользователем"
 
-msgid "Note:"
-msgstr "Примечание:"
+#: includes/admin/class-audit-admin-pages.php:218
+#: includes/admin/class-audit-admin-pages.php:257
+msgid "Repeated (not run again)"
+msgstr "Повтор (не выполнялось снова)"
 
-msgid "Sensitive security data (JWT secrets, refresh tokens) will always be deleted regardless of this setting."
-msgstr "Конфиденциальные данные безопасности (секретные JWT-токены, токены обновления) всегда будут удаляться независимо от этой настройки."
-
-msgid "Save Settings"
-msgstr "Сохраните настройки"
-
-msgid "Security"
-msgstr "Безопасность"
-
-msgid "Rotate JWT Secret Key"
-msgstr "Поворот секретного ключа JWT"
-
-msgid "This will generate a new JWT secret key and <strong>immediately invalidate all existing access tokens</strong>."
-msgstr "Это сгенерирует новый секретный ключ JWT и <strong>немедленно аннулирует все существующие токены доступа</strong> ."
-
-msgid "All users will need to authenticate again to get new tokens."
-msgstr "Всем пользователям потребуется повторно пройти аутентификацию для получения новых токенов."
-
-msgid "Warning:"
-msgstr "Предупреждение:"
-
-msgid "This action cannot be undone. All AI agents currently connected will be disconnected."
-msgstr "Это действие необратимо. Все подключенные в данный момент агенты ИИ будут отключены."
-
-msgid "Are you sure you want to rotate the JWT secret? This will disconnect all connected AI agents and users will need to re-authenticate."
-msgstr "Вы уверены, что хотите повернуть секретный ключ JWT? Это отключит всех подключенных агентов ИИ, и пользователям потребуется пройти повторную аутентификацию."
-
-msgid "Rotate JWT Secret"
-msgstr "Повернуть секрет JWT"
-
-msgid "Manage User Access"
-msgstr "Управление доступом пользователей"
-
-msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
-msgstr "Заблокируйте доступ к Goldnat AI Connect для определенных пользователей. Заблокированные пользователи не смогут пройти аутентификацию или использовать имеющиеся токены."
-
-msgid "Blocked Users"
-msgstr "Заблокированные пользователи"
-
-msgid "User ID"
-msgstr "ID пользователя"
-
-msgid "Username"
+#: includes/admin/class-audit-admin-pages.php:225
+msgid "User name"
 msgstr "Имя пользователя"
 
-msgid "Email"
-msgstr "Электронная почта"
+#: includes/admin/class-audit-admin-pages.php:226
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:398
+#: includes/core/class-audit-log.php:1277
+msgid "AI app"
+msgstr "AI-приложение"
 
-msgid "Action"
-msgstr "Действие"
+#: includes/admin/class-audit-admin-pages.php:228
+msgid "Tool name, e.g. updatePost"
+msgstr "Название инструмента, например updatePost"
 
-msgid "Restore Access"
-msgstr "Восстановить доступ"
+#: includes/admin/class-audit-admin-pages.php:234
+msgid "From"
+msgstr "С"
 
-msgid "No users are currently blocked."
-msgstr "В данный момент ни один пользователь не заблокирован."
+#: includes/admin/class-audit-admin-pages.php:235
+msgid "To"
+msgstr "По"
 
-msgid "Block a User"
-msgstr "Заблокировать пользователя"
+#: includes/admin/class-audit-admin-pages.php:236
+msgid "Filter"
+msgstr "Фильтр"
 
-msgid "User ID:"
-msgstr "ID пользователя:"
+#: includes/admin/class-audit-admin-pages.php:239
+msgid "Export CSV"
+msgstr "Экспорт CSV"
 
-msgid "Enter the WordPress user ID to block"
-msgstr "Введите идентификатор пользователя WordPress, чтобы заблокировать"
+#: includes/admin/class-audit-admin-pages.php:271
+#: includes/admin/class-audit-admin-pages.php:396
+msgid "When"
+msgstr "Когда"
 
-msgid "Block User"
-msgstr "Заблокировать пользователя"
-
-msgid "OAuth Tokens"
-msgstr "Токены OAuth"
-
-msgid "Token revoked successfully."
-msgstr "Токен успешно отозван."
-
-msgid "Read content"
-msgstr "Читать контент"
-
-msgid "Read posts, pages, and other content"
-msgstr "Читайте посты, страницы и другой контент."
-
-msgid "Write content"
-msgstr "Напишите контент"
-
-msgid "Create and update posts and pages"
-msgstr "Создавайте и обновляйте записи и страницы."
-
-msgid "Delete content"
-msgstr "Удалить контент"
-
-msgid "Delete posts and pages"
-msgstr "Удалить записи и страницы"
-
-msgid "Manage users"
-msgstr "Управление пользователями"
-
-msgid "View and manage user accounts"
-msgstr "Просмотр и управление учетными записями пользователей."
-
-msgid "OAuth Access Tokens"
-msgstr "Токены доступа OAuth"
-
-msgid "Manage OAuth access tokens that have been granted to AI applications."
-msgstr "Управление токенами доступа OAuth, предоставленными приложениям искусственного интеллекта."
-
-msgid "Client"
-msgstr "Клиент"
-
+#: includes/admin/class-audit-admin-pages.php:273
+#: includes/admin/class-audit-admin-pages.php:397
+#: includes/admin/views/admin-token-registry.php:101
+#: includes/oauth/views/admin-tokens.php:20
 msgid "User"
 msgstr "Пользователь"
 
-msgid "Scopes"
-msgstr "Области применения"
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:400
+#: includes/core/class-audit-log.php:1269
+#: includes/user/class-confirmation-page.php:736
+msgid "Tool"
+msgstr "Инструмент"
 
-msgid "Created"
-msgstr "Созданный"
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:403
+msgid "Item"
+msgstr "Объект"
 
-msgid "Access Token Expires"
-msgstr "Срок действия токена доступа истекает."
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:401
+#: includes/core/class-audit-log.php:1273
+#: includes/user/class-confirmation-page.php:567
+msgid "Result"
+msgstr "Результат"
 
-msgid "Refresh Token Expires"
-msgstr "Срок действия токена обновления истекает."
-
-msgid "Actions"
-msgstr "Действия"
-
-msgid "No active tokens found."
-msgstr "Активных токенов не найдено."
-
-msgid "Expired"
-msgstr "Истекший"
-
-msgid "N/A"
-msgstr "Н/Д"
-
-msgid "Are you sure you want to revoke this token?"
-msgstr "Вы уверены, что хотите отозвать этот токен?"
-
-msgid "Revoke"
+#: includes/admin/class-audit-admin-pages.php:275
+#: includes/admin/class-audit-admin-pages.php:376
+#: includes/admin/class-audit-admin-pages.php:419
+msgid "Undo"
 msgstr "Отменить"
 
-msgid "Authorization Request"
-msgstr "Запрос на авторизацию"
+#: includes/admin/class-audit-admin-pages.php:281
+msgid "No AI activity in this period."
+msgstr "За этот период действий AI нет."
 
-msgid "is requesting access to your account"
-msgstr "запрашивает доступ к вашей учетной записи"
+#: includes/admin/class-audit-admin-pages.php:292
+msgid "undo of an earlier action"
+msgstr "отмена более раннего действия"
 
-msgid "This will allow the application to:"
-msgstr "Это позволит приложению:"
+#: includes/admin/class-audit-admin-pages.php:318
+#: includes/admin/class-audit-admin-pages.php:341
+msgid "Undo window closed"
+msgstr "Окно отмены закрыто"
 
-msgid "Deny"
-msgstr "Отрицать"
+#. translators: 1: date, 2: user
+#: includes/admin/class-audit-admin-pages.php:335
+#, php-format
+msgid "Undone %1$s by %2$s"
+msgstr "Отменено %1$s пользователем %2$s"
 
-msgid "Approve"
-msgstr "Утвердить"
+#: includes/admin/class-audit-admin-pages.php:338
+msgid "Cannot be undone"
+msgstr "Нельзя отменить"
 
-msgid "Only approve if you trust this application. It will have access to your account data based on the permissions above."
-msgstr "Одобряйте только в том случае, если вы доверяете этому приложению. Оно получит доступ к данным вашей учетной записи на основании указанных выше разрешений."
+#: includes/admin/class-audit-admin-pages.php:365
+msgid "This overwrites the later change."
+msgstr "Это перезапишет более позднее изменение."
 
-msgid "Read your posts and content"
-msgstr "Читайте ваши публикации и контент."
+#: includes/admin/class-audit-admin-pages.php:376
+msgid "Undo anyway"
+msgstr "Всё равно отменить"
 
-msgid "Create and modify posts"
-msgstr "Создание и изменение записей"
+#: includes/admin/class-audit-admin-pages.php:390
+msgid "No such action in the log."
+msgstr "Такого действия нет в журнале."
 
-msgid "Delete posts"
-msgstr "Удалить сообщения"
+#: includes/admin/class-audit-admin-pages.php:393
+msgid "Back to the list"
+msgstr "Назад к списку"
 
-msgid "Authorization Successful"
-msgstr "Авторизация прошла успешно."
+#: includes/admin/class-audit-admin-pages.php:395
+msgid "Audit id"
+msgstr "ID в журнале"
 
-msgid "Copy this authorization code and paste it back to the AI application:"
-msgstr "Скопируйте этот код авторизации и вставьте его обратно в приложение ИИ:"
+#: includes/admin/class-audit-admin-pages.php:399
+msgid "Channel"
+msgstr "Канал"
 
-msgid "Authorization Code"
-msgstr "Код авторизации"
+#: includes/admin/class-audit-admin-pages.php:402
+msgid "Confirmation"
+msgstr "Подтверждение"
 
-msgid "Copy Code"
-msgstr "Скопировать код"
+#: includes/admin/class-audit-admin-pages.php:404
+msgid "Duration"
+msgstr "Длительность"
 
-msgid "Code copied to clipboard!"
-msgstr "Код скопирован в буфер обмена!"
+#: includes/admin/class-audit-admin-pages.php:407
+#: includes/core/class-audit-log.php:1281
+msgid "IP address"
+msgstr "IP-адрес"
 
-msgid "Important:"
-msgstr "Важный:"
+#: includes/admin/class-audit-admin-pages.php:410
+msgid "Undo of"
+msgstr "Отмена действия"
 
-msgid "This code expires in 10 minutes and can only be used once."
-msgstr "Срок действия этого кода истекает через 10 минут, и его можно использовать только один раз."
+#: includes/admin/class-audit-admin-pages.php:422
+msgid "the undo"
+msgstr "отмена"
 
+#: includes/admin/class-audit-admin-pages.php:425
+msgid "Input (shortened, secrets and personal data masked)"
+msgstr "Входные данные (сокращены, секреты и личные данные скрыты)"
+
+#: includes/admin/class-audit-admin-pages.php:426
+msgid "Answer (shortened)"
+msgstr "Ответ (сокращён)"
+
+#: includes/admin/class-audit-admin-pages.php:428
+msgid "Previous values (kept until the undo window closes)"
+msgstr "Прежние значения (хранятся, пока не закроется окно отмены)"
+
+#: includes/admin/class-audit-admin-pages.php:454
+msgid "Keep the log for"
+msgstr "Хранить журнал"
+
+#: includes/admin/class-audit-admin-pages.php:454
+msgid "days (0 = keep forever; at least 7)"
+msgstr "дней (0 = хранить всегда; не меньше 7)"
+
+#: includes/admin/class-audit-admin-pages.php:455
+msgid "Undo window"
+msgstr "Окно отмены"
+
+#: includes/admin/class-audit-admin-pages.php:455
+msgid "days (0 = undo off; never longer than the log is kept)"
+msgstr "дней (0 = отмена выключена; не дольше срока хранения журнала)"
+
+#: includes/admin/class-audit-admin-pages.php:456
+msgid "Read-only actions"
+msgstr "Действия только для чтения"
+
+#: includes/admin/class-audit-admin-pages.php:456
+msgid "Also log successful read-only actions (refused reads are always logged)"
+msgstr ""
+"Записывать также успешные действия только для чтения (отклонённые чтения "
+"записываются всегда)"
+
+#: includes/admin/class-audit-admin-pages.php:458
+msgid "IP addresses"
+msgstr "IP-адреса"
+
+#: includes/admin/class-audit-admin-pages.php:461
+msgid "Store the full address"
+msgstr "Хранить полный адрес"
+
+#: includes/admin/class-audit-admin-pages.php:462
+msgid "Store a shortened address"
+msgstr "Хранить сокращённый адрес"
+
+#: includes/admin/class-audit-admin-pages.php:463
+msgid "Do not store"
+msgstr "Не хранить"
+
+#: includes/admin/class-audit-admin-pages.php:469
+msgid "Save settings"
+msgstr "Сохранить настройки"
+
+#: includes/admin/class-audit-admin-pages.php:480
+msgid "This action is only available in your browser session."
+msgstr "Это действие доступно только в вашем сеансе браузера."
+
+#: includes/admin/class-audit-admin-pages.php:494
+#: includes/admin/class-audit-admin-pages.php:525
+#: includes/admin/class-audit-admin-pages.php:551
+msgid "Sorry, you are not allowed to do that."
+msgstr "Извините, вам не разрешено это делать."
+
+#: includes/admin/class-grant-settings.php:49
+#: includes/admin/class-grant-settings.php:50
+#: includes/admin/class-grant-settings.php:101
 msgid "AI permissions"
 msgstr "Разрешения для AI"
 
-msgid "Actions that delete things or move money always need the user's own approval. Here you decide whether users may tell an AI app to stop asking for a while. A permission never lets an app do more than the user's own account may do."
-msgstr "Действия, которые что-то удаляют или переводят деньги, всегда требуют подтверждения самого пользователя. Здесь вы решаете, могут ли пользователи сказать AI-приложению какое-то время не спрашивать. Разрешение никогда не даёт приложению сделать больше, чем может учётная запись самого пользователя."
+#: includes/admin/class-grant-settings.php:103
+#: includes/admin/class-mcp-settings.php:89 includes/class-goldtwmcp.php:886
+msgid "Settings saved!"
+msgstr "Настройки сохранены!"
 
+#: includes/admin/class-grant-settings.php:105
+msgid ""
+"Actions that delete things or move money always need the user's own "
+"approval. Here you decide whether users may tell an AI app to stop asking "
+"for a while. A permission never lets an app do more than the user's own "
+"account may do."
+msgstr ""
+"Действия, которые что-то удаляют или переводят деньги, всегда требуют "
+"подтверждения самого пользователя. Здесь вы решаете, могут ли пользователи "
+"сказать AI-приложению какое-то время не спрашивать. Разрешение никогда не "
+"даёт приложению сделать больше, чем может учётная запись самого пользователя."
+
+#: includes/admin/class-grant-settings.php:109
 msgid "Emergency stop"
 msgstr "Экстренная остановка"
 
-msgid "Pause every permission now: each action asks the user again. Nothing is deleted."
-msgstr "Приостановить все разрешения сейчас: каждое действие снова спрашивает пользователя. Ничего не удаляется."
+#: includes/admin/class-grant-settings.php:109
+msgid ""
+"Pause every permission now: each action asks the user again. Nothing is "
+"deleted."
+msgstr ""
+"Приостановить все разрешения сейчас: каждое действие снова спрашивает "
+"пользователя. Ничего не удаляется."
 
+#: includes/admin/class-grant-settings.php:110
 msgid "New permissions"
 msgstr "Новые разрешения"
 
+#: includes/admin/class-grant-settings.php:110
 msgid "Users may give new permissions (\"approve and remember\")."
-msgstr "Пользователи могут давать новые разрешения («подтвердить и запомнить»)."
+msgstr ""
+"Пользователи могут давать новые разрешения («подтвердить и запомнить»)."
 
+#: includes/admin/class-grant-settings.php:111
 msgid "All hard-to-undo actions"
 msgstr "Все действия, которые трудно отменить"
 
-msgid "Allow one permission for all hard-to-undo actions. Money actions are always approved one action at a time."
-msgstr "Разрешить одно разрешение на все действия, которые трудно отменить. Действия с деньгами всегда подтверждаются по одному."
+#: includes/admin/class-grant-settings.php:111
+msgid ""
+"Allow one permission for all hard-to-undo actions. Money actions are always "
+"approved one action at a time."
+msgstr ""
+"Разрешить одно разрешение на все действия, которые трудно отменить. Действия "
+"с деньгами всегда подтверждаются по одному."
 
+#: includes/admin/class-grant-settings.php:112
 msgid "Until removed"
 msgstr "Пока не удалено"
 
-msgid "Allow permissions without an end date (\"until I remove it\"). Switching this off pauses the existing ones at once."
-msgstr "Разрешить разрешения без даты окончания («пока я не удалю»). Если это выключить, существующие сразу приостановятся."
+#: includes/admin/class-grant-settings.php:112
+msgid ""
+"Allow permissions without an end date (\"until I remove it\"). Switching "
+"this off pauses the existing ones at once."
+msgstr ""
+"Разрешить разрешения без даты окончания («пока я не удалю»). Если это "
+"выключить, существующие сразу приостановятся."
 
+#: includes/admin/class-grant-settings.php:113
 msgid "E-mail"
 msgstr "Эл. почта"
 
-msgid "Also e-mail the user about every new permission (a notice in the dashboard is always shown)."
-msgstr "Также отправлять пользователю письмо о каждом новом разрешении (уведомление в консоли показывается всегда)."
+#: includes/admin/class-grant-settings.php:113
+msgid ""
+"Also e-mail the user about every new permission (a notice in the dashboard "
+"is always shown)."
+msgstr ""
+"Также отправлять пользователю письмо о каждом новом разрешении (уведомление "
+"в консоли показывается всегда)."
 
+#: includes/admin/class-grant-settings.php:115
 msgid "Who may give permissions"
 msgstr "Кто может давать разрешения"
 
-msgid "Users in these roles hold the capability goldtwmcp_standing_grant. Everyone else approves every action each time."
-msgstr "У пользователей с этими ролями есть право goldtwmcp_standing_grant. Все остальные подтверждают каждое действие каждый раз."
+#: includes/admin/class-grant-settings.php:120
+msgid ""
+"Users in these roles hold the capability goldtwmcp_standing_grant. Everyone "
+"else approves every action each time."
+msgstr ""
+"У пользователей с этими ролями есть право goldtwmcp_standing_grant. Все "
+"остальные подтверждают каждое действие каждый раз."
 
+#: includes/admin/class-grant-settings.php:122
 msgid "Actions that always ask"
 msgstr "Действия, которые всегда спрашивают"
 
-msgid "Tool names, one per line (module.* covers a whole module). No permission can cover them."
-msgstr "Названия инструментов, по одному в строке (module.* охватывает весь модуль). Ни одно разрешение не может их охватить."
+#: includes/admin/class-grant-settings.php:123
+msgid ""
+"Tool names, one per line (module.* covers a whole module). No permission can "
+"cover them."
+msgstr ""
+"Названия инструментов, по одному в строке (module.* охватывает весь модуль). "
+"Ни одно разрешение не может их охватить."
 
+#: includes/admin/class-grant-settings.php:125
 msgid "Trusted AI apps"
 msgstr "Доверенные AI-приложения"
 
-msgid "Apps that may show the approval inside the app itself. An app is recognised only by the digital signature of its requests, never by a name it states. Empty = users approve on this site only."
-msgstr "Приложения, которые могут показывать подтверждение прямо в самом приложении. Приложение узнаётся только по цифровой подписи его запросов и никогда по названию, которое оно сообщает. Пусто = пользователи подтверждают только на этом сайте."
+#: includes/admin/class-grant-settings.php:126
+msgid ""
+"Apps that may show the approval inside the app itself. An app is recognised "
+"only by the digital signature of its requests, never by a name it states. "
+"Empty = users approve on this site only."
+msgstr ""
+"Приложения, которые могут показывать подтверждение прямо в самом приложении. "
+"Приложение узнаётся только по цифровой подписи его запросов и никогда по "
+"названию, которое оно сообщает. Пусто = пользователи подтверждают только на "
+"этом сайте."
 
+#: includes/admin/class-grant-settings.php:128 includes/class-goldtwmcp.php:964
+msgid "Save Settings"
+msgstr "Сохраните настройки"
+
+#: includes/admin/class-grant-settings.php:133
 msgid "Refused request signatures (latest)"
 msgstr "Отклонённые подписи запросов (последние)"
 
+#: includes/admin/class-mcp-settings.php:43
+#: includes/admin/class-mcp-settings.php:44
+#: includes/admin/class-mcp-settings.php:87
+msgid "Connect AI apps (MCP)"
+msgstr "Подключение AI-приложений (MCP)"
+
+#: includes/admin/class-mcp-settings.php:93
+msgid "Your site's MCP address"
+msgstr "MCP-адрес вашего сайта"
+
+#: includes/admin/class-mcp-settings.php:96
+msgid ""
+"In Claude: Settings › Connectors › Add custom connector (in ChatGPT or "
+"another MCP app: add an MCP server / connector)."
+msgstr ""
+"В Claude: Settings › Connectors › Add custom connector (в ChatGPT или другом "
+"MCP-приложении: добавьте MCP-сервер / коннектор)."
+
+#: includes/admin/class-mcp-settings.php:97
+msgid "Paste the address above and save."
+msgstr "Вставьте адрес выше и сохраните."
+
+#: includes/admin/class-mcp-settings.php:98
+msgid ""
+"Click Connect: this site opens, you sign in and approve. The app then works "
+"with your own account's permissions."
+msgstr ""
+"Нажмите Connect: откроется этот сайт, вы входите и подтверждаете. После "
+"этого приложение работает с правами вашей учётной записи."
+
+#: includes/admin/class-mcp-settings.php:100
+msgid ""
+"Every member connects with their own account. Actions that delete things or "
+"move money still wait for the member's own approval on this site, and every "
+"action is in the AI activity log."
+msgstr ""
+"Каждый участник подключается со своей учётной записью. Действия, которые что-"
+"то удаляют или переводят деньги, по-прежнему ждут подтверждения самого "
+"участника на этом сайте, и каждое действие записывается в журнал действий AI."
+
+#: includes/admin/class-mcp-settings.php:106 includes/class-goldtwmcp.php:740
+msgid "MCP address"
+msgstr "MCP-адрес"
+
+#: includes/admin/class-mcp-settings.php:106
+msgid "AI apps may connect directly through the MCP address."
+msgstr "AI-приложения могут подключаться напрямую через MCP-адрес."
+
+#: includes/admin/class-mcp-settings.php:107
+msgid "Apps that introduce themselves"
+msgstr "Приложения, которые представляются сами"
+
+#: includes/admin/class-mcp-settings.php:107
+msgid ""
+"Accept apps that identify with a client metadata document on their own "
+"website (how Claude connects). Without it, only the built-in app list can "
+"connect."
+msgstr ""
+"Принимать приложения, которые представляются документом с данными клиента на "
+"своём сайте (так подключается Claude). Без этого подключаться могут только "
+"приложения из встроенного списка."
+
+#: includes/admin/class-mcp-settings.php:108
+msgid "Only these app websites"
+msgstr "Только эти сайты приложений"
+
+#: includes/admin/class-mcp-settings.php:108
+msgid "One host per line, for example claude.ai. Empty = any app website."
+msgstr "Один хост в строке, например claude.ai. Пусто = любой сайт приложения."
+
+#: includes/admin/class-mcp-settings.php:109
+msgid "Browser pages allowed"
+msgstr "Разрешённые страницы браузера"
+
+#: includes/admin/class-mcp-settings.php:109
+msgid ""
+"Only for MCP apps that run inside a web browser. One origin per line, for "
+"example https://app.example. This site is always allowed."
+msgstr ""
+"Только для MCP-приложений, которые работают в браузере. Один источник "
+"(origin) в строке, например https://app.example. Этот сайт разрешён всегда."
+
+#: includes/admin/class-mcp-settings.php:111
+msgid "WordPress Abilities"
+msgstr "WordPress Abilities"
+
+#: includes/admin/class-mcp-settings.php:111
+msgid ""
+"Offer these tools as WordPress Abilities (group \"Goldnat AI Connect\"), so "
+"the WordPress MCP Adapter and other AI features of WordPress can use them."
+msgstr ""
+"Предлагать эти инструменты как WordPress Abilities (группа \"Goldnat AI "
+"Connect\"), чтобы WordPress MCP Adapter и другие AI-функции WordPress могли "
+"их использовать."
+
+#: includes/admin/class-mcp-settings.php:113
+msgid ""
+"Each tool runs as the signed-in user, with the same permissions, limits and "
+"activity log as above. Actions that delete things or move money still wait "
+"for the user's own approval on this site."
+msgstr ""
+"Каждый инструмент работает от имени вошедшего пользователя, с теми же "
+"правами, ограничениями и журналом действий, что и выше. Действия, которые "
+"что-то удаляют или переводят деньги, по-прежнему ждут подтверждения самого "
+"пользователя на этом сайте."
+
+#: includes/admin/class-mcp-settings.php:115
+msgid ""
+"This WordPress version has no Abilities API yet (it comes with WordPress "
+"6.9). The setting takes effect after you update WordPress."
+msgstr ""
+"В этой версии WordPress ещё нет Abilities API (он появится в WordPress 6.9). "
+"Настройка заработает после обновления WordPress."
+
+#: includes/admin/class-mcp-settings.php:119
+msgid "Save"
+msgstr "Сохранить"
+
+#: includes/admin/class-token-registry-admin.php:66
+#: includes/admin/class-token-registry-admin.php:67
+msgid "Token Registry"
+msgstr ""
+
+#: includes/admin/class-token-registry-admin.php:81
+msgid "You do not have permission to view this page."
+msgstr ""
+
+#: includes/admin/class-token-registry-admin.php:94
+#: includes/oauth/class-admin-ui.php:91
+msgid "Token revoked successfully."
+msgstr "Токен успешно отозван."
+
+#: includes/admin/class-token-registry-admin.php:96
+#: includes/user/class-my-tokens-page.php:119
+msgid "Token could not be revoked (already revoked or not found)."
+msgstr ""
+
+#. translators: %d: number of tokens revoked
+#: includes/admin/class-token-registry-admin.php:108
+#, php-format
+msgid "%d unused token revoked."
+msgid_plural "%d unused tokens revoked."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %d: number of tokens revoked
+#: includes/admin/class-token-registry-admin.php:119
+#, php-format
+msgid "%d inactive token revoked."
+msgid_plural "%d inactive tokens revoked."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. translators: %d: number of tokens revoked
+#: includes/admin/class-token-registry-admin.php:178
+#: includes/user/class-my-tokens-page.php:157
+#, php-format
+msgid "%d token revoked."
+msgid_plural "%d tokens revoked."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: includes/admin/class-token-registry-admin.php:271
+msgid "Sorry, you are not allowed to manage Goldnat AI Connect tokens."
+msgstr ""
+
+#: includes/admin/class-token-registry-admin.php:316
+msgid "Token registry row not found."
+msgstr ""
+
+#: includes/admin/class-token-registry-admin.php:325
+msgid "Token was already revoked."
+msgstr ""
+
+#: includes/admin/class-token-registry-admin.php:356
+#: includes/admin/views/admin-token-registry.php:26
+#: includes/admin/views/admin-token-registry.php:110
+#: includes/admin/views/admin-token-registry.php:208
+#: includes/user/views/my-tokens-list.php:27
+#: includes/user/views/my-tokens-list.php:167
+msgid "Revoked"
+msgstr ""
+
+#: includes/admin/class-token-registry-admin.php:362
+#: includes/admin/views/admin-token-registry.php:24
+#: includes/user/views/my-tokens-list.php:25
+msgid "Renewable"
+msgstr ""
+
+#: includes/admin/class-token-registry-admin.php:365
+#: includes/admin/views/admin-token-registry.php:25
+#: includes/oauth/views/admin-tokens.php:52
+#: includes/oauth/views/admin-tokens.php:63
+#: includes/user/views/my-tokens-list.php:26
+msgid "Expired"
+msgstr "Истекший"
+
+#: includes/admin/class-token-registry-admin.php:369
+#: includes/admin/views/admin-token-registry.php:22
+#: includes/user/views/my-tokens-list.php:23
+msgid "Unused"
+msgstr "Не используется"
+
+#: includes/admin/class-token-registry-admin.php:373
+#: includes/admin/views/admin-token-registry.php:23
+#: includes/user/views/my-tokens-list.php:24
+msgid "Inactive"
+msgstr ""
+
+#: includes/admin/class-token-registry-admin.php:376
+#: includes/admin/views/admin-token-registry.php:21
+#: includes/user/views/my-tokens-list.php:22
+msgid "Active"
+msgstr "Активен"
+
+#: includes/admin/views/admin-token-registry.php:27
+#: includes/user/views/my-tokens-list.php:28
+msgid "All"
+msgstr "Все"
+
+#: includes/admin/views/admin-token-registry.php:33
+msgid "Goldnat AI Connect — Token Registry"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:37
+msgid ""
+"Inventory of every access token issued by the OAuth server. Only the first "
+"16 characters (token prefix) are stored so this list is safe to expose to "
+"administrators. Revoking a token here also blocks any further bearer-auth "
+"lookups AND invalidates the refresh token."
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:76
+msgid "Bulk Actions:"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:77
+msgid "Revoke all unused tokens (never used, >30 days old)?"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:80
+msgid "Revoke Unused (30d)"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:83
+msgid "Revoke all inactive tokens (not used in 180 days)?"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:86
+msgid "Revoke Inactive (180d)"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:89
+msgid "DANGER: Revoke ALL active tokens? All AI agents will be disconnected."
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:92
+msgid "Revoke ALL (Danger)"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:100
+msgid "Prefix"
+msgstr "Префикс"
+
+#: includes/admin/views/admin-token-registry.php:102
+#: includes/oauth/views/admin-tokens.php:19
+#: includes/user/views/my-tokens-list.php:103
+#: includes/user/views/my-tokens-revoke.php:34
+msgid "Client"
+msgstr "Клиент"
+
+#: includes/admin/views/admin-token-registry.php:103
+#: includes/user/views/my-tokens-list.php:104
+#: includes/user/views/my-tokens-revoke.php:38
+msgid "Source"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:104
+#: includes/user/views/my-tokens-list.php:105
+#: includes/user/views/my-tokens-revoke.php:42
+msgid "Issued"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:105
+msgid "Expires"
+msgstr "Истекает"
+
+#: includes/admin/views/admin-token-registry.php:106
+#: includes/user/views/my-tokens-list.php:106
+#: includes/user/views/my-tokens-revoke.php:46
+msgid "Last used"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:107
+#: includes/user/views/my-tokens-list.php:107
+#: includes/user/views/my-tokens-revoke.php:59
+msgid "Last IP"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:108
+msgid "Last UA"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:109
+#: includes/user/views/my-tokens-list.php:109
+msgid "State"
+msgstr "Состояние"
+
+#: includes/admin/views/admin-token-registry.php:111
+#: includes/oauth/views/admin-tokens.php:25
+#: includes/user/views/my-tokens-list.php:110
+msgid "Actions"
+msgstr "Действия"
+
+#: includes/admin/views/admin-token-registry.php:118
+#: includes/user/views/my-tokens-list.php:117
+msgid "No tokens found for this filter."
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:149
+msgid "(expired)"
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:187
+msgid "by"
+msgstr "от"
+
+#: includes/admin/views/admin-token-registry.php:189
+msgid "system"
+msgstr "система"
+
+#: includes/admin/views/admin-token-registry.php:204
+msgid "Revoke this token? The AI agent using it will be disconnected."
+msgstr ""
+
+#: includes/admin/views/admin-token-registry.php:205
+#: includes/oauth/views/admin-tokens.php:78
+#: includes/user/views/my-tokens-list.php:165
+msgid "Revoke"
+msgstr "Отменить"
+
+#: includes/admin/views/admin-token-registry.php:217
+msgid "REST API"
+msgstr "REST API"
+
+#: includes/admin/views/admin-token-registry.php:218
+msgid "Admins (manage_options) can manage tokens via these endpoints:"
+msgstr ""
+
+#. translators: %s: version number
+#: includes/class-goldtwmcp.php:689
+#, php-format
+msgid "✅ Goldnat AI Connect v%s is active and ready!"
+msgstr "✅ Goldnat AI Connect v%s активирован и готов к работе!"
+
+#: includes/class-goldtwmcp.php:695
+msgid "Environment Status"
+msgstr "Состояние окружающей среды"
+
+#: includes/class-goldtwmcp.php:744
+msgid "how to connect Claude / ChatGPT"
+msgstr "как подключить Claude / ChatGPT"
+
+#: includes/class-goldtwmcp.php:746
+msgid "Off"
+msgstr "Выкл."
+
+#: includes/class-goldtwmcp.php:769
+msgid "Dependencies Missing"
+msgstr "Отсутствуют зависимости"
+
+#: includes/class-goldtwmcp.php:770
+msgid "Run the following command in the plugin directory:"
+msgstr "Выполните следующую команду в каталоге плагина:"
+
+#: includes/class-goldtwmcp.php:836
+msgid "User access revoked successfully."
+msgstr "Доступ пользователя успешно отозван."
+
+#: includes/class-goldtwmcp.php:851
+msgid "User access restored successfully."
+msgstr "Доступ пользователя успешно восстановлен."
+
+#: includes/class-goldtwmcp.php:869
+msgid ""
+"All active tokens have been revoked. Connected AI agents will need to re-"
+"authorize."
+msgstr ""
+
+#: includes/class-goldtwmcp.php:900
+msgid "API Rate Limiting"
+msgstr "Ограничение скорости запросов к API"
+
+#: includes/class-goldtwmcp.php:903
+msgid "Rate Limit (per minute)"
+msgstr "Лимит скорости (в минуту)"
+
+#: includes/class-goldtwmcp.php:906
+msgid "Maximum API requests per minute per user"
+msgstr "Максимальное количество запросов к API в минуту на одного пользователя"
+
+#: includes/class-goldtwmcp.php:910
+msgid "Rate Limit (per hour)"
+msgstr "Ограничение скорости (в час)"
+
+#: includes/class-goldtwmcp.php:913
+msgid "Maximum API requests per hour per user"
+msgstr "Максимальное количество запросов к API в час на одного пользователя"
+
+#: includes/class-goldtwmcp.php:918
+msgid "Translation"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:921
+msgid "Translation Provider"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:926
+msgid "AI Self-Translate"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:927
+msgid ""
+"AI agent translates using its own built-in language abilities (no external "
+"API, no limits)"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:931
+msgid "MyMemory API"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:932
+msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:936
+msgid "Disabled"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:937
+msgid "No translation capability exposed to AI agents"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:944
+msgid "Data Management"
+msgstr "Управление данными"
+
+#: includes/class-goldtwmcp.php:947
+msgid "Uninstall Cleanup"
+msgstr "Удаление и очистка"
+
+#: includes/class-goldtwmcp.php:952
+msgid "Delete all plugin data when uninstalling"
+msgstr "При удалении плагина необходимо удалить все его данные."
+
+#: includes/class-goldtwmcp.php:955
+msgid ""
+"When enabled, all OAuth clients, tokens, and settings will be permanently "
+"deleted when you uninstall this plugin. Leave unchecked to preserve data for "
+"reinstallation."
+msgstr ""
+"При включении этой опции все клиенты OAuth, токены и настройки будут "
+"безвозвратно удалены при деинсталляции плагина. Оставьте флажок снятым, "
+"чтобы сохранить данные для повторной установки."
+
+#: includes/class-goldtwmcp.php:957
+msgid "Note:"
+msgstr "Примечание:"
+
+#: includes/class-goldtwmcp.php:957
+msgid ""
+"Sensitive security data (OAuth tokens, refresh tokens) will always be "
+"deleted regardless of this setting."
+msgstr ""
+
+#: includes/class-goldtwmcp.php:969
+msgid "Security"
+msgstr "Безопасность"
+
+#: includes/class-goldtwmcp.php:971
+msgid "Revoke All Active Tokens"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:972
+msgid ""
+"This will immediately revoke all active access tokens and refresh tokens."
+msgstr ""
+
+#: includes/class-goldtwmcp.php:973
+msgid ""
+"All AI agents currently connected will be disconnected. Users will need to "
+"authorize again to get new tokens."
+msgstr ""
+
+#: includes/class-goldtwmcp.php:976
+msgid "Warning:"
+msgstr "Предупреждение:"
+
+#: includes/class-goldtwmcp.php:976 includes/core/class-undo-registry.php:233
+msgid "This action cannot be undone."
+msgstr "Это действие нельзя отменить."
+
+#: includes/class-goldtwmcp.php:979
+msgid ""
+"Are you sure you want to revoke all active tokens? All connected AI agents "
+"will be disconnected."
+msgstr ""
+
+#: includes/class-goldtwmcp.php:981
+#: includes/user/views/my-tokens-revoke-all.php:30
+msgid "Revoke All Tokens"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:986
+msgid "Manage User Access"
+msgstr "Управление доступом пользователей"
+
+#: includes/class-goldtwmcp.php:987
+msgid ""
+"Block specific users from accessing Goldnat AI Connect. Blocked users cannot "
+"authenticate or use existing tokens."
+msgstr ""
+"Заблокируйте доступ к Goldnat AI Connect для определенных пользователей. "
+"Заблокированные пользователи не смогут пройти аутентификацию или "
+"использовать имеющиеся токены."
+
+#: includes/class-goldtwmcp.php:992
+msgid "Blocked Users"
+msgstr "Заблокированные пользователи"
+
+#: includes/class-goldtwmcp.php:994
+msgid "User ID"
+msgstr "ID пользователя"
+
+#: includes/class-goldtwmcp.php:994
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: includes/class-goldtwmcp.php:994
+msgid "Email"
+msgstr "Электронная почта"
+
+#: includes/class-goldtwmcp.php:994
+#: includes/user/class-confirmation-page.php:407
+msgid "Action"
+msgstr "Действие"
+
+#: includes/class-goldtwmcp.php:1007
+msgid "Restore Access"
+msgstr "Восстановить доступ"
+
+#: includes/class-goldtwmcp.php:1015
+msgid "No users are currently blocked."
+msgstr "В данный момент ни один пользователь не заблокирован."
+
+#: includes/class-goldtwmcp.php:1021
+msgid "Block a User"
+msgstr "Заблокировать пользователя"
+
+#: includes/class-goldtwmcp.php:1025
+msgid "User ID:"
+msgstr "ID пользователя:"
+
+#: includes/class-goldtwmcp.php:1027
+msgid "Enter the WordPress user ID to block"
+msgstr "Введите идентификатор пользователя WordPress, чтобы заблокировать"
+
+#: includes/class-goldtwmcp.php:1029
+msgid "Block User"
+msgstr "Заблокировать пользователя"
+
+#: includes/core/class-abilities-bridge.php:160
+msgid ""
+"Site tools of Goldnat AI Connect and its installed add-ons. Each runs as the "
+"signed-in user, within that user's own permissions; actions that delete "
+"things or move money wait for the user's own approval on this site, and "
+"every call is in the AI activity log."
+msgstr ""
+"Инструменты сайта из Goldnat AI Connect и его установленных дополнений. "
+"Каждый работает от имени вошедшего пользователя и в пределах его прав; "
+"действия, которые что-то удаляют или переводят деньги, ждут подтверждения "
+"самого пользователя на этом сайте, и каждый вызов записывается в журнал "
+"действий AI."
+
+#: includes/core/class-abilities-bridge.php:413
+msgid ""
+"The site administrator has turned off Goldnat tools for WordPress Abilities."
+msgstr ""
+"Администратор сайта отключил инструменты Goldnat для WordPress Abilities."
+
+#: includes/core/class-abilities-bridge.php:416
+msgid "Sign in to use this tool."
+msgstr "Войдите, чтобы использовать этот инструмент."
+
+#: includes/core/class-audit-log.php:1220
+#: includes/core/class-audit-log.php:1234
+msgid "Goldnat AI Connect — AI activity"
+msgstr "Goldnat AI Connect — действия AI"
+
+#: includes/core/class-audit-log.php:1261
+msgid "AI activity"
+msgstr "Действия AI"
+
+#: includes/core/class-audit-log.php:1265
+msgid "Date"
+msgstr "Дата"
+
+#: includes/core/class-audit-log.php:1285
+msgid "Arguments"
+msgstr "Аргументы"
+
+#. translators: 1: retention days, 2: undo days
+#: includes/core/class-audit-log.php:1329
+#, php-format
+msgid ""
+"When you connect an AI assistant to this site, every action it takes on your "
+"behalf is recorded in an activity log: the time, your user name, the AI app, "
+"the action, a shortened summary of its input with passwords and e-mail "
+"addresses masked, the result and your IP address. The log is kept for %1$d "
+"days; changes can be undone for %2$d days. You can see your own activity "
+"under Users › My AI activity. The log is deleted when your account is "
+"deleted."
+msgstr ""
+"Когда вы подключаете AI-помощника к этому сайту, каждое действие, которое он "
+"совершает от вашего имени, записывается в журнал: время, ваше имя "
+"пользователя, AI-приложение, действие, краткое описание входных данных "
+"(пароли и адреса e-mail скрыты), результат и ваш IP-адрес. Журнал хранится "
+"%1$d дн.; изменения можно отменить в течение %2$d дн. Свои действия можно "
+"посмотреть в разделе Пользователи › Мои действия AI. Журнал удаляется вместе "
+"с вашей учётной записью."
+
+#. translators: %s: action name in plain words, e.g. "delete order"
+#: includes/core/class-confirmation.php:736
+#, php-format
+msgid "Run the action “%s”"
+msgstr "Выполнить действие «%s»"
+
+#. translators: %s: what the action does, e.g. "Delete 22 old revisions"
+#: includes/core/class-confirmation.php:830
+#, php-format
+msgid ""
+"%s — nothing has been done yet. Open the link, check the details and approve "
+"or decline."
+msgstr ""
+"%s — пока ничего не сделано. Откройте ссылку, проверьте детали и подтвердите "
+"или отклоните."
+
+#. translators: %s: site name
+#: includes/core/class-confirmation.php:1317
+#, php-format
 msgid "[%s] An AI app may now act without asking you"
 msgstr "[%s] AI-приложение теперь может действовать, не спрашивая вас"
 
+#: includes/core/class-confirmation.php:1319
 msgid "If this was not you, remove the permission now:"
 msgstr "Если это были не вы, удалите разрешение сейчас:"
 
+#. translators: %s: AI app name
+#: includes/core/class-confirmation.php:1341
+#, php-format
 msgid "%s may now run every hard-to-undo action without asking you."
-msgstr "%s теперь может выполнять любое действие, которое трудно отменить, не спрашивая вас."
+msgstr ""
+"%s теперь может выполнять любое действие, которое трудно отменить, не "
+"спрашивая вас."
 
+#. translators: 1: AI app name, 2: tool name
+#: includes/core/class-confirmation.php:1344
+#, php-format
 msgid "%1$s may now run %2$s without asking you."
 msgstr "%1$s теперь может выполнять %2$s, не спрашивая вас."
 
-msgid "Allowed. Copy this one-time code into the app (valid for 5 minutes): %s"
-msgstr "Разрешено. Скопируйте этот одноразовый код в приложение (действует 5 минут): %s"
+#: includes/core/class-undo-registry.php:221
+msgid "An e-mail or message already reached people."
+msgstr "Письмо или сообщение уже дошло до людей."
 
+#: includes/core/class-undo-registry.php:222
+msgid "Notifications were already delivered."
+msgstr "Уведомления уже доставлены."
+
+#: includes/core/class-undo-registry.php:223
+msgid ""
+"Payments and refunds are undone with the shop's own refund or cancel flow."
+msgstr ""
+"Платежи и возвраты отменяются через собственный процесс возврата или отмены "
+"магазина."
+
+#: includes/core/class-undo-registry.php:224
+msgid "An outside service was called."
+msgstr "Был вызван внешний сервис."
+
+#: includes/core/class-undo-registry.php:225
+msgid "It was deleted for good (not moved to the trash)."
+msgstr "Удалено навсегда (не перемещено в корзину)."
+
+#: includes/core/class-undo-registry.php:226
+msgid "Changes to user accounts are not undone automatically."
+msgstr "Изменения учётных записей пользователей не отменяются автоматически."
+
+#: includes/core/class-undo-registry.php:227
+msgid ""
+"Site settings are restored by hand — the previous values are in the details."
+msgstr ""
+"Настройки сайта восстанавливаются вручную — прежние значения указаны в "
+"подробностях."
+
+#: includes/core/class-undo-registry.php:228
+msgid "The plugin that owns this action does not support undo yet."
+msgstr ""
+"Плагин, которому принадлежит это действие, пока не поддерживает отмену."
+
+#: includes/core/class-undo-registry.php:229
+msgid "The previous state could not be saved before the change."
+msgstr "Не удалось сохранить прежнее состояние перед изменением."
+
+#: includes/core/class-undo-registry.php:230
+msgid "Undo is switched off on this site."
+msgstr "Отмена действий выключена на этом сайте."
+
+#: includes/core/class-undo-registry.php:231
+msgid "Nothing was changed."
+msgstr "Ничего не изменилось."
+
+#: includes/core/class-undo-registry.php:244
+msgid "E-mails that were already sent are not recalled."
+msgstr "Уже отправленные письма не отзываются."
+
+#: includes/core/class-undo-registry.php:245
+msgid "Notifications that were already delivered are not recalled."
+msgstr "Уже доставленные уведомления не отзываются."
+
+#: includes/core/class-undo-registry.php:246
+msgid "It was public for a while — readers, feeds and caches may have seen it."
+msgstr ""
+"Какое-то время это было опубликовано — читатели, ленты и кэши могли это "
+"увидеть."
+
+#: includes/core/class-undo-registry.php:247
+msgid "The category or tag is deleted (terms have no trash)."
+msgstr "Рубрика или метка удаляется (у терминов нет корзины)."
+
+#: includes/core/class-undo-registry.php:277
+msgid "Sign in to undo an action."
+msgstr "Войдите, чтобы отменить действие."
+
+#: includes/core/class-undo-registry.php:281
+#: includes/core/class-undo-registry.php:401
+#: includes/modules/class-audit-module.php:148
+msgid "No such action in your activity log."
+msgstr "Такого действия нет в вашем журнале действий."
+
+#: includes/core/class-undo-registry.php:284
+msgid "An undo cannot itself be undone."
+msgstr "Отмену нельзя отменить."
+
+#: includes/core/class-undo-registry.php:290
+msgid "This action was already undone."
+msgstr "Это действие уже отменено."
+
+#: includes/core/class-undo-registry.php:292
+#: includes/core/class-undo-registry.php:314
+msgid "The undo window for this action has closed."
+msgstr "Окно отмены для этого действия закрыто."
+
+#: includes/core/class-undo-registry.php:346
+msgid "Later AI actions changed the same item. Undo the newest one first."
+msgstr ""
+"Более поздние действия AI изменили тот же объект. Сначала отмените самое "
+"новое."
+
+#: includes/core/class-undo-registry.php:360
+#: includes/core/class-wp-undo-handlers.php:287
+#: includes/core/class-wp-undo-handlers.php:309
+msgid "The item no longer exists."
+msgstr "Объект больше не существует."
+
+#: includes/core/class-undo-registry.php:365
+msgid ""
+"Someone changed this item after the AI did. Undoing now would overwrite that "
+"later change."
+msgstr ""
+"Кто-то изменил этот объект после AI. Отмена сейчас перезапишет это более "
+"позднее изменение."
+
+#: includes/core/class-undo-registry.php:424
+msgid "The undo did not complete."
+msgstr "Отмена не завершена."
+
+#. translators: 1: what the undo does, 2: item
+#: includes/core/class-undo-registry.php:510
+#, php-format
+msgid "Undo the AI action on %2$s: %1$s"
+msgstr "Отменить действие AI над %2$s: %1$s"
+
+#: includes/core/class-wp-undo-handlers.php:43
+msgid "Move the new item to the trash"
+msgstr "Переместить новый объект в корзину"
+
+#: includes/core/class-wp-undo-handlers.php:56
+msgid "Restore the previous title, content, status and date"
+msgstr "Восстановить прежние заголовок, содержимое, статус и дату"
+
+#: includes/core/class-wp-undo-handlers.php:68
+msgid "Take the item out of the trash (previous status)"
+msgstr "Достать объект из корзины (прежний статус)"
+
+#: includes/core/class-wp-undo-handlers.php:82
+msgid "Move the item back to the trash"
+msgstr "Вернуть объект в корзину"
+
+#: includes/core/class-wp-undo-handlers.php:88
+msgid "Set the comment back to its previous status"
+msgstr "Вернуть комментарию прежний статус"
+
+#: includes/core/class-wp-undo-handlers.php:100
+msgid "Move the new comment to the trash"
+msgstr "Переместить новый комментарий в корзину"
+
+#: includes/core/class-wp-undo-handlers.php:115
+msgid "Restore the previous comment text and status"
+msgstr "Восстановить прежние текст и статус комментария"
+
+#: includes/core/class-wp-undo-handlers.php:125
+msgid "Delete the new category / tag"
+msgstr "Удалить новую рубрику / метку"
+
+#: includes/core/class-wp-undo-handlers.php:140
+msgid "Restore the previous name, slug, description and parent"
+msgstr "Восстановить прежние название, ярлык, описание и родителя"
+
+#: includes/core/class-wp-undo-handlers.php:290
+msgid "You may not move this item to the trash."
+msgstr "Вам нельзя перемещать этот объект в корзину."
+
+#: includes/core/class-wp-undo-handlers.php:295
+msgid "Could not move the item to the trash."
+msgstr "Не удалось переместить объект в корзину."
+
+#: includes/core/class-wp-undo-handlers.php:312
+msgid "You may not edit this item."
+msgstr "Вам нельзя редактировать этот объект."
+
+#: includes/core/class-wp-undo-handlers.php:316
+msgid "Restoring the previous status needs the right to publish."
+msgstr "Чтобы восстановить прежний статус, нужно право на публикацию."
+
+#: includes/core/class-wp-undo-handlers.php:372
+msgid "The item was deleted for good."
+msgstr "Объект удалён навсегда."
+
+#: includes/core/class-wp-undo-handlers.php:375
+msgid "You may not restore this item."
+msgstr "Вам нельзя восстанавливать этот объект."
+
+#: includes/core/class-wp-undo-handlers.php:383
+msgid "Could not restore the item."
+msgstr "Не удалось восстановить объект."
+
+#: includes/core/class-wp-undo-handlers.php:497
+#: includes/core/class-wp-undo-handlers.php:514
+#: includes/core/class-wp-undo-handlers.php:532
+msgid "The comment no longer exists."
+msgstr "Комментарий больше не существует."
+
+#: includes/core/class-wp-undo-handlers.php:500
+#: includes/core/class-wp-undo-handlers.php:517
+msgid "You may not moderate this comment."
+msgstr "Вам нельзя модерировать этот комментарий."
+
+#: includes/core/class-wp-undo-handlers.php:502
+#: includes/core/class-wp-undo-handlers.php:549
+msgid "Could not change the comment status."
+msgstr "Не удалось изменить статус комментария."
+
+#: includes/core/class-wp-undo-handlers.php:519
+msgid "Could not trash the comment."
+msgstr "Не удалось переместить комментарий в корзину."
+
+#: includes/core/class-wp-undo-handlers.php:535
+msgid "You may not edit this comment."
+msgstr "Вам нельзя редактировать этот комментарий."
+
+#: includes/core/class-wp-undo-handlers.php:620
+#: includes/core/class-wp-undo-handlers.php:642
+msgid "The term no longer exists."
+msgstr "Термин больше не существует."
+
+#: includes/core/class-wp-undo-handlers.php:623
+msgid "You may not delete this term."
+msgstr "Вам нельзя удалять этот термин."
+
+#: includes/core/class-wp-undo-handlers.php:629
+msgid "The default category cannot be deleted."
+msgstr "Рубрику по умолчанию удалить нельзя."
+
+#: includes/core/class-wp-undo-handlers.php:645
+msgid "You may not edit this term."
+msgstr "Вам нельзя редактировать этот термин."
+
+#: includes/modules/class-audit-module.php:162
+msgid ""
+"The item was changed after the AI action — that later change will be "
+"overwritten."
+msgstr ""
+"Объект был изменён после действия AI — это более позднее изменение будет "
+"перезаписано."
+
+#: includes/oauth/class-admin-ui.php:38 includes/oauth/class-admin-ui.php:39
+msgid "OAuth Tokens"
+msgstr "Токены OAuth"
+
+#: includes/oauth/class-scopes.php:29
+msgid "Read content"
+msgstr "Читать контент"
+
+#: includes/oauth/class-scopes.php:30
+msgid "Read posts, pages, and other content"
+msgstr "Читайте посты, страницы и другой контент."
+
+#: includes/oauth/class-scopes.php:33
+msgid "Write content"
+msgstr "Напишите контент"
+
+#: includes/oauth/class-scopes.php:34
+msgid "Create and update posts and pages"
+msgstr "Создавайте и обновляйте записи и страницы."
+
+#: includes/oauth/class-scopes.php:37
+msgid "Delete content"
+msgstr "Удалить контент"
+
+#: includes/oauth/class-scopes.php:38
+msgid "Delete posts and pages"
+msgstr "Удалить записи и страницы"
+
+#: includes/oauth/class-scopes.php:41
+msgid "Manage users"
+msgstr "Управление пользователями"
+
+#: includes/oauth/class-scopes.php:42
+#: includes/oauth/views/consent-screen.php:123
+msgid "View and manage user accounts"
+msgstr "Просмотр и управление учетными записями пользователей."
+
+#: includes/oauth/class-scopes.php:45
+msgid "Site administration"
+msgstr ""
+
+#: includes/oauth/class-scopes.php:46
+msgid ""
+"Use administrator-only tools: change site-wide settings, create users and "
+"change user roles. Only granted to users who can manage the site "
+"(manage_options), and every tool still checks the matching WordPress "
+"capability on each call."
+msgstr ""
+
+#: includes/oauth/views/admin-tokens.php:13
+msgid "OAuth Access Tokens"
+msgstr "Токены доступа OAuth"
+
+#: includes/oauth/views/admin-tokens.php:14
+msgid "Manage OAuth access tokens that have been granted to AI applications."
+msgstr ""
+"Управление токенами доступа OAuth, предоставленными приложениям "
+"искусственного интеллекта."
+
+#: includes/oauth/views/admin-tokens.php:21
+msgid "Scopes"
+msgstr "Области применения"
+
+#: includes/oauth/views/admin-tokens.php:22
+msgid "Created"
+msgstr "Созданный"
+
+#: includes/oauth/views/admin-tokens.php:23
+msgid "Access Token Expires"
+msgstr "Срок действия токена доступа истекает."
+
+#: includes/oauth/views/admin-tokens.php:24
+msgid "Refresh Token Expires"
+msgstr "Срок действия токена обновления истекает."
+
+#: includes/oauth/views/admin-tokens.php:32
+msgid "No active tokens found."
+msgstr "Активных токенов не найдено."
+
+#: includes/oauth/views/admin-tokens.php:68
+msgid "N/A"
+msgstr "Н/Д"
+
+#: includes/oauth/views/admin-tokens.php:77
+#: includes/user/views/my-tokens-revoke.php:23
+msgid "Are you sure you want to revoke this token?"
+msgstr "Вы уверены, что хотите отозвать этот токен?"
+
+#: includes/oauth/views/consent-screen.php:17
+#: includes/oauth/views/consent-screen.php:23
+msgid "Authorization Request"
+msgstr "Запрос на авторизацию"
+
+#: includes/oauth/views/consent-screen.php:30
+msgid "is requesting access to your account"
+msgstr "запрашивает доступ к вашей учетной записи"
+
+#. translators: %s: host name that published the app's identity document, e.g. claude.ai
+#: includes/oauth/views/consent-screen.php:36
+#, php-format
+msgid "App identity published by: %s"
+msgstr "Данные о приложении опубликованы сайтом: %s"
+
+#. translators: %s: host name the browser returns to after approval
+#: includes/oauth/views/consent-screen.php:44
+#, php-format
+msgid "After you approve, you return to: %s"
+msgstr "После подтверждения вы вернётесь на: %s"
+
+#: includes/oauth/views/consent-screen.php:50
+msgid ""
+"This app runs on your own computer. Approve only if you started the "
+"connection yourself just now."
+msgstr ""
+"Это приложение работает на вашем компьютере. Подтверждайте, только если вы "
+"сами только что начали подключение."
+
+#: includes/oauth/views/consent-screen.php:56
+msgid "This will allow the application to:"
+msgstr "Это позволит приложению:"
+
+#: includes/oauth/views/consent-screen.php:68
+msgid ""
+"Requested but not granted (your account does not have these permissions):"
+msgstr ""
+
+#: includes/oauth/views/consent-screen.php:81
+msgid ""
+"The application can never do more than your own WordPress account is allowed "
+"to do, and every action is checked against your current permissions."
+msgstr ""
+
+#: includes/oauth/views/consent-screen.php:97
+msgid "Deny"
+msgstr "Отрицать"
+
+#: includes/oauth/views/consent-screen.php:100
+msgid "Approve"
+msgstr "Утвердить"
+
+#: includes/oauth/views/consent-screen.php:106
+msgid ""
+"Only approve if you trust this application. It will have access to your "
+"account data based on the permissions above."
+msgstr ""
+"Одобряйте только в том случае, если вы доверяете этому приложению. Оно "
+"получит доступ к данным вашей учетной записи на основании указанных выше "
+"разрешений."
+
+#: includes/oauth/views/consent-screen.php:120
+msgid "Read your posts and content"
+msgstr "Читайте ваши публикации и контент."
+
+#: includes/oauth/views/consent-screen.php:121
+msgid "Create and modify posts"
+msgstr "Создание и изменение записей"
+
+#: includes/oauth/views/consent-screen.php:122
+msgid "Delete posts, pages and other content"
+msgstr ""
+
+#: includes/oauth/views/consent-screen.php:124
+msgid ""
+"Site administration: change site settings, create users and change roles"
+msgstr ""
+
+#: includes/oauth/views/oob-code.php:17 includes/oauth/views/oob-code.php:26
+msgid "Authorization Successful"
+msgstr "Авторизация прошла успешно."
+
+#: includes/oauth/views/oob-code.php:28
+msgid "Copy this authorization code and paste it back to the AI application:"
+msgstr ""
+"Скопируйте этот код авторизации и вставьте его обратно в приложение ИИ:"
+
+#: includes/oauth/views/oob-code.php:32
+msgid "Authorization Code"
+msgstr "Код авторизации"
+
+#: includes/oauth/views/oob-code.php:37
+msgid "Copy Code"
+msgstr "Скопировать код"
+
+#: includes/oauth/views/oob-code.php:40
+msgid "Code copied to clipboard!"
+msgstr "Код скопирован в буфер обмена!"
+
+#: includes/oauth/views/oob-code.php:44
+msgid "Important:"
+msgstr "Важный:"
+
+#: includes/oauth/views/oob-code.php:44
+msgid "This code expires in 10 minutes and can only be used once."
+msgstr ""
+"Срок действия этого кода истекает через 10 минут, и его можно использовать "
+"только один раз."
+
+#: includes/user/class-confirmation-page.php:69
+#: includes/user/class-confirmation-page.php:386
+#: includes/user/class-confirmation-page.php:446
+msgid "AI actions awaiting your confirmation"
+msgstr "Действия AI, которые ждут вашего подтверждения"
+
+#: includes/user/class-confirmation-page.php:70
+msgid "AI actions"
+msgstr "Действия AI"
+
+#: includes/user/class-confirmation-page.php:104
+msgid ""
+"Confirmations must be made by you in your own signed-in browser session."
+msgstr "Подтверждать должны вы сами, в своём браузере, где вы вошли на сайт."
+
+#: includes/user/class-confirmation-page.php:125
+msgid "This action does not belong to you."
+msgstr "Это действие не ваше."
+
+#. translators: %s: one-time code
+#: includes/user/class-confirmation-page.php:261
+#, php-format
+msgid "Allowed. Copy this one-time code into the app (valid for 5 minutes): %s"
+msgstr ""
+"Разрешено. Скопируйте этот одноразовый код в приложение (действует 5 минут): "
+"%s"
+
+#: includes/user/class-confirmation-page.php:262
 msgid "Not allowed. Nothing was changed."
 msgstr "Не разрешено. Ничего не изменено."
 
+#. translators: %s: short technical reason, e.g. redirect_uri
+#: includes/user/class-confirmation-page.php:280
+#, php-format
 msgid "This permission request cannot be used (%s). Nothing was changed."
 msgstr "Этот запрос разрешения нельзя использовать (%s). Ничего не изменено."
 
+#: includes/user/class-confirmation-page.php:303
+#: includes/user/class-confirmation-page.php:432
 msgid "New AI permission"
 msgstr "Новое разрешение для AI"
 
+#: includes/user/class-confirmation-page.php:307
+#: includes/user/class-confirmation-page.php:526
 msgid "Manage permissions"
 msgstr "Управление разрешениями"
 
+#. translators: %d: number of new permissions
+#: includes/user/class-confirmation-page.php:331
+#, php-format
 msgid "%d new AI permission"
 msgid_plural "%d new AI permissions"
 msgstr[0] "%d новое разрешение для AI"
 msgstr[1] "%d новых разрешения для AI"
 msgstr[2] "%d новых разрешений для AI"
 
-msgid "My AI apps' permissions"
-msgstr "Разрешения моих AI-приложений"
-
-msgid "If this was not you, remove it below."
-msgstr "Если это были не вы, удалите его ниже."
-
-msgid "These AI apps may run the listed actions on your account without asking you each time. They can never do more than your own account may do. Remove a permission at any time: the next request asks you again."
-msgstr "Эти AI-приложения могут выполнять перечисленные действия в вашей учётной записи, не спрашивая вас каждый раз. Они никогда не могут сделать больше, чем может ваша учётная запись. Разрешение можно удалить в любой момент: следующий запрос снова спросит вас."
-
-msgid "The site administrator has paused all permissions: every action asks you again for now."
-msgstr "Администратор сайта приостановил все разрешения: пока каждое действие снова спрашивает вас."
-
-msgid "Your account may not give standing permissions on this site, so every action asks you each time."
-msgstr "Ваша учётная запись не может давать постоянные разрешения на этом сайте, поэтому каждое действие спрашивает вас каждый раз."
-
-msgid "Permission request from an AI app"
-msgstr "Запрос разрешения от AI-приложения"
-
-msgid "%s asks to run every hard-to-undo action on your account without asking you each time."
-msgstr "%s просит выполнять любое действие, которое трудно отменить, в вашей учётной записи, не спрашивая вас каждый раз."
-
-msgid "%1$s asks to run %2$s on your account without asking you each time."
-msgstr "%1$s просит выполнять %2$s в вашей учётной записи, не спрашивая вас каждый раз."
-
-msgid "You can remove it at any time on your permissions page. It never lets the app do more than your own account may do."
-msgstr "Его можно удалить в любой момент на странице ваших разрешений. Оно никогда не даёт приложению сделать больше, чем может ваша учётная запись."
-
-msgid "Allow"
-msgstr "Разрешить"
-
-msgid "Don't allow"
-msgstr "Не разрешать"
-
-msgid "This time only"
-msgstr "Только в этот раз"
-
-msgid "For 1 hour"
-msgstr "На 1 час"
-
-msgid "Until the end of today"
-msgstr "До конца сегодняшнего дня"
-
-msgid "For this conversation (24 hours at most)"
-msgstr "На этот разговор (не больше 24 часов)"
-
-msgid "Until I remove it"
-msgstr "Пока я не удалю"
-
-msgid "Permission saved. You can remove it at any time on your permissions page."
-msgstr "Разрешение сохранено. Его можно удалить в любой момент на странице ваших разрешений."
-
-msgid "The action ran, but the permission was not saved: it is not allowed for this action or for your account."
-msgstr "Действие выполнено, но разрешение не сохранено: оно не допускается для этого действия или для вашей учётной записи."
-
-msgid "%d other waiting request was approved and ran as well."
-msgid_plural "%d other waiting requests were approved and ran as well."
-msgstr[0] "Ещё %d ожидавший запрос тоже подтверждён и выполнен."
-msgstr[1] "Ещё %d ожидавших запроса тоже подтверждены и выполнены."
-msgstr[2] "Ещё %d ожидавших запросов тоже подтверждены и выполнены."
-
-msgid "Remember my approval for %s:"
-msgstr "Запомнить моё подтверждение для %s:"
-
-msgid "Only this action"
-msgstr "Только это действие"
-
-msgid "All hard-to-undo actions (never money actions)"
-msgstr "Все действия, которые трудно отменить (но не действия с деньгами)"
-
-msgid "Also apply to the other waiting requests this rule covers"
-msgstr "Применить и к другим ожидающим запросам, которые подходят под это правило"
-
-msgid "May run without asking"
-msgstr "Можно выполнять, не спрашивая"
-
-msgid "Until"
-msgstr "До"
-
-msgid "Used"
-msgstr "Использовано"
-
-msgid "paused by the site administrator"
-msgstr "приостановлено администратором сайта"
-
-msgid "held by the app only"
-msgstr "хранится только в приложении"
-
-msgid "Run the action “%s”"
-msgstr "Выполнить действие «%s»"
-
-msgid "%s — nothing has been done yet. Open the link, check the details and approve or decline."
-msgstr "%s — пока ничего не сделано. Откройте ссылку, проверьте детали и подтвердите или отклоните."
-
-msgid "AI actions awaiting your confirmation"
-msgstr "Действия AI, которые ждут вашего подтверждения"
-
-msgid "AI actions"
-msgstr "Действия AI"
-
-msgid "Confirmations must be made by you in your own signed-in browser session."
-msgstr "Подтверждать должны вы сами, в своём браузере, где вы вошли на сайт."
-
-msgid "This action does not belong to you."
-msgstr "Это действие не ваше."
-
+#. translators: %d: number of actions
+#: includes/user/class-confirmation-page.php:362
+#, php-format
 msgid "%d AI action is waiting for your confirmation."
 msgid_plural "%d AI actions are waiting for your confirmation."
 msgstr[0] "%d действие AI ждёт вашего подтверждения."
 msgstr[1] "%d действия AI ждут вашего подтверждения."
 msgstr[2] "%d действий AI ждут вашего подтверждения."
 
+#: includes/user/class-confirmation-page.php:366
+#: includes/user/class-confirmation-page.php:410
 msgid "Review"
 msgstr "Проверить"
 
+#: includes/user/class-confirmation-page.php:394
 msgid "Unknown action, or it belongs to another account."
 msgstr "Неизвестное действие, или оно относится к другой учётной записи."
 
-msgid "An AI agent connected to your account asked to run these actions. Nothing has happened yet: each one runs only if you confirm it here."
-msgstr "AI-агент, подключённый к вашей учётной записи, попросил выполнить эти действия. Пока ничего не произошло: каждое выполняется, только если вы подтвердите его здесь."
+#: includes/user/class-confirmation-page.php:402
+msgid ""
+"An AI agent connected to your account asked to run these actions. Nothing "
+"has happened yet: each one runs only if you confirm it here."
+msgstr ""
+"AI-агент, подключённый к вашей учётной записи, попросил выполнить эти "
+"действия. Пока ничего не произошло: каждое выполняется, только если вы "
+"подтвердите его здесь."
 
+#: includes/user/class-confirmation-page.php:405
 msgid "Nothing is waiting."
 msgstr "Ничего не ждёт."
 
+#: includes/user/class-confirmation-page.php:407
+#: includes/user/class-confirmation-page.php:558
 msgid "Risk"
 msgstr "Риск"
 
+#: includes/user/class-confirmation-page.php:407
+#: includes/user/class-confirmation-page.php:701
+#: includes/user/class-confirmation-page.php:736
 msgid "Agent"
 msgstr "Агент"
 
+#: includes/user/class-confirmation-page.php:407
+#: includes/user/class-confirmation-page.php:562
 msgid "Expires (UTC)"
 msgstr "Истекает (UTC)"
 
+#: includes/user/class-confirmation-page.php:415
+#: includes/user/class-confirmation-page.php:428
+msgid "My AI apps' permissions"
+msgstr "Разрешения моих AI-приложений"
+
+#: includes/user/class-confirmation-page.php:436
+msgid "If this was not you, remove it below."
+msgstr "Если это были не вы, удалите его ниже."
+
+#: includes/user/class-confirmation-page.php:439
+msgid ""
+"These AI apps may run the listed actions on your account without asking you "
+"each time. They can never do more than your own account may do. Remove a "
+"permission at any time: the next request asks you again."
+msgstr ""
+"Эти AI-приложения могут выполнять перечисленные действия в вашей учётной "
+"записи, не спрашивая вас каждый раз. Они никогда не могут сделать больше, "
+"чем может ваша учётная запись. Разрешение можно удалить в любой момент: "
+"следующий запрос снова спросит вас."
+
+#: includes/user/class-confirmation-page.php:441
+msgid ""
+"The site administrator has paused all permissions: every action asks you "
+"again for now."
+msgstr ""
+"Администратор сайта приостановил все разрешения: пока каждое действие снова "
+"спрашивает вас."
+
+#: includes/user/class-confirmation-page.php:443
+msgid ""
+"Your account may not give standing permissions on this site, so every action "
+"asks you each time."
+msgstr ""
+"Ваша учётная запись не может давать постоянные разрешения на этом сайте, "
+"поэтому каждое действие спрашивает вас каждый раз."
+
+#: includes/user/class-confirmation-page.php:459
+msgid "Permission request from an AI app"
+msgstr "Запрос разрешения от AI-приложения"
+
+#. translators: %s: AI app name
+#: includes/user/class-confirmation-page.php:470
+#, php-format
+msgid ""
+"%s asks to run every hard-to-undo action on your account without asking you "
+"each time."
+msgstr ""
+"%s просит выполнять любое действие, которое трудно отменить, в вашей учётной "
+"записи, не спрашивая вас каждый раз."
+
+#. translators: 1: AI app name, 2: tool name
+#: includes/user/class-confirmation-page.php:472
+#, php-format
+msgid "%1$s asks to run %2$s on your account without asking you each time."
+msgstr ""
+"%1$s просит выполнять %2$s в вашей учётной записи, не спрашивая вас каждый "
+"раз."
+
+#: includes/user/class-confirmation-page.php:474
+#: includes/user/class-confirmation-page.php:608
+msgid ""
+"You can remove it at any time on your permissions page. It never lets the "
+"app do more than your own account may do."
+msgstr ""
+"Его можно удалить в любой момент на странице ваших разрешений. Оно никогда "
+"не даёт приложению сделать больше, чем может ваша учётная запись."
+
+#: includes/user/class-confirmation-page.php:480
+msgid "Allow"
+msgstr "Разрешить"
+
+#: includes/user/class-confirmation-page.php:481
+msgid "Don't allow"
+msgstr "Не разрешать"
+
+#: includes/user/class-confirmation-page.php:493
+msgid "This time only"
+msgstr "Только в этот раз"
+
+#: includes/user/class-confirmation-page.php:494
+msgid "For 1 hour"
+msgstr "На 1 час"
+
+#: includes/user/class-confirmation-page.php:495
+msgid "Until the end of today"
+msgstr "До конца сегодняшнего дня"
+
+#: includes/user/class-confirmation-page.php:496
+msgid "For this conversation (24 hours at most)"
+msgstr "На этот разговор (не больше 24 часов)"
+
+#: includes/user/class-confirmation-page.php:497
+#: includes/user/class-confirmation-page.php:706
+msgid "Until I remove it"
+msgstr "Пока я не удалю"
+
+#: includes/user/class-confirmation-page.php:511
 msgid "Confirmed. The action ran once."
 msgstr "Подтверждено. Действие выполнено один раз."
 
+#: includes/user/class-confirmation-page.php:512
 msgid "Confirmed, but the action failed. See the result below."
 msgstr "Подтверждено, но действие не удалось. Смотрите результат ниже."
 
+#: includes/user/class-confirmation-page.php:513
 msgid "Rejected. The action will not run."
 msgstr "Отклонено. Действие не будет выполнено."
 
+#: includes/user/class-confirmation-page.php:514
 msgid "This action was already decided or has expired."
 msgstr "По этому действию уже принято решение, или его срок истёк."
 
+#: includes/user/class-confirmation-page.php:515
 msgid "Permission removed. The agent must ask you again."
 msgstr "Разрешение удалено. Агент должен снова спросить вас."
 
+#: includes/user/class-confirmation-page.php:516
 msgid "That permission was not found."
 msgstr "Это разрешение не найдено."
 
-msgid "Nothing has been done yet. It runs once, only if you confirm it below."
-msgstr "Пока ничего не сделано. Действие выполнится один раз, только если вы подтвердите его ниже."
+#: includes/user/class-confirmation-page.php:526
+msgid ""
+"Permission saved. You can remove it at any time on your permissions page."
+msgstr ""
+"Разрешение сохранено. Его можно удалить в любой момент на странице ваших "
+"разрешений."
 
+#: includes/user/class-confirmation-page.php:528
+msgid ""
+"The action ran, but the permission was not saved: it is not allowed for this "
+"action or for your account."
+msgstr ""
+"Действие выполнено, но разрешение не сохранено: оно не допускается для этого "
+"действия или для вашей учётной записи."
+
+#. translators: %d: number of requests
+#: includes/user/class-confirmation-page.php:534
+#, php-format
+msgid "%d other waiting request was approved and ran as well."
+msgid_plural "%d other waiting requests were approved and ran as well."
+msgstr[0] "Ещё %d ожидавший запрос тоже подтверждён и выполнен."
+msgstr[1] "Ещё %d ожидавших запроса тоже подтверждены и выполнены."
+msgstr[2] "Ещё %d ожидавших запросов тоже подтверждены и выполнены."
+
+#: includes/user/class-confirmation-page.php:553
+msgid "Nothing has been done yet. It runs once, only if you confirm it below."
+msgstr ""
+"Пока ничего не сделано. Действие выполнится один раз, только если вы "
+"подтвердите его ниже."
+
+#: includes/user/class-confirmation-page.php:560
 msgid "Requested by"
 msgstr "Кто запросил"
 
+#: includes/user/class-confirmation-page.php:561
 msgid "Requested (UTC)"
 msgstr "Запрошено (UTC)"
 
+#: includes/user/class-confirmation-page.php:563
 msgid "Status"
 msgstr "Состояние"
 
+#: includes/user/class-confirmation-page.php:564
 msgid "Technical details"
 msgstr "Технические детали"
 
-msgid "Result"
-msgstr "Результат"
+#. translators: %s: AI app name
+#: includes/user/class-confirmation-page.php:585
+#, php-format
+msgid "Remember my approval for %s:"
+msgstr "Запомнить моё подтверждение для %s:"
 
+#: includes/user/class-confirmation-page.php:599
+#: includes/user/class-confirmation-page.php:601
+msgid "Only this action"
+msgstr "Только это действие"
+
+#: includes/user/class-confirmation-page.php:599
+#: includes/user/class-confirmation-page.php:704
+msgid "All hard-to-undo actions (never money actions)"
+msgstr "Все действия, которые трудно отменить (но не действия с деньгами)"
+
+#: includes/user/class-confirmation-page.php:606
+msgid "Also apply to the other waiting requests this rule covers"
+msgstr ""
+"Применить и к другим ожидающим запросам, которые подходят под это правило"
+
+#: includes/user/class-confirmation-page.php:610
 msgid "Confirm and run"
 msgstr "Подтвердить и выполнить"
 
+#: includes/user/class-confirmation-page.php:611
 msgid "Reject"
 msgstr "Отклонить"
 
+#: includes/user/class-confirmation-page.php:624
 msgid "Money - this moves or records money"
 msgstr "Деньги - это переводит или учитывает деньги"
 
+#: includes/user/class-confirmation-page.php:625
 msgid "Hard to undo - this deletes or changes something important"
 msgstr "Трудно отменить - это удаляет или меняет что-то важное"
 
+#: includes/user/class-confirmation-page.php:637
 msgid "Waiting for your decision"
 msgstr "Ждёт вашего решения"
 
+#: includes/user/class-confirmation-page.php:638
 msgid "Running now"
 msgstr "Выполняется сейчас"
 
+#: includes/user/class-confirmation-page.php:639
 msgid "Confirmed by you - it ran once"
 msgstr "Подтверждено вами - выполнено один раз"
 
+#: includes/user/class-confirmation-page.php:640
 msgid "Confirmed by you - it ran once and failed"
 msgstr "Подтверждено вами - выполнено один раз и не удалось"
 
+#: includes/user/class-confirmation-page.php:641
 msgid "Rejected by you - it did not run"
 msgstr "Отклонено вами - не выполнено"
 
+#: includes/user/class-confirmation-page.php:642
 msgid "Expired - it did not run"
 msgstr "Срок истёк - не выполнено"
 
+#: includes/user/class-confirmation-page.php:670
 msgid "What will happen"
 msgstr "Что произойдёт"
 
+#: includes/user/class-confirmation-page.php:681
 msgid "Yes"
 msgstr "Да"
 
+#: includes/user/class-confirmation-page.php:681
 msgid "No"
 msgstr "Нет"
 
+#: includes/user/class-confirmation-page.php:694
 msgid "Agents you let act without asking"
 msgstr "Агенты, которым вы разрешили действовать, не спрашивая"
 
+#: includes/user/class-confirmation-page.php:697
 msgid "None. Every action above needs your confirmation."
 msgstr "Нет. Каждое действие выше требует вашего подтверждения."
 
+#: includes/user/class-confirmation-page.php:701
+msgid "May run without asking"
+msgstr "Можно выполнять, не спрашивая"
+
+#: includes/user/class-confirmation-page.php:701
 msgid "Since (UTC)"
 msgstr "С (UTC)"
 
+#: includes/user/class-confirmation-page.php:701
+msgid "Until"
+msgstr "До"
+
+#: includes/user/class-confirmation-page.php:701
+msgid "Used"
+msgstr "Использовано"
+
+#: includes/user/class-confirmation-page.php:708
+msgid "paused by the site administrator"
+msgstr "приостановлено администратором сайта"
+
+#: includes/user/class-confirmation-page.php:713
+msgid "held by the app only"
+msgstr "хранится только в приложении"
+
+#: includes/user/class-confirmation-page.php:720
 msgid "Remove"
 msgstr "Удалить"
 
+#: includes/user/class-confirmation-page.php:736
 msgid "Recent activity"
 msgstr "Недавние события"
 
+#: includes/user/class-confirmation-page.php:736
 msgid "When (UTC)"
 msgstr "Когда (UTC)"
 
+#: includes/user/class-confirmation-page.php:736
 msgid "Event"
 msgstr "Событие"
 
-msgid "Tool"
-msgstr "Инструмент"
+#: includes/user/class-my-tokens-page.php:68
+#: includes/user/class-my-tokens-page.php:69
+#: includes/user/views/my-tokens-list.php:34
+msgid "My AI Tokens"
+msgstr ""
+
+#: includes/user/class-my-tokens-page.php:83
+msgid "You must be logged in to view this page."
+msgstr ""
+
+#: includes/user/class-my-tokens-page.php:117
+msgid "Token revoked. The AI agent using it has been disconnected."
+msgstr ""
+
+#: includes/user/class-my-tokens-page.php:123
+msgid "Permission denied."
+msgstr ""
+
+#: includes/user/views/my-tokens-list.php:37
+msgid ""
+"These are the access tokens issued to AI agents on your behalf. Revoking a "
+"token immediately disconnects the agent — it will need to re-authorize to "
+"regain access."
+msgstr ""
+
+#: includes/user/views/my-tokens-list.php:89
+msgid "Revoke all my tokens"
+msgstr ""
+
+#. translators: %s: filter label
+#: includes/user/views/my-tokens-list.php:92
+#, php-format
+msgid "Revoke all %s tokens"
+msgstr ""
+
+#: includes/user/views/my-tokens-list.php:102
+#: includes/user/views/my-tokens-revoke.php:30
+msgid "Token prefix"
+msgstr ""
+
+#: includes/user/views/my-tokens-list.php:108
+msgid "Last agent"
+msgstr ""
+
+#: includes/user/views/my-tokens-list.php:136
+#: includes/user/views/my-tokens-revoke.php:50
+msgid "Never"
+msgstr "Никогда"
+
+#: includes/user/views/my-tokens-revoke-all.php:34
+msgid "⚠️ This action cannot be undone."
+msgstr ""
+
+#. translators: %d: number of tokens that will be revoked
+#: includes/user/views/my-tokens-revoke-all.php:39
+#, php-format
+msgid ""
+"You are about to revoke %d token. All AI agents using these tokens will be "
+"immediately disconnected."
+msgid_plural ""
+"You are about to revoke %d tokens. All AI agents using these tokens will be "
+"immediately disconnected."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: includes/user/views/my-tokens-revoke-all.php:56
+msgid "Yes, revoke all matching tokens"
+msgstr ""
+
+#: includes/user/views/my-tokens-revoke-all.php:60
+#: includes/user/views/my-tokens-revoke.php:75
+msgid "Cancel"
+msgstr ""
+
+#: includes/user/views/my-tokens-revoke.php:19
+msgid "Revoke AI Token"
+msgstr ""
+
+#: includes/user/views/my-tokens-revoke.php:24
+msgid ""
+"The AI agent using it will be immediately disconnected and will need to re-"
+"authorize."
+msgstr ""
+
+#: includes/user/views/my-tokens-revoke.php:71
+msgid "Yes, revoke this token"
+msgstr ""
+
+#~ msgid "chgold"
+#~ msgstr "chgold"
+
+#~ msgid ""
+#~ "JWT Secret rotated successfully! All existing tokens have been "
+#~ "invalidated."
+#~ msgstr ""
+#~ "JWT Secret успешно прошёл ротацию! Все существующие токены аннулированы."
+
+#~ msgid ""
+#~ "Sensitive security data (JWT secrets, refresh tokens) will always be "
+#~ "deleted regardless of this setting."
+#~ msgstr ""
+#~ "Конфиденциальные данные безопасности (секретные JWT-токены, токены "
+#~ "обновления) всегда будут удаляться независимо от этой настройки."
+
+#~ msgid "Rotate JWT Secret Key"
+#~ msgstr "Поворот секретного ключа JWT"
+
+#~ msgid ""
+#~ "This will generate a new JWT secret key and <strong>immediately "
+#~ "invalidate all existing access tokens</strong>."
+#~ msgstr ""
+#~ "Это сгенерирует новый секретный ключ JWT и <strong>немедленно аннулирует "
+#~ "все существующие токены доступа</strong> ."
+
+#~ msgid "All users will need to authenticate again to get new tokens."
+#~ msgstr ""
+#~ "Всем пользователям потребуется повторно пройти аутентификацию для "
+#~ "получения новых токенов."
+
+#~ msgid ""
+#~ "This action cannot be undone. All AI agents currently connected will be "
+#~ "disconnected."
+#~ msgstr ""
+#~ "Это действие необратимо. Все подключенные в данный момент агенты ИИ будут "
+#~ "отключены."
+
+#~ msgid ""
+#~ "Are you sure you want to rotate the JWT secret? This will disconnect all "
+#~ "connected AI agents and users will need to re-authenticate."
+#~ msgstr ""
+#~ "Вы уверены, что хотите повернуть секретный ключ JWT? Это отключит всех "
+#~ "подключенных агентов ИИ, и пользователям потребуется пройти повторную "
+#~ "аутентификацию."
+
+#~ msgid "Rotate JWT Secret"
+#~ msgstr "Повернуть секрет JWT"
+
+#~ msgid "Delete posts"
+#~ msgstr "Удалить сообщения"

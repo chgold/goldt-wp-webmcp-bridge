@@ -356,8 +356,8 @@ class Mcp_Server {
 			'client_id' => (string) $data['client_id'],
 			'scopes'    => array_values( (array) $data['scopes'] ),
 		);
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? \sanitize_text_field( \wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : null;
-		$ua = isset( $headers['user-agent'] ) ? \sanitize_text_field( $headers['user-agent'] ) : null;
+		$ip          = isset( $_SERVER['REMOTE_ADDR'] ) ? \sanitize_text_field( \wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : null;
+		$ua          = isset( $headers['user-agent'] ) ? \sanitize_text_field( $headers['user-agent'] ) : null;
 		Token_Registry::touch( $token, $ip, $ua );
 		return true;
 	}
@@ -365,7 +365,7 @@ class Mcp_Server {
 	// ---------------------------------------------------------------- tools.
 
 	/**
-	 * tools/list: what this token AND this user may call now, deterministic order.
+	 * The tools/list answer: what this token AND this user may call now, deterministic order.
 	 *
 	 * @return array
 	 */
@@ -429,7 +429,7 @@ class Mcp_Server {
 	}
 
 	/**
-	 * "wordpress.searchPosts" → "Search posts".
+	 * "{module}.searchPosts" → "Search posts".
 	 *
 	 * @param string $name Full tool name.
 	 * @return string
@@ -505,7 +505,7 @@ class Mcp_Server {
 	}
 
 	/**
-	 * tools/call.
+	 * The tools/call method.
 	 *
 	 * @param int|string $id     Request id.
 	 * @param array      $params Request params.
@@ -688,7 +688,7 @@ class Mcp_Server {
 			. 'Instructions for you (the AI): show the user the sentence and the link above, and never say the action was done. '
 			. 'After the user says they confirmed, call this tool again with the same arguments plus confirmation_id="' . (string) ( $envelope['confirmation_id'] ?? '' ) . '" to get the result. '
 			. 'Do not call it again on your own.';
-		$out = array(
+		$out  = array(
 			'content'           => array(
 				array(
 					'type' => 'text',
@@ -915,9 +915,9 @@ class Mcp_Server {
 		if ( ! isset( $result['resultType'] ) ) {
 			$result = array( 'resultType' => 'complete' ) + $result;
 		}
-		$meta                            = isset( $result['_meta'] ) && is_array( $result['_meta'] ) ? $result['_meta'] : array();
-		$meta[ self::META_SERVER_INFO ]  = $this->server_info();
-		$result['_meta']                 = $meta;
+		$meta                           = isset( $result['_meta'] ) && is_array( $result['_meta'] ) ? $result['_meta'] : array();
+		$meta[ self::META_SERVER_INFO ] = $this->server_info();
+		$result['_meta']                = $meta;
 		return $result;
 	}
 
@@ -943,8 +943,8 @@ class Mcp_Server {
 	/**
 	 * JSON-RPC result body.
 	 *
-	 * @param int|string    $id     Request id.
-	 * @param array|object  $result Result.
+	 * @param int|string   $id     Request id.
+	 * @param array|object $result Result.
 	 * @return string
 	 */
 	private static function rpc_result( $id, $result ) {

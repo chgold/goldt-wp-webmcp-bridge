@@ -398,7 +398,7 @@ class Confirmation {
 		global $wpdb;
 		$runtime = self::runtime();
 		$inline  = false;
-		if ( '' !== $runtime && 'pending' === $action['status'] && (string) $action['client_key'] === self::client_key() ) {
+		if ( '' !== $runtime && 'pending' === $action['status'] && self::client_key() === (string) $action['client_key'] ) {
 			$secret = Grant_Policy::new_secret( 'csec_' );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
 			$ok = $wpdb->query(
@@ -559,7 +559,7 @@ class Confirmation {
 			'confirmation_id' => $id,
 			'status_url'      => \rest_url( 'goldt-webmcp-bridge/v1/confirmations/' . $id ),
 		);
-		if ( '' === $runtime || (string) $action['client_key'] !== self::client_key() ) {
+		if ( '' === $runtime || self::client_key() !== (string) $action['client_key'] ) {
 			self::log( 'secret_refused', $id, $user_id, $full );
 			return new \WP_Error( 'confirmation_secret_not_allowed', 'This connection may not approve inline. The user confirms on confirm_url.', array( 'status' => 403 ) );
 		}
@@ -953,7 +953,7 @@ class Confirmation {
 			$sql   .= ' AND confirm_secret_hash = %s';
 			$args[] = $secret_hash;
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Atomic compare-and-set on the bridge's own table; $sql is built from literals above.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic compare-and-set on the bridge's own table; $sql is built from literals above.
 		$moved = $wpdb->query( $wpdb->prepare( $sql, $args ) );
 		if ( 1 !== (int) $moved ) {
 			return array(
@@ -1233,7 +1233,7 @@ class Confirmation {
 		$id      = 0;
 		$token   = null;
 		if ( ! $with_token ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Must be live; table name from $wpdb->prefix.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Must be live; table name from $wpdb->prefix.
 			$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE user_id = %d AND client_key = %s AND tool = %s AND runtime = %s AND revoked_at IS NULL AND state = 'active' AND token_hash = '' AND ( expires_at IS NULL OR expires_at > %s ) LIMIT 1", $user_id, $client, $target, $runtime, gmdate( 'Y-m-d H:i:s' ) ) );
 		}
 		if ( $id ) {
@@ -1730,7 +1730,7 @@ class Confirmation {
 			return $bad;
 		}
 		$table = $wpdb->prefix . 'goldtwmcp_autonomy_grants';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Must be live; table name from $wpdb->prefix.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Must be live; table name from $wpdb->prefix.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE code_hash = %s AND state = 'awaiting_exchange' LIMIT 1", Grant_Policy::hash_secret( $code ) ), ARRAY_A );
 		if ( ! $row || (int) $row['user_id'] !== (int) $user_id || 'rest:' . (string) $client_id !== (string) $row['client_key'] || (string) $row['runtime'] !== (string) $runtime ) {
 			return $bad;
@@ -1744,7 +1744,7 @@ class Confirmation {
 			return $bad;
 		}
 		$token = Grant_Policy::new_secret( 'sgr_' );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Atomic single use; table name from $wpdb->prefix.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic single use; table name from $wpdb->prefix.
 		$moved = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET state = 'active', code_hash = '', token_hash = %s, token_prefix = %s WHERE id = %d AND state = 'awaiting_exchange'", Grant_Policy::hash_secret( $token ), substr( $token, 0, 10 ), (int) $row['id'] ) );
 		if ( 1 !== (int) $moved ) {
 			return $bad;
@@ -1762,7 +1762,7 @@ class Confirmation {
 			)
 		);
 		self::notify_grant( (int) $user_id, (int) $row['id'], (string) $row['tool'], (string) $row['client_key'], (string) $runtime, empty( $row['expires_at'] ) ? 0 : (int) strtotime( $row['expires_at'] . ' UTC' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Bridge's own table.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Bridge's own table.
 		$fresh = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", (int) $row['id'] ), ARRAY_A );
 		return array(
 			'token' => $token,
