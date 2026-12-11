@@ -396,7 +396,7 @@ class GoldtWebMCP_Plugin {
 		// 202 without a body) — handled before the generic headers below.
 		if ( \GoldtWebMCP\MCP\Mcp_Metadata::EP_MCP === $endpoint ) {
 			nocache_headers();
-			( new \GoldtWebMCP\MCP\Mcp_Server( $this->tools_endpoint ) )->serve();
+			( new \GoldtWebMCP\MCP\Mcp_Server( $this->tools_endpoint, $this->manifest ) )->serve();
 			exit;
 		}
 

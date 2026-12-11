@@ -119,18 +119,31 @@ class Mcp_Metadata {
 	/**
 	 * Protected Resource Metadata URL (sent in WWW-Authenticate resource_metadata).
 	 *
+	 * RFC 9728 path-insertion form for the resource {home}/api/aiconnect-mcp. Not the bare
+	 * {home}/.well-known/oauth-protected-resource: other plugins claim that root path for their
+	 * own MCP server (Rank Math / WP Rocket ship wp-media/mcp-oauth, switched on whenever the
+	 * WordPress Abilities API exists) and their rewrite rule shadows ours.
+	 *
 	 * @return string
 	 */
 	public static function prm_url() {
-		return self::url( '/.well-known/oauth-protected-resource', self::EP_PRM );
+		return self::url( '/.well-known/oauth-protected-resource/api/aiconnect-mcp', self::EP_PRM );
 	}
 
 	/**
-	 * Issuer identifier of the authorization server = the site's home URL, no trailing slash.
+	 * Issuer identifier of the authorization server: {home}/api/aiconnect-oauth (same shape as
+	 * the XenForo core). An issuer with its own path keeps every discovery URL of this server
+	 * ({home}/.well-known/oauth-authorization-server/api/aiconnect-oauth,
+	 * {issuer}/.well-known/openid-configuration) apart from another OAuth server on the same site
+	 * that uses the bare home URL as its issuer. Without pretty permalinks no /.well-known path
+	 * is reachable, so the issuer is then the home URL itself (no query string allowed in an issuer).
 	 *
 	 * @return string
 	 */
 	public static function issuer() {
+		if ( self::pretty() ) {
+			return \untrailingslashit( \home_url( '/api/aiconnect-oauth' ) );
+		}
 		return \untrailingslashit( \home_url() );
 	}
 
@@ -281,6 +294,9 @@ class Mcp_Metadata {
 		\add_rewrite_rule( '^api/aiconnect-jwks/?$', 'index.php?aiconnect_endpoint=' . self::EP_JWKS, 'top' );
 		\add_rewrite_rule( '^\.well-known/oauth-protected-resource(/.*)?$', 'index.php?aiconnect_endpoint=' . self::EP_PRM, 'top' );
 		\add_rewrite_rule( '^\.well-known/oauth-authorization-server(/.*)?$', 'index.php?aiconnect_endpoint=' . self::EP_ASM, 'top' );
+		// OIDC "path appending" form of the issuer {home}/api/aiconnect-oauth — inside the site even
+		// for a sub-folder install, and never shared with another plugin.
+		\add_rewrite_rule( '^api/aiconnect-oauth/\.well-known/(openid-configuration|oauth-authorization-server)/?$', 'index.php?aiconnect_endpoint=' . self::EP_ASM, 'top' );
 		// OIDC "path appending" discovery is what finds a sub-folder install ({home}/.well-known/openid-configuration);
 		// a site at the domain root is found at /.well-known/oauth-authorization-server and keeps its
 		// openid-configuration path free for an OpenID Connect provider plugin.
@@ -298,7 +314,7 @@ class Mcp_Metadata {
 	 */
 	public static function maybe_flush_rules() {
 		$rules = \get_option( 'rewrite_rules' );
-		if ( is_array( $rules ) && ! isset( $rules['^api/aiconnect-mcp/?$'] ) ) {
+		if ( is_array( $rules ) && ( ! isset( $rules['^api/aiconnect-mcp/?$'] ) || ! isset( $rules['^api/aiconnect-oauth/\.well-known/(openid-configuration|oauth-authorization-server)/?$'] ) ) ) {
 			\flush_rewrite_rules( false );
 		}
 	}

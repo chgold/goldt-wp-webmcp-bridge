@@ -62,6 +62,13 @@ class Mcp_Server {
 	private $tools;
 
 	/**
+	 * Published tool list (Capability-Aware Manifest v1). Null = every registered tool.
+	 *
+	 * @var \GoldtWebMCP\Core\Manifest|null
+	 */
+	private $manifest;
+
+	/**
 	 * Validated token of this request: user_id, client_id, scopes.
 	 *
 	 * @var array|null
@@ -71,10 +78,25 @@ class Mcp_Server {
 	/**
 	 * Constructor.
 	 *
-	 * @param \GoldtWebMCP\API\Tools_Endpoint $tools Tools endpoint.
+	 * @param \GoldtWebMCP\API\Tools_Endpoint $tools    Tools endpoint.
+	 * @param \GoldtWebMCP\Core\Manifest|null $manifest Published tool list (same filter as the
+	 *                                                  manifest and the Abilities bridge).
 	 */
-	public function __construct( $tools ) {
-		$this->tools = $tools;
+	public function __construct( $tools, $manifest = null ) {
+		$this->tools    = $tools;
+		$this->manifest = $manifest;
+	}
+
+	/**
+	 * The tools this server offers: the registry entries of the tools the manifest
+	 * publishes. Tools left out of the manifest (missing optional dependency) are not
+	 * listed; a direct tools/call still gets the endpoint's 424.
+	 *
+	 * @return array<string,array> Full tool name => get_all_tools() entry.
+	 */
+	public function published_tools() {
+		$all = $this->tools->get_all_tools();
+		return $this->manifest ? $this->manifest->published( $all ) : $all;
 	}
 
 	// ------------------------------------------------------------------ HTTP.
@@ -351,7 +373,7 @@ class Mcp_Server {
 		$scopes = (array) ( $this->token['scopes'] ?? array() );
 		$uid    = (int) \get_current_user_id();
 		$out    = array();
-		foreach ( $this->tools->get_all_tools() as $name => $def ) {
+		foreach ( $this->published_tools() as $name => $def ) {
 			$scope = (string) ( $def['required_scope'] ?? 'write' );
 			if ( ! in_array( $scope, $scopes, true ) || ! Scopes::user_can_use_scope( $scope, $uid ) ) {
 				continue;

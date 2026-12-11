@@ -176,20 +176,27 @@ try {
 	$t_sub   = $token( $sub, array( 'read' ) );
 
 	// ------------------------------------------------------------ discovery.
-	$prm = $http( null, null, array(), 'GET', $base . '/.well-known/oauth-protected-resource' );
+	// Discovery URLs relative to the site (the test talks to $base, the site's home may be another host).
+	$home_path = static function ( $u ) {
+		return (string) substr( (string) $u, strlen( untrailingslashit( home_url() ) ) );
+	};
+	$iss_path  = $home_path( Mcp_Metadata::issuer() );
+	$check( '/api/aiconnect-oauth' === $iss_path, 'issuer = {home}/api/aiconnect-oauth (own path: another plugin\'s OAuth server at the bare home URL cannot shadow ours)' );
+	$check( '/.well-known/oauth-protected-resource/api/aiconnect-mcp' === $home_path( Mcp_Metadata::prm_url() ), 'WWW-Authenticate PRM pointer = RFC 9728 path-insertion form for the endpoint' );
+	$prm = $http( null, null, array(), 'GET', $base . $home_path( Mcp_Metadata::prm_url() ) );
 	$check( 200 === $prm['code'] && Mcp_Metadata::endpoint_url() === ( $prm['j']['resource'] ?? '' ), 'PRM: 200, resource = the MCP endpoint URL' );
 	$check( array( Mcp_Metadata::issuer() ) === ( $prm['j']['authorization_servers'] ?? null ), 'PRM: authorization_servers = [issuer]' );
-	$prm2 = $http( null, null, array(), 'GET', $base . '/.well-known/oauth-protected-resource/api/aiconnect-mcp' );
-	$check( 200 === $prm2['code'] && ( $prm2['j']['resource'] ?? '' ) === Mcp_Metadata::endpoint_url(), 'PRM: path-insertion form served too' );
-	$asm = $http( null, null, array(), 'GET', $base . '/.well-known/oauth-authorization-server' );
+	$asm = $http( null, null, array(), 'GET', $base . '/.well-known/oauth-authorization-server' . $iss_path );
 	$a   = (array) $asm['j'];
-	$check( 200 === $asm['code'] && Mcp_Metadata::issuer() === ( $a['issuer'] ?? '' ), 'AS metadata: issuer matches' );
+	$check( 200 === $asm['code'] && Mcp_Metadata::issuer() === ( $a['issuer'] ?? '' ), 'AS metadata (RFC 8414 path insertion): issuer matches' );
 	$check( array( 'S256' ) === ( $a['code_challenge_methods_supported'] ?? null ), 'AS metadata: PKCE S256 only' );
 	$check( true === ( $a['client_id_metadata_document_supported'] ?? null ) && in_array( 'none', (array) ( $a['token_endpoint_auth_methods_supported'] ?? array() ), true ), 'AS metadata: CIMD + public clients advertised (what Claude needs)' );
 	$check( ! isset( $a['registration_endpoint'] ), 'AS metadata: no DCR registration_endpoint' );
 	$check( true === ( $a['authorization_response_iss_parameter_supported'] ?? null ), 'AS metadata: iss parameter advertised (RFC 9207)' );
-	$oidc = $http( null, null, array(), 'GET', $base . '/.well-known/openid-configuration' );
-	$check( 200 === $oidc['code'] && ( $oidc['j']['issuer'] ?? '' ) === Mcp_Metadata::issuer() && isset( $oidc['j']['jwks_uri'] ), 'OIDC path-append discovery (sub-folder install) answers with the same document' );
+	$oidc = $http( null, null, array(), 'GET', $base . $iss_path . '/.well-known/openid-configuration' );
+	$check( 200 === $oidc['code'] && ( $oidc['j']['issuer'] ?? '' ) === Mcp_Metadata::issuer() && isset( $oidc['j']['jwks_uri'] ), 'OIDC path-append discovery ({issuer}/.well-known/openid-configuration, works for sub-folder installs) answers with the same document' );
+	$oas = $http( null, null, array(), 'GET', $base . $iss_path . '/.well-known/oauth-authorization-server' );
+	$check( 200 === $oas['code'] && ( $oas['j']['issuer'] ?? '' ) === Mcp_Metadata::issuer(), '{issuer}/.well-known/oauth-authorization-server answers too' );
 	$jw = $http( null, null, array(), 'GET', $a['jwks_uri'] ?? $base . '/api/aiconnect-jwks' );
 	$check( '{"keys":[]}' === trim( $jw['raw'] ), 'jwks_uri: empty key set (no ID tokens)' );
 
@@ -235,6 +242,18 @@ try {
 	sort( $sort, SORT_STRING );
 	$check( count( $tools ) > 10 && $sort === $names, 'tools/list (admin): ' . count( $tools ) . ' tools, deterministic (sorted) order' );
 	$check( false === strpos( $r['raw'], '"properties":[]' ), 'tools/list: no empty properties array (always {})' );
+
+	// tools/list offers only what the manifest publishes (Capability-Aware Manifest v1):
+	// a tool whose optional dependency is missing stays in the registry (direct call -> 424)
+	// but must not be listed — same filter as the manifest and the Abilities bridge.
+	$mf        = $http( null, null, array(), 'GET', $base . '/api/aiconnect-manifest' );
+	$published = array_column( (array) ( $mf['j']['tools'] ?? array() ), 'name' );
+	$registry  = array_keys( \GoldtWebMCP_Plugin::instance()->get_tools_endpoint()->get_all_tools() );
+	$hidden    = array_values( array_diff( $registry, $published ) );
+	$extra     = array_values( array_diff( $names, $published ) );
+	$check( ! empty( $published ) && empty( $extra ), 'tools/list (admin): every listed tool is in the manifest (' . count( $published ) . ' published' . ( $extra ? '; leaked: ' . implode( ', ', array_slice( $extra, 0, 5 ) ) : '' ) . ')' );
+	$check( empty( array_intersect( $hidden, $names ) ), 'tools/list (admin): none of the ' . count( $hidden ) . ' registry-only (capability-hidden) tools is listed' . ( $hidden ? ' (' . implode( ', ', array_slice( $hidden, 0, 5 ) ) . ')' : '' ) );
+	$check( count( $names ) === count( array_intersect( $published, $names ) ) && count( $names ) <= count( $published ), 'tools/list (admin): list is a subset of the manifest, no duplicates' );
 	$ok = true;
 	foreach ( $tools as $t ) {
 		$ok = $ok && 'object' === ( $t['inputSchema']['type'] ?? '' ) && is_bool( $t['annotations']['readOnlyHint'] ?? null ) && preg_match( '/^[A-Za-z0-9_.\-]{1,128}$/', $t['name'] );

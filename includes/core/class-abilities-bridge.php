@@ -104,17 +104,7 @@ class Abilities_Bridge {
 	 */
 	public function tools() {
 		$all = $this->endpoint->get_all_tools();
-		if ( ! $this->manifest ) {
-			return $all;
-		}
-		$out = array();
-		foreach ( $this->manifest->get_tools() as $t ) {
-			$name = (string) ( $t['name'] ?? '' );
-			if ( isset( $all[ $name ] ) ) {
-				$out[ $name ] = $all[ $name ];
-			}
-		}
-		return $out;
+		return $this->manifest ? $this->manifest->published( $all ) : $all;
 	}
 
 	/**

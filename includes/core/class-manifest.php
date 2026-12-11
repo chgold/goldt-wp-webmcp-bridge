@@ -280,6 +280,29 @@ class Manifest {
 	}
 
 	/**
+	 * Keep only the registry entries of the tools this manifest publishes.
+	 *
+	 * The tool registry (Tools_Endpoint::get_all_tools) also holds tools whose optional
+	 * dependency is missing: they stay registered so a direct call gets a clean 424, but
+	 * the manifest leaves them out (Capability-Aware Manifest v1). Every other list of
+	 * tools (native MCP tools/list, WordPress Abilities) uses this filter so it offers
+	 * exactly what the manifest offers.
+	 *
+	 * @param array<string,array> $registry Full tool name => registry entry.
+	 * @return array<string,array> The published subset, in manifest order.
+	 */
+	public function published( array $registry ) {
+		$out = array();
+		foreach ( $this->tools as $t ) {
+			$name = (string) ( $t['name'] ?? '' );
+			if ( '' !== $name && isset( $registry[ $name ] ) ) {
+				$out[ $name ] = $registry[ $name ];
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Get all registered resources
 	 *
 	 * @return array
