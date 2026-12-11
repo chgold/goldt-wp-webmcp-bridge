@@ -87,6 +87,8 @@ class Database {
             client_type VARCHAR(20) NOT NULL DEFAULT 'public',
             redirect_uris TEXT DEFAULT NULL,
             allowed_scopes TEXT DEFAULT NULL,
+            metadata_url VARCHAR(500) DEFAULT NULL,
+            metadata_fetched_at DATETIME DEFAULT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
@@ -252,6 +254,42 @@ class Database {
 		if ( version_compare( $current_version, '2.0.10', '<' ) ) {
 			self::upgrade_to_2_0_10();
 		}
+
+		if ( version_compare( $current_version, '2.0.11', '<' ) ) {
+			self::upgrade_to_2_0_11();
+		}
+	}
+
+	/**
+	 * Upgrade to version 2.0.11 (plugin 1.4.0) — clients identified by a Client ID Metadata
+	 * Document (native MCP endpoint, servio-mcp-v1): the document URL and when it was read.
+	 * Idempotent: a column that already exists is not added again.
+	 *
+	 * @return void
+	 */
+	private static function upgrade_to_2_0_11() {
+		global $wpdb;
+
+		$table = $wpdb->prefix . 'goldtwmcp_oauth_clients';
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Schema upgrade; table name from $wpdb->prefix, fragments are constants.
+		$columns = $wpdb->get_col( 'SHOW COLUMNS FROM `' . esc_sql( $table ) . '`' );
+		if ( ! is_array( $columns ) || empty( $columns ) ) {
+			self::set_version( '2.0.11' );
+			return;
+		}
+		$additions = array(
+			'metadata_url'        => 'ADD COLUMN metadata_url VARCHAR(500) DEFAULT NULL AFTER allowed_scopes',
+			'metadata_fetched_at' => 'ADD COLUMN metadata_fetched_at DATETIME DEFAULT NULL AFTER metadata_url',
+		);
+		foreach ( $additions as $column => $fragment ) {
+			if ( ! in_array( $column, $columns, true ) ) {
+				$wpdb->query( 'ALTER TABLE `' . esc_sql( $table ) . '` ' . $fragment );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+		self::set_version( '2.0.11' );
 	}
 
 	/**

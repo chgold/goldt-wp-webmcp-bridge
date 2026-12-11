@@ -475,7 +475,7 @@ class Manifest {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Constant query, table name from $wpdb->prefix; manifest is generated per-request.
 		$rows               = $wpdb->get_results(
-			"SELECT client_id, client_name FROM {$wpdb->prefix}goldtwmcp_oauth_clients ORDER BY client_name",
+			"SELECT client_id, client_name FROM {$wpdb->prefix}goldtwmcp_oauth_clients WHERE client_id NOT LIKE 'cimd-%' ORDER BY client_name",
 			ARRAY_A
 		);
 		$registered_clients = array();
@@ -501,6 +501,18 @@ class Manifest {
 			'scopes'                => $scopes,
 			'registered_clients'    => $registered_clients,
 		);
+
+		// Native remote MCP endpoint (1.4.0, servio-mcp-v1): the URL an MCP client connects to.
+		if ( \GoldtWebMCP\MCP\Mcp_Metadata::enabled() ) {
+			$manifest['mcp'] = array(
+				'endpoint'                    => \GoldtWebMCP\MCP\Mcp_Metadata::endpoint_url(),
+				'transport'                   => 'streamable-http',
+				'protocol_versions'           => array_merge( array( \GoldtWebMCP\MCP\Mcp_Server::MODERN_VERSION ), \GoldtWebMCP\MCP\Mcp_Server::LEGACY_VERSIONS ),
+				'protected_resource_metadata' => \GoldtWebMCP\MCP\Mcp_Metadata::prm_url(),
+				'issuer'                      => \GoldtWebMCP\MCP\Mcp_Metadata::issuer(),
+				'client_id_metadata_document' => \GoldtWebMCP\MCP\Mcp_Metadata::cimd_enabled(),
+			);
+		}
 
 		// Add usage instructions.
 		$manifest['usage'] = array(

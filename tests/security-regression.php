@@ -127,6 +127,12 @@ function qasec_rest( $endpoint, $token, $uid, $tool ) {
 		$d = $r->get_error_data();
 		return array( is_array( $d ) && isset( $d['status'] ) ? (int) $d['status'] : 400, $r->get_error_code() );
 	}
+	// 1.4.0: a refusal recorded in the audit log comes back as a WP_REST_Response (error body +
+	// X-Servio-Audit-Id header), not as a bare WP_Error.
+	if ( $r instanceof WP_REST_Response && $r->get_status() >= 400 ) {
+		$d = $r->get_data();
+		return array( (int) $r->get_status(), (string) ( is_array( $d ) ? ( $d['code'] ?? '' ) : '' ) );
+	}
 	return array( 200, 'ok' );
 }
 

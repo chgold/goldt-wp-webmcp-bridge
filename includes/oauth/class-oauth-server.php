@@ -91,6 +91,10 @@ class OAuth_Server {
 	public function exchange_code_for_token( $code, $client_id, $code_verifier, $redirect_uri ) {
 		global $wpdb;
 
+		// 1.4.0: an app identified by a Client ID Metadata Document sends its URL; the code is bound
+		// to the internal id of that URL (Cimd::internal_id), so map it (no fetch).
+		$client_id = Cimd::token_client_id( (string) $client_id );
+
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- OAuth code exchange
 		$auth_code = $wpdb->get_row(
 			$wpdb->prepare(
@@ -260,6 +264,8 @@ class OAuth_Server {
 	 */
 	public function exchange_refresh_token( $refresh_token, $client_id ) {
 		global $wpdb;
+
+		$client_id = Cimd::token_client_id( (string) $client_id );
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- OAuth refresh token exchange
 		$token_data = $wpdb->get_row(
@@ -725,7 +731,20 @@ class OAuth_Server {
 		}
 
 		$allowed_uris = json_decode( $client->redirect_uris, true );
-		return in_array( $redirect_uri, $allowed_uris, true );
+		if ( ! is_array( $allowed_uris ) ) {
+			return false;
+		}
+		if ( in_array( $redirect_uri, $allowed_uris, true ) ) {
+			return true;
+		}
+		// Servio §5.7.1 / RFC 8252 §7.3 (1.4.0): a registered http loopback URI of a native app
+		// (Claude Code: http://localhost/callback) matches a request that differs ONLY in the port.
+		foreach ( $allowed_uris as $allowed ) {
+			if ( is_string( $allowed ) && Cimd::loopback_match( $allowed, (string) $redirect_uri ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

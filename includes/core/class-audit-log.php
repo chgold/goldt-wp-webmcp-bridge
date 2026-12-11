@@ -96,6 +96,25 @@ class Audit_Log {
 	 */
 	private static $rate_rows = array();
 
+	/**
+	 * Audit channel of the transport serving the current call ('' = from the confirmation
+	 * context, i.e. rest / inprocess). 1.4.0: 'mcp' while the native MCP endpoint dispatches.
+	 *
+	 * @var string
+	 */
+	private static $channel = '';
+
+	/**
+	 * Set (or clear with '') the transport channel recorded on the rows of the current call.
+	 *
+	 * @since 1.4.0
+	 * @param string $channel Channel ('' | 'mcp').
+	 * @return void
+	 */
+	public static function set_channel( $channel ) {
+		self::$channel = substr( sanitize_key( (string) $channel ), 0, 20 );
+	}
+
 	// ------------------------------------------------------------------ setup.
 
 	/**
@@ -260,7 +279,7 @@ class Audit_Log {
 			'user_id'         => (int) \get_current_user_id(),
 			'args'            => $args,
 			'started'         => microtime( true ),
-			'channel'         => (string) ( $ctx['channel'] ?? '' ),
+			'channel'         => '' !== self::$channel ? self::$channel : (string) ( $ctx['channel'] ?? '' ),
 			'client_id'       => (string) ( $ctx['client_id'] ?? '' ),
 			'runtime'         => (string) ( $ctx['runtime'] ?? '' ),
 			'caller'          => '',
@@ -503,7 +522,7 @@ class Audit_Log {
 			'module'          => (string) strstr( (string) $tool, '.', true ),
 			'access'          => 'write',
 			'user_id'         => $user_id,
-			'channel'         => (string) ( $ctx['channel'] ?? '' ),
+			'channel'         => '' !== self::$channel ? self::$channel : (string) ( $ctx['channel'] ?? '' ),
 			'client_id'       => (string) ( $ctx['client_id'] ?? '' ),
 			'runtime'         => (string) ( $ctx['runtime'] ?? '' ),
 			'caller'          => 'inprocess' === ( $ctx['channel'] ?? '' ) ? (string) ( $ctx['client_id'] ?? '' ) : '',

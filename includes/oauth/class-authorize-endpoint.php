@@ -88,6 +88,18 @@ class Authorize_Endpoint {
 			return;
 		}
 
+		// 1.4.0 (native MCP endpoint): an app may identify with the https URL of its own Client ID
+		// Metadata Document. The document is read with the SSRF-safe fetcher and becomes the client
+		// row (its redirect_uris are the only ones accepted). An invalid one is an error page, never a redirect.
+		if ( Cimd::is_url( $client_id ) ) {
+			$cimd_id = Cimd::resolve( $client_id );
+			if ( is_wp_error( $cimd_id ) ) {
+				$this->send_error( 'invalid_client', $cimd_id->get_error_message() );
+				return;
+			}
+			$client_id = $cimd_id;
+		}
+
 		// 4B: Validate client with fuzzy matching; get canonical client_id back.
 		$canonical_client_id = $this->oauth_server->validate_client( $client_id );
 		if ( ! $canonical_client_id ) {
@@ -118,7 +130,21 @@ class Authorize_Endpoint {
 			return;
 		}
 
-		$scopes = ! empty( $scope ) ? explode( ' ', $scope ) : array( 'read' );
+		// RFC 8707 (1.4.0): a token may only be requested for this site's own resources (the MCP
+		// endpoint or the site). Checked after the redirect URI, still shown as an error page.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$resource = isset( $_GET['resource'] ) ? esc_url_raw( wp_unslash( $_GET['resource'] ) ) : '';
+		if ( ! \GoldtWebMCP\MCP\Mcp_Metadata::resource_allowed( $resource ) ) {
+			$this->send_error( 'invalid_target', 'The requested resource is not served by this site.' );
+			return;
+		}
+
+		$scopes = ! empty( $scope ) ? preg_split( '/\s+/', trim( $scope ) ) : array( 'read' );
+		// Refresh tokens are always issued; MCP clients may still ask for offline_access.
+		$scopes = array_values( array_diff( $scopes, array( 'offline_access' ) ) );
+		if ( empty( $scopes ) ) {
+			$scopes = array( 'read' );
+		}
 
 		if ( ! $this->oauth_server->validate_scopes( $client_id, $scopes ) ) {
 			$this->send_error( 'invalid_scope', 'Invalid scope requested' );
@@ -198,6 +224,8 @@ class Authorize_Endpoint {
 			array(
 				'code'  => $code,
 				'state' => $state,
+				// RFC 9207 (1.4.0): the issuer, so the client can detect a mix-up.
+				'iss'   => rawurlencode( \GoldtWebMCP\MCP\Mcp_Metadata::issuer() ),
 			),
 			$redirect_uri
 		);
@@ -251,6 +279,7 @@ class Authorize_Endpoint {
 				'error'             => 'access_denied',
 				'error_description' => 'User denied authorization',
 				'state'             => $state,
+				'iss'               => rawurlencode( \GoldtWebMCP\MCP\Mcp_Metadata::issuer() ),
 			),
 			$redirect_uri
 		);
@@ -290,6 +319,7 @@ class Authorize_Endpoint {
 		);
 
 		$withheld_scopes = $this->withheld_scopes;
+		$goldtwmcp_cimd  = Cimd::consent_details( $client ? $client : array(), $redirect_uri );
 
 		include GOLDTWMCP_PATH . 'includes/oauth/views/consent-screen.php';
 		exit;

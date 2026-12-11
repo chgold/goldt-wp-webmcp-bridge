@@ -29,6 +29,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<p style="color: #646970; font-size: 14px;">
 				<?php esc_html_e( 'is requesting access to your account', 'goldt-webmcp-bridge' ); ?>
 			</p>
+			<?php if ( ! empty( $goldtwmcp_cimd['is_cimd'] ) ) : ?>
+				<p style="color: #646970; font-size: 13px;">
+					<?php
+					/* translators: %s: host name that published the app's identity document, e.g. claude.ai */
+					echo esc_html( sprintf( __( 'App identity published by: %s', 'goldt-webmcp-bridge' ), $goldtwmcp_cimd['publisher'] ) );
+					?>
+				</p>
+			<?php endif; ?>
+			<?php if ( ! empty( $goldtwmcp_cimd['return_host'] ) ) : ?>
+				<p style="color: #646970; font-size: 13px;">
+					<?php
+					/* translators: %s: host name the browser returns to after approval */
+					echo esc_html( sprintf( __( 'After you approve, you return to: %s', 'goldt-webmcp-bridge' ), $goldtwmcp_cimd['return_host'] ) );
+					?>
+				</p>
+			<?php endif; ?>
+			<?php if ( ! empty( $goldtwmcp_cimd['loopback'] ) ) : ?>
+				<p style="color: #b32d2e; font-size: 13px;">
+					<?php esc_html_e( 'This app runs on your own computer. Approve only if you started the connection yourself just now.', 'goldt-webmcp-bridge' ); ?>
+				</p>
+			<?php endif; ?>
 		</div>
 
 		<div class="scopes-section">

@@ -243,6 +243,8 @@ class Tools_Endpoint {
 						'required_scope' => $tool['required_scope'] ?? 'write',
 						'description'    => $tool['description'],
 						'input_schema'   => $tool['input_schema'],
+						// 1.4.0: the native MCP endpoint maps it to annotations + the confirmation arguments.
+						'confirmation'   => $tool['confirmation'] ?? null,
 					);
 				}
 			}
@@ -257,10 +259,46 @@ class Tools_Endpoint {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function execute_tool( $request ) {
-		$tool_name   = $request->get_param( 'tool' );
 		$json_params = $request->get_json_params();
-		$params      = $json_params ? $json_params : array();
+		$params      = is_array( $json_params ) ? $json_params : array();
 
+		return $this->to_rest_response( $this->dispatch( (string) $request->get_param( 'tool' ), $params, (string) $request->get_body() ) );
+	}
+
+	/**
+	 * THE request path from a transport into the executor (1.4.0): the Servio REST tool endpoint
+	 * (execute_tool, /api/aiconnect-tools) and the native MCP endpoint (tools/call) both come here,
+	 * so scope, capability ceiling, confirmation gate, grants, audit and the tool's own checks are
+	 * the same code for both. There is no second permission path.
+	 *
+	 * The caller has authenticated the Bearer token (WordPress current user = the token's user) and
+	 * passed the per-user rate limit (check_permission).
+	 *
+	 * @since 1.4.0
+	 * @param string $tool_name     Tool name as sent (module.tool, or a legacy module_tool form).
+	 * @param array  $params        Tool arguments.
+	 * @param string $raw_body      Raw HTTP body (a signed runtime signs exactly these bytes).
+	 * @param string $audit_channel Audit channel of the transport ('' = rest; 'mcp').
+	 * @return array{result: mixed, headers: array<string,string>, status: int, tool: string, required_scope: string, found: bool}
+	 */
+	public function dispatch( $tool_name, array $params, $raw_body = '', $audit_channel = '' ) {
+		\GoldtWebMCP\Core\Audit_Log::set_channel( (string) $audit_channel );
+		try {
+			return $this->dispatch_inner( (string) $tool_name, $params, (string) $raw_body );
+		} finally {
+			\GoldtWebMCP\Core\Audit_Log::set_channel( '' );
+		}
+	}
+
+	/**
+	 * Body of dispatch() (split so the audit channel is always reset).
+	 *
+	 * @param string $tool_name Tool name as sent.
+	 * @param array  $params    Tool arguments.
+	 * @param string $raw_body  Raw HTTP body.
+	 * @return array
+	 */
+	private function dispatch_inner( $tool_name, array $params, $raw_body ) {
 		list($module_name, $tool_method) = $this->parse_tool_name( $tool_name );
 
 		$full_name = (string) $module_name . '.' . (string) $tool_method;
@@ -284,7 +322,7 @@ class Tools_Endpoint {
 		$required_scope = $tool['required_scope'] ?? 'write';
 
 		if ( ! $this->check_scope( $required_scope ) ) {
-			return $this->audited_error(
+			$out                   = $this->audited_error(
 				$full_name,
 				$params,
 				'insufficient_scope',
@@ -292,6 +330,8 @@ class Tools_Endpoint {
 				403,
 				'scope'
 			);
+			$out['required_scope'] = $required_scope;
+			return $out;
 		}
 
 		// A privileged scope (`delete`, `manage_users`, `admin`) only lets a
@@ -320,7 +360,7 @@ class Tools_Endpoint {
 		\GoldtWebMCP\Core\Grant_Policy::take_response_headers();
 		if ( ! empty( $tool['confirmation'] ) ) {
 			$v2 = array(
-				'runtime'          => \GoldtWebMCP\Core\Runtime_Signature::current( (string) $request->get_body() ),
+				'runtime'          => \GoldtWebMCP\Core\Runtime_Signature::current( $raw_body ),
 				'grant_token'      => \GoldtWebMCP\Core\Grant_Policy::header( \GoldtWebMCP\Core\Grant_Policy::HEADER_GRANT ),
 				'confirm_secret'   => \GoldtWebMCP\Core\Grant_Policy::header( \GoldtWebMCP\Core\Grant_Policy::HEADER_SECRET ),
 				'confirm_decision' => \GoldtWebMCP\Core\Grant_Policy::header( \GoldtWebMCP\Core\Grant_Policy::HEADER_DECISION ),
@@ -332,7 +372,7 @@ class Tools_Endpoint {
 		$result  = \GoldtWebMCP\Core\Audit_Log::run(
 			(string) $tool['name'],
 			$tool,
-			is_array( $params ) ? $params : array(),
+			$params,
 			static function () use ( $module, $tool_method, $params ) {
 				return $module->execute_tool( $tool_method, $params );
 			}
@@ -346,15 +386,42 @@ class Tools_Endpoint {
 		\GoldtWebMCP\Core\Confirmation::set_context( 'rest', $client_id );
 
 		if ( \is_wp_error( $result ) ) {
+			$data   = $result->get_error_data();
+			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 500;
+		} elseif ( is_array( $result ) && 'pending_confirmation' === ( $result['status'] ?? null ) ) {
+			// Not executed: waiting for the user's confirmation (Servio §6.5 — 202 Accepted).
+			$status = 202;
+		} else {
+			$status = 200;
+		}
+		return array(
+			'result'         => $result,
+			'headers'        => $headers,
+			'status'         => $status,
+			'tool'           => (string) $tool['name'],
+			'required_scope' => $required_scope,
+			'found'          => true,
+		);
+	}
+
+	/**
+	 * A dispatch() outcome as the REST answer (WP_REST_Response or WP_Error), headers included.
+	 *
+	 * @since 1.4.0
+	 * @param array $out dispatch() result.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	private function to_rest_response( array $out ) {
+		$result  = $out['result'];
+		$headers = $out['headers'];
+		if ( \is_wp_error( $result ) ) {
 			if ( $headers && function_exists( 'rest_convert_error_to_response' ) ) {
 				$result = \rest_convert_error_to_response( $result );
 				$result->set_headers( array_merge( $result->get_headers(), $headers ) );
 			}
 			return $result;
 		}
-
-		// Not executed: waiting for the user's confirmation (Servio §6.5 — 202 Accepted).
-		if ( is_array( $result ) && 'pending_confirmation' === ( $result['status'] ?? null ) ) {
+		if ( 202 === (int) $out['status'] ) {
 			$response = new \WP_REST_Response( $result, 202 );
 		} else {
 			$response = \rest_ensure_response( $result );
@@ -367,7 +434,7 @@ class Tools_Endpoint {
 	}
 
 	/**
-	 * A refusal before the module is reached: recorded in the audit log, answered as WP_Error.
+	 * A refusal before the module is reached: recorded in the audit log (dispatch() shape).
 	 *
 	 * @since 1.4.0
 	 * @param string $tool    Full tool name.
@@ -376,19 +443,24 @@ class Tools_Endpoint {
 	 * @param string $message Message.
 	 * @param int    $status  HTTP status.
 	 * @param string $layer   Refusing layer.
-	 * @return \WP_Error|\WP_REST_Response
+	 * @return array
 	 */
 	private function audited_error( $tool, $params, $code, $message, $status, $layer ) {
 		$audit_id = \GoldtWebMCP\Core\Audit_Log::record_denied( $tool, is_array( $params ) ? $params : array(), $code, $status, $layer );
-		$error    = new \WP_Error( $code, $message, array( 'status' => $status ) );
 		\GoldtWebMCP\Core\Audit_Log::take_last_audit_id();
-		if ( '' === $audit_id || ! function_exists( 'rest_convert_error_to_response' ) ) {
-			return $error;
+		$headers = array();
+		if ( '' !== $audit_id ) {
+			// servio-audit-v1: a refused call carries its audit id too.
+			$headers[ \GoldtWebMCP\Core\Audit_Log::HEADER_AUDIT_ID ] = $audit_id;
 		}
-		// servio-audit-v1: a refused call carries its audit id too.
-		$response = \rest_convert_error_to_response( $error );
-		$response->header( \GoldtWebMCP\Core\Audit_Log::HEADER_AUDIT_ID, $audit_id );
-		return $response;
+		return array(
+			'result'         => new \WP_Error( $code, $message, array( 'status' => $status ) ),
+			'headers'        => $headers,
+			'status'         => (int) $status,
+			'tool'           => (string) $tool,
+			'required_scope' => '',
+			'found'          => 'not_found' !== $layer,
+		);
 	}
 
 	/**

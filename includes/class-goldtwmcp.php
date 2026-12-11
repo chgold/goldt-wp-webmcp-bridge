@@ -136,12 +136,18 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/oauth/class-token-endpoint.php';
 		require_once GOLDTWMCP_PATH . 'includes/oauth/class-revoke-endpoint.php';
 		require_once GOLDTWMCP_PATH . 'includes/oauth/class-bearer-auth.php';
+		require_once GOLDTWMCP_PATH . 'includes/oauth/class-cimd.php';
+
+		// Native remote MCP endpoint (1.4.0, servio-mcp-v1).
+		require_once GOLDTWMCP_PATH . 'includes/mcp/class-mcp-metadata.php';
+		require_once GOLDTWMCP_PATH . 'includes/mcp/class-mcp-server.php';
 		require_once GOLDTWMCP_PATH . 'includes/oauth/class-admin-ui.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-token-registry-admin.php';
 		require_once GOLDTWMCP_PATH . 'includes/user/class-my-tokens-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/user/class-confirmation-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-grant-settings.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-audit-admin-pages.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-mcp-settings.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-info-page.php';
 	}
 
@@ -301,6 +307,10 @@ class GoldtWebMCP_Plugin {
 		$audit_pages = new \GoldtWebMCP\Admin\Audit_Admin_Pages();
 		$audit_pages->init();
 
+		// Native MCP endpoint (1.4.0): admin page with the address to paste into Claude / ChatGPT.
+		$mcp_settings = new \GoldtWebMCP\Admin\Mcp_Settings();
+		$mcp_settings->init();
+
 		// Register daily cron for token cleanup.
 		add_action( 'goldtwmcp_token_cleanup_cron', array( '\GoldtWebMCP\OAuth\Token_Registry', 'run_cleanup' ) );
 		if ( ! wp_next_scheduled( 'goldtwmcp_token_cleanup_cron' ) ) {
@@ -322,6 +332,12 @@ class GoldtWebMCP_Plugin {
 		add_rewrite_rule( '^api/aiconnect-manifest/?$', 'index.php?aiconnect_endpoint=manifest', 'top' );
 		add_rewrite_rule( '^api/aiconnect-tools/?$', 'index.php?aiconnect_endpoint=tools', 'top' );
 		add_rewrite_rule( '^api/aiconnect-oauth/?$', 'index.php?aiconnect_endpoint=oauth', 'top' );
+
+		// Native MCP endpoint + OAuth discovery documents (1.4.0, servio-mcp-v1).
+		\GoldtWebMCP\MCP\Mcp_Metadata::add_rewrite_rules();
+		if ( ! has_action( 'wp_loaded', array( '\GoldtWebMCP\MCP\Mcp_Metadata', 'maybe_flush_rules' ) ) ) {
+			add_action( 'wp_loaded', array( '\GoldtWebMCP\MCP\Mcp_Metadata', 'maybe_flush_rules' ), 1000 );
+		}
 	}
 
 	/**
@@ -352,6 +368,14 @@ class GoldtWebMCP_Plugin {
 			return;
 		}
 
+		// Native MCP endpoint (1.4.0): its own transport rules (Origin check, CORS, 401 challenge,
+		// 202 without a body) — handled before the generic headers below.
+		if ( \GoldtWebMCP\MCP\Mcp_Metadata::EP_MCP === $endpoint ) {
+			nocache_headers();
+			( new \GoldtWebMCP\MCP\Mcp_Server( $this->tools_endpoint ) )->serve();
+			exit;
+		}
+
 		// Set JSON content type for all API responses.
 		header( 'Content-Type: application/json; charset=utf-8' );
 
@@ -375,6 +399,11 @@ class GoldtWebMCP_Plugin {
 				break;
 			case 'oauth':
 				$this->serve_oauth();
+				break;
+			case \GoldtWebMCP\MCP\Mcp_Metadata::EP_PRM:
+			case \GoldtWebMCP\MCP\Mcp_Metadata::EP_ASM:
+			case \GoldtWebMCP\MCP\Mcp_Metadata::EP_JWKS:
+				\GoldtWebMCP\MCP\Mcp_Metadata::serve( $endpoint );
 				break;
 			default:
 				status_header( 404 );
@@ -542,6 +571,22 @@ class GoldtWebMCP_Plugin {
 			return;
 		}
 
+		// RFC 6749 §5.1: token responses (and errors) are never cached.
+		header( 'Cache-Control: no-store' );
+		header( 'Pragma: no-cache' );
+
+		// RFC 8707 (1.4.0): only this site's own resources (the MCP endpoint or the site).
+		if ( ! \GoldtWebMCP\MCP\Mcp_Metadata::resource_allowed( (string) ( $params['resource'] ?? '' ) ) ) {
+			status_header( 400 );
+			echo wp_json_encode(
+				array(
+					'error'             => 'invalid_target',
+					'error_description' => 'The requested resource is not served by this site.',
+				)
+			);
+			return;
+		}
+
 		// Route to the existing OAuth server.
 		$oauth = new \GoldtWebMCP\OAuth\OAuth_Server();
 
@@ -667,6 +712,17 @@ class GoldtWebMCP_Plugin {
 							</td>
 						</tr>
 
+						<tr>
+							<td><strong><?php esc_html_e( 'MCP address', 'goldt-webmcp-bridge' ); ?>:</strong></td>
+							<td>
+							<?php if ( \GoldtWebMCP\MCP\Mcp_Metadata::enabled() ) : ?>
+								<code><?php echo esc_html( \GoldtWebMCP\MCP\Mcp_Metadata::endpoint_url() ); ?></code>
+								— <a href="<?php echo esc_url( admin_url( 'admin.php?page=' . \GoldtWebMCP\Admin\Mcp_Settings::PAGE ) ); ?>"><?php esc_html_e( 'how to connect Claude / ChatGPT', 'goldt-webmcp-bridge' ); ?></a>
+							<?php else : ?>
+								<?php esc_html_e( 'Off', 'goldt-webmcp-bridge' ); ?>
+							<?php endif; ?>
+							</td>
+						</tr>
 						<tr>
 							<td><strong>OAuth Tables:</strong></td>
 							<td>

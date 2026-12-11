@@ -68,6 +68,11 @@ class Token_Endpoint {
 	public function handle_token_request( $request ) {
 		$grant_type = $request->get_param( 'grant_type' );
 
+		// RFC 8707 (1.4.0): only this site's own resources (the MCP endpoint or the site).
+		if ( ! \GoldtWebMCP\MCP\Mcp_Metadata::resource_allowed( (string) $request->get_param( 'resource' ) ) ) {
+			return new \WP_Error( 'invalid_target', 'The requested resource is not served by this site.', array( 'status' => 400 ) );
+		}
+
 		if ( 'authorization_code' === $grant_type ) {
 			return $this->handle_authorization_code_grant( $request );
 		}
