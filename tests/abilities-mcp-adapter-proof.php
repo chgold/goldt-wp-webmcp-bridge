@@ -81,7 +81,8 @@ try {
 	$tag_id  = is_wp_error( $term ) ? 0 : (int) $term['term_id'];
 
 	$session = '';
-	$rpc     = static function ( $method, $params, $id = 1 ) use ( $base, $auth, &$session ) {
+	$proto   = ''; // negotiated protocol version: an HTTP client MUST send it on every request after initialize (MCP 2025-06-18).
+	$rpc     = static function ( $method, $params, $id = 1 ) use ( $base, $auth, &$session, &$proto ) {
 		$headers = array(
 			'Cookie'       => $auth['cookie'],
 			'X-WP-Nonce'   => $auth['nonce'],
@@ -90,6 +91,9 @@ try {
 		);
 		if ( '' !== $session ) {
 			$headers['Mcp-Session-Id'] = $session;
+		}
+		if ( '' !== $proto ) {
+			$headers['MCP-Protocol-Version'] = $proto;
 		}
 		$res = wp_remote_post(
 			$base,
@@ -118,6 +122,9 @@ try {
 		}
 		$body = (string) wp_remote_retrieve_body( $res );
 		$json = json_decode( $body, true );
+		if ( 'initialize' === $method && is_array( $json ) && ! empty( $json['result']['protocolVersion'] ) ) {
+			$proto = (string) $json['result']['protocolVersion'];
+		}
 		return array(
 			'http' => (int) wp_remote_retrieve_response_code( $res ),
 			'json' => is_array( $json ) ? $json : array( 'raw' => substr( $body, 0, 300 ) ),
