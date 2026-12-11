@@ -63,6 +63,13 @@ if ( $goldtwmcp_delete_all ) {
 
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}goldtwmcp_confirmation_log" );
+	// Action audit log (1.4.0): like the confirmation log, kept unless the admin chose to delete everything.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}goldtwmcp_audit_log" );
+	foreach ( array( 'goldtwmcp_audit_db_version', 'goldtwmcp_audit_retention_days', 'goldtwmcp_audit_undo_days', 'goldtwmcp_audit_log_reads', 'goldtwmcp_audit_ip_mode' ) as $goldtwmcp_option ) {
+		delete_option( $goldtwmcp_option );
+	}
+	wp_clear_scheduled_hook( 'goldtwmcp_audit_cleanup' );
 	foreach ( array( 'goldtwmcp_grants_enabled', 'goldtwmcp_grants_kill_switch', 'goldtwmcp_grants_category', 'goldtwmcp_grants_permanent', 'goldtwmcp_grants_email', 'goldtwmcp_grants_never', 'goldtwmcp_grants_roles', 'goldtwmcp_trusted_runtimes' ) as $goldtwmcp_option ) {
 		delete_option( $goldtwmcp_option );
 	}

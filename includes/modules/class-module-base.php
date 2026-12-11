@@ -100,6 +100,13 @@ abstract class Module_Base {
 			'required_scope' => $scope,
 			'confirmation'   => $confirmation,
 		);
+		// Action audit log (1.4.0): an undo handler for this tool, or why it cannot be undone.
+		if ( isset( $config['undo'] ) && is_array( $config['undo'] ) ) {
+			$this->tools[ $name ]['undo'] = $config['undo'];
+		}
+		if ( isset( $config['not_undoable'] ) && is_string( $config['not_undoable'] ) ) {
+			$this->tools[ $name ]['not_undoable'] = $config['not_undoable'];
+		}
 
 		if ( $this->manifest ) {
 			$manifest_config = array(
@@ -228,13 +235,37 @@ abstract class Module_Base {
 	 * @param string $tool_name Tool name (without module prefix).
 	 * @param array  $params Tool parameters.
 	 * @return array|\WP_Error
+	 * @throws \Throwable A tool's own error (re-thrown after the audit row is recorded).
 	 */
 	public function execute_tool( $tool_name, $params = array() ) {
 		if ( ! isset( $this->tools[ $tool_name ] ) ) {
 			return new \WP_Error( 'tool_not_found', sprintf( 'Tool %s not found', $tool_name ) );
 		}
 
-		$tool = $this->tools[ $tool_name ];
+		// Action audit log (1.4.0): every call that reaches a module — REST, in-process,
+		// confirmed execution — is one row, whatever the outcome.
+		$tool  = $this->tools[ $tool_name ];
+		$frame = \GoldtWebMCP\Core\Audit_Log::start( (string) $tool['name'], $tool, is_array( $params ) ? $params : array() );
+		try {
+			$result = $this->run_tool( $tool_name, $tool, $params );
+		} catch ( \Throwable $e ) {
+			\GoldtWebMCP\Core\Audit_Log::finish( $frame, new \WP_Error( 'tool_execution_error', $e->getMessage(), array( 'status' => 500 ) ) );
+			throw $e;
+		}
+		\GoldtWebMCP\Core\Audit_Log::finish( $frame, $result );
+		return $result;
+	}
+
+	/**
+	 * Validate, pass the confirmation gate and run the tool's callback.
+	 *
+	 * @since 1.4.0 (split from execute_tool)
+	 * @param string $tool_name Tool name (without module prefix).
+	 * @param array  $tool      Tool definition.
+	 * @param array  $params    Tool parameters.
+	 * @return array|\WP_Error
+	 */
+	private function run_tool( $tool_name, array $tool, $params ) {
 
 		$validated = $this->validate_params( $params, $tool['input_schema'] );
 		if ( \is_wp_error( $validated ) ) {
@@ -252,6 +283,9 @@ abstract class Module_Base {
 				return $gated;
 			}
 		}
+
+		// Undo snapshot (1.4.0): every check passed, the write is next.
+		\GoldtWebMCP\Core\Audit_Log::before_execute( (string) $tool['name'], is_array( $validated ) ? $validated : array() );
 
 		try {
 			return call_user_func( $tool['callback'], $validated );

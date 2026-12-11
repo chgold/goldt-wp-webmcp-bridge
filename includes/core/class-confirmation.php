@@ -1029,8 +1029,18 @@ class Confirmation {
 			'tool' => $full,
 			'hash' => self::args_hash( $args ),
 		);
+		$tools          = $def['module']->get_tools();
 		try {
-			return $def['module']->execute_tool( $def['method'], $args );
+			// Action audit log (1.4.0): the confirmed run is one row with via=confirmed and this
+			// confirmation_id (the confirmation event annotated the next call).
+			return Audit_Log::run(
+				$full,
+				(array) ( $tools[ $def['method'] ] ?? array( 'required_scope' => $def['required_scope'] ) ),
+				$args,
+				static function () use ( $def, $args ) {
+					return $def['module']->execute_tool( $def['method'], $args );
+				}
+			);
 		} finally {
 			self::$mode     = $previous;
 			self::$expected = null;

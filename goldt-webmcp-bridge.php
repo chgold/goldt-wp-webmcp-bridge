@@ -3,7 +3,7 @@
  * Plugin Name: Goldnat AI Connect
  * Plugin URI: https://plugins.goldnat.ai/wordpress/wordpress-plugin
  * Description: Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Author: Goldnat
  * Author URI: https://goldnat.ai
  * License: GPL v3
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GOLDTWMCP_VERSION', '1.3.0' );
+define( 'GOLDTWMCP_VERSION', '1.4.0' );
 define( 'GOLDTWMCP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'GOLDTWMCP_URL', plugin_dir_url( __FILE__ ) );
 
@@ -50,6 +50,9 @@ function goldtwmcp_activate() {
 	require_once GOLDTWMCP_PATH . 'includes/core/class-confirmation.php';
 	\GoldtWebMCP\Core\Confirmation::maybe_install();
 
+	require_once GOLDTWMCP_PATH . 'includes/core/class-audit-log.php';
+	\GoldtWebMCP\Core\Audit_Log::maybe_install();
+
 	add_option( 'goldtwmcp_version', GOLDTWMCP_VERSION );
 	add_option( 'goldtwmcp_installed', time() );
 
@@ -74,6 +77,7 @@ function goldtwmcp_deactivate() {
 	if ( $timestamp ) {
 		wp_unschedule_event( $timestamp, 'goldtwmcp_token_cleanup_cron' );
 	}
+	wp_clear_scheduled_hook( 'goldtwmcp_audit_cleanup' );
 	flush_rewrite_rules();
 }
 

@@ -4,7 +4,7 @@ Tags: ai, servio, rest-api, oauth, ai-agent
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -360,6 +360,12 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 
 == Changelog ==
 
+= 1.4.0 - 2026-12-11 =
+* New: AI activity log. Every action an AI agent takes - done, refused, failed, waiting for the user's approval or approved - is recorded once: time, user, AI app, tool, a shortened summary of the input (passwords, tokens and e-mail addresses masked), result, the item it acted on, the approval or permission used, IP address. Admins see everything under Goldnat AI Connect > AI activity log (filters, details, CSV export); every user sees their own under Users > My AI activity. Kept 90 days by default (setting), deleted with the user's account, included in WordPress's personal-data export and erase tools.
+* New: Undo. Changes made through the WordPress content tools can be undone for 30 days (setting): new posts, pages, comments and tags go to the trash / are deleted, edits get their previous values back, trashed items come back with their previous status, comment moderation goes back to the previous status. Undo uses the same WordPress functions and permission checks as the admin screens, stops with a warning when someone changed the item afterwards, and asks the user to confirm when it removes something. E-mails, notifications, payments and permanent deletions cannot be undone and are shown as such.
+* New tools: listActionLog (your own activity) and undoAction. Every tool answer carries the header X-Servio-Audit-Id. Add-ons can register undo handlers (filter `goldtwmcp_undo_handlers`). Manifest: top-level `audit` object (`servio-audit-v1`).
+* Database: new table goldtwmcp_audit_log (added automatically). Tests: tests/audit-log-regression.php.
+
 = 1.3.0 - 2026-12-09 =
 * New: "Approve and remember". When an AI agent asks to run an action that deletes something or moves money, the user can approve it for this time only, for 1 hour, until the end of today, or until they remove it - for this action only, or for all hard-to-undo actions. Money actions can only be remembered one action at a time. A permission never lets an agent do more than the user's own account may do.
 * New page "My AI apps' permissions" (Users / Profile > AI actions): every permission with its app, scope, end time and last use, and a Remove button. Every new permission shows a notice in the dashboard and the admin bar (optional e-mail). "Also apply to the other waiting requests" approves the waiting requests the new rule covers.
@@ -371,13 +377,13 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 * Fix: the AI tokens of a deleted user stop working at once. Deleting a user revokes that user's tokens, and a token of a user that no longer exists is refused (401, invalid_token; a refresh answers invalid_grant). Before, such a token kept working and ran as a guest.
 * Fix: listPosts / listPages with a status they do not support (for example trash) answer 400 with the allowed values (publish, future, draft, pending, private, any), like the WordPress REST API. Before, they silently listed published posts. Tests: tests/deleted-user-and-status-regression.php.
 
-= 1.2.18 - 2026-12-01 =
-* Name: the plugin is now called **Goldnat AI Connect** everywhere you see it - the plugin list, the admin menu, the settings and connect pages, the /ai-connect/ page and the sign-in screen - the same name as the rest of the Goldnat AI Connect family. Only names change: the plugin folder and wordpress.org address (`goldt-webmcp-bridge`), the text domain, settings, database tables, REST and OAuth addresses, tokens and tools are all unchanged, so connected AI agents keep working.
-
 = Earlier versions =
-* The changelog of version 1.2.17 and earlier is in changelog.txt, included with the plugin.
+* The changelog of version 1.2.18 and earlier is in changelog.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+New: an activity log of everything AI agents do on your site, with Undo for content changes (30 days). Nothing to configure.
 
 = 1.3.0 =
 New: "approve and remember" for actions that need your approval, a page to see and remove those permissions, and approval inside the goldnat app. By default only administrators may give permissions (Goldnat AI Connect > AI permissions).

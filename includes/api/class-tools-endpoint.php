@@ -263,13 +263,19 @@ class Tools_Endpoint {
 
 		list($module_name, $tool_method) = $this->parse_tool_name( $tool_name );
 
+		$full_name = (string) $module_name . '.' . (string) $tool_method;
+		// Action audit log (1.4.0): who calls, from which app (set before any refusal is recorded).
+		$token_data = $this->bearer_auth->get_current_token_data();
+		$client_id  = is_array( $token_data ) ? (string) ( $token_data['client_id'] ?? '' ) : '';
+		\GoldtWebMCP\Core\Confirmation::set_context( 'rest', $client_id );
+
 		if ( ! isset( $this->modules[ $module_name ] ) ) {
-			return new \WP_Error( 'module_not_found', sprintf( 'Module %s not found', $module_name ), array( 'status' => 404 ) );
+			return $this->audited_error( $full_name, $params, 'module_not_found', sprintf( 'Module %s not found', $module_name ), 404, 'not_found' );
 		}
 
 		$module = $this->find_module_for_tool( $module_name, $tool_method );
 		if ( ! $module ) {
-			return new \WP_Error( 'tool_not_found', sprintf( 'Tool %s not found', $tool_method ), array( 'status' => 404 ) );
+			return $this->audited_error( $full_name, $params, 'tool_not_found', sprintf( 'Tool %s not found', $tool_method ), 404, 'not_found' );
 		}
 
 		$tools = $module->get_tools();
@@ -278,10 +284,13 @@ class Tools_Endpoint {
 		$required_scope = $tool['required_scope'] ?? 'write';
 
 		if ( ! $this->check_scope( $required_scope ) ) {
-			return new \WP_Error(
+			return $this->audited_error(
+				$full_name,
+				$params,
 				'insufficient_scope',
 				sprintf( 'This tool requires the "%s" scope. Please re-authorize with the required permissions.', $required_scope ),
-				array( 'status' => 403 )
+				403,
+				'scope'
 			);
 		}
 
@@ -290,12 +299,15 @@ class Tools_Endpoint {
 		// matching WordPress capability right now (covers demoted users and
 		// add-on tools without their own capability check).
 		if ( ! \GoldtWebMCP\OAuth\Scopes::user_can_use_scope( $required_scope, \get_current_user_id() ) ) {
-			return new \WP_Error(
+			return $this->audited_error(
+				$full_name,
+				$params,
 				'insufficient_capability',
 				'admin' === $required_scope
 					? 'This tool requires a WordPress administrator account.'
 					: sprintf( 'Your WordPress account does not have the permissions required by the "%s" scope.', $required_scope ),
-				array( 'status' => 403 )
+				403,
+				'capability'
 			);
 		}
 
@@ -304,9 +316,7 @@ class Tools_Endpoint {
 		// client runtime is recognised by its signature only — never by the token's client id)
 		// and the confirmation headers. They are headers, never tool arguments: the model
 		// cannot set them, and an argument with such a name means nothing.
-		$token_data = $this->bearer_auth->get_current_token_data();
-		$client_id  = is_array( $token_data ) ? (string) ( $token_data['client_id'] ?? '' ) : '';
-		$v2         = array();
+		$v2 = array();
 		\GoldtWebMCP\Core\Grant_Policy::take_response_headers();
 		if ( ! empty( $tool['confirmation'] ) ) {
 			$v2 = array(
@@ -319,8 +329,20 @@ class Tools_Endpoint {
 		}
 		\GoldtWebMCP\Core\Confirmation::set_context( 'rest', $client_id, $v2 );
 
-		$result  = $module->execute_tool( $tool_method, $params );
+		$result  = \GoldtWebMCP\Core\Audit_Log::run(
+			(string) $tool['name'],
+			$tool,
+			is_array( $params ) ? $params : array(),
+			static function () use ( $module, $tool_method, $params ) {
+				return $module->execute_tool( $tool_method, $params );
+			}
+		);
 		$headers = \GoldtWebMCP\Core\Grant_Policy::take_response_headers();
+		// servio-audit-v1: the row of this call, so the agent can offer "undo that".
+		$audit_id = \GoldtWebMCP\Core\Audit_Log::take_last_audit_id();
+		if ( '' !== $audit_id ) {
+			$headers[ \GoldtWebMCP\Core\Audit_Log::HEADER_AUDIT_ID ] = $audit_id;
+		}
 		\GoldtWebMCP\Core\Confirmation::set_context( 'rest', $client_id );
 
 		if ( \is_wp_error( $result ) ) {
@@ -342,6 +364,23 @@ class Tools_Endpoint {
 			$response->set_headers( array_merge( $response->get_headers(), $headers ) );
 		}
 		return $response;
+	}
+
+	/**
+	 * A refusal before the module is reached: recorded in the audit log, answered as WP_Error.
+	 *
+	 * @since 1.4.0
+	 * @param string $tool    Full tool name.
+	 * @param mixed  $params  Arguments.
+	 * @param string $code    Error code.
+	 * @param string $message Message.
+	 * @param int    $status  HTTP status.
+	 * @param string $layer   Refusing layer.
+	 * @return \WP_Error
+	 */
+	private function audited_error( $tool, $params, $code, $message, $status, $layer ) {
+		\GoldtWebMCP\Core\Audit_Log::record_denied( $tool, is_array( $params ) ? $params : array(), $code, $status, $layer );
+		return new \WP_Error( $code, $message, array( 'status' => $status ) );
 	}
 
 	/**
@@ -498,7 +537,11 @@ class Tools_Endpoint {
 		$user_id = \get_current_user_id();
 
 		$blacklisted_users = \get_option( 'goldtwmcp_blacklisted_users', array() );
+		$audit_tool        = ( $request instanceof \WP_REST_Request ) ? (string) $request->get_param( 'tool' ) : '';
 		if ( in_array( $user_id, $blacklisted_users, true ) ) {
+			if ( '' !== $audit_tool ) {
+				\GoldtWebMCP\Core\Audit_Log::record_denied( $audit_tool, array(), 'access_denied', 403, 'blocked' );
+			}
 			return new \WP_Error( 'access_denied', 'Your access to Goldnat AI Connect has been revoked', array( 'status' => 403 ) );
 		}
 
@@ -507,6 +550,9 @@ class Tools_Endpoint {
 		$rate_check = $this->rate_limiter->is_rate_limited( $identifier );
 
 		if ( $rate_check['limited'] ) {
+			if ( '' !== $audit_tool ) {
+				\GoldtWebMCP\Core\Audit_Log::record_denied( $audit_tool, array(), 'rate_limit_exceeded', 429, 'rate_limit' );
+			}
 			return new \WP_Error(
 				'rate_limit_exceeded',
 				sprintf( 'Rate limit exceeded: %s', $rate_check['reason'] ),

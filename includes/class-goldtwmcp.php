@@ -117,9 +117,13 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/core/class-confirmation.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-grant-policy.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-runtime-signature.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-audit-log.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-undo-registry.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-wp-undo-handlers.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-module-base.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-core-module.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-translation-module.php';
+		require_once GOLDTWMCP_PATH . 'includes/modules/class-audit-module.php';
 		require_once GOLDTWMCP_PATH . 'includes/api/class-tools-endpoint.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-tool-gateway.php';
 
@@ -137,6 +141,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/user/class-my-tokens-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/user/class-confirmation-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-grant-settings.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-audit-admin-pages.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-info-page.php';
 	}
 
@@ -177,6 +182,12 @@ class GoldtWebMCP_Plugin {
 		// This fires at plugins_loaded priority 9999, so extensions can safely
 		// register their callback at any priority up to 9998.
 		do_action( 'goldtwmcp_register_modules', $this );
+
+		// Action audit log (1.4.0): the activity-log tools (listActionLog, undoAction), after
+		// every other module so the built-in undo handlers see the content tools.
+		$audit_module           = new \GoldtWebMCP\Modules\Audit_Module( $this->manifest );
+		$this->modules['audit'] = $audit_module;
+		$this->tools_endpoint->register_module( $audit_module );
 	}
 
 	/**
@@ -273,6 +284,13 @@ class GoldtWebMCP_Plugin {
 
 		$info_page = new \GoldtWebMCP\Core\Info_Page();
 		$info_page->init();
+
+		// Action audit log + undo (1.4.0, servio-audit-v1).
+		\GoldtWebMCP\Core\Audit_Log::maybe_install();
+		\GoldtWebMCP\Core\Audit_Log::init();
+		// Built-in undo handlers: registered on first use (Undo_Registry::get), when translations are loaded.
+		$audit_pages = new \GoldtWebMCP\Admin\Audit_Admin_Pages();
+		$audit_pages->init();
 
 		// Register daily cron for token cleanup.
 		add_action( 'goldtwmcp_token_cleanup_cron', array( '\GoldtWebMCP\OAuth\Token_Registry', 'run_cleanup' ) );

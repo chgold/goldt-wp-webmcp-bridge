@@ -143,9 +143,12 @@ class Tool_Gateway {
 		$tool    = (string) $tool;
 		$user_id = (int) \get_current_user_id();
 		$layer   = $this->denied_layer( $tool, $context, $user_id );
+		Confirmation::set_context( 'inprocess', isset( $context['caller'] ) ? (string) $context['caller'] : '' );
 		if ( null !== $layer ) {
 			$status = 'not_found' === $layer ? 404 : 403;
-			return $this->finish( $tool, $context, $user_id, $this->deny( $tool, $layer, $status ) );
+			$out    = $this->deny( $tool, $layer, $status );
+			Audit_Log::record_denied( $tool, $args, (string) $out['error']['code'], $status, $layer );
+			return $this->finish( $tool, $context, $user_id, $out );
 		}
 
 		$identifier = $this->rate_identifier( $user_id, $context );
@@ -154,13 +157,22 @@ class Tool_Gateway {
 			$out                     = $this->deny( $tool, 'rate_limit', 429 );
 			$out['error']['message'] = 'Rate limit exceeded';
 			$out['retry_after']      = (int) ( $rate['retry_after'] ?? 60 );
+			Audit_Log::record_denied( $tool, $args, 'rate_limit', 429, 'rate_limit' );
 			return $this->finish( $tool, $context, $user_id, $out );
 		}
 		$this->rate_limiter->record_request( $identifier );
 
-		$def = $this->endpoint->resolve_tool( $tool );
+		$def   = $this->endpoint->resolve_tool( $tool );
+		$tools = $def['module']->get_tools();
 		Confirmation::set_context( 'inprocess', isset( $context['caller'] ) ? (string) $context['caller'] : '' );
-		$result = $def['module']->execute_tool( $def['method'], $args );
+		$result = Audit_Log::run(
+			$tool,
+			(array) ( $tools[ $def['method'] ] ?? array( 'required_scope' => $def['required_scope'] ) ),
+			$args,
+			static function () use ( $def, $args ) {
+				return $def['module']->execute_tool( $def['method'], $args );
+			}
+		);
 
 		// Gated tool: not executed, waiting for the user's confirmation (1.2.13).
 		if ( is_array( $result ) && 'pending_confirmation' === ( $result['status'] ?? null ) ) {
@@ -326,6 +338,12 @@ class Tool_Gateway {
 	 * @return array
 	 */
 	private function finish( $tool, array $context, $user_id, array $out ) {
+		if ( ! isset( $out['audit_id'] ) ) {
+			$id = Audit_Log::take_last_audit_id();
+			if ( '' !== $id ) {
+				$out['audit_id'] = $id;
+			}
+		}
 		/**
 		 * Fires after every in-process tool call (allowed or denied).
 		 *

@@ -359,6 +359,14 @@ class Manifest {
 		// Add tools if registered.
 		if ( ! empty( $this->tools ) ) {
 			$manifest['tools'] = $this->get_tools();
+			// servio-audit-v1 (1.4.0): tools whose calls can be undone.
+			foreach ( $manifest['tools'] as $i => $t ) {
+				if ( Undo_Registry::has( (string) $t['name'] ) ) {
+					$manifest['tools'][ $i ]['undo'] = 'available';
+				}
+			}
+			// Action audit log + undo (top-level object: capabilities is a closed set).
+			$manifest['audit'] = Audit_Log::manifest_block();
 		}
 
 		// Build dynamic instructions for the AI agent.
@@ -379,7 +387,12 @@ class Manifest {
 				. "- No results? Try removing filters or broadening date range\n"
 				. "- 'Recent content' without date → try last week, then last month\n\n"
 				. $this->get_translation_instructions()
-				. $this->get_confirmation_instructions();
+				. $this->get_confirmation_instructions()
+				. "\n## ACTIVITY LOG AND UNDO\n"
+				. 'Every action you take is recorded in the site\'s AI activity log (the user and the site admin can see it). '
+				. 'Each tool answer carries the header X-Servio-Audit-Id. If the user asks to take back something you did, '
+				. 'call the listActionLog tool (undoable_only=true) and the undoAction tool with that audit_id. '
+				. "Do not undo on your own initiative. E-mails, notifications, payments and permanent deletions cannot be undone — say so.\n";
 		}
 
 		// Confirmation flow descriptor (only when at least one tool needs the user's confirmation).
