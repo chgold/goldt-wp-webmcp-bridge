@@ -132,7 +132,8 @@ class Tool_Gateway {
 	 * Run a tool as the CURRENT user.
 	 *
 	 * Context keys: channel (default "inprocess"), caller (free text, for the
-	 * goldtwmcp_tool_gateway_call action), allowed_tools (restriction), rate_bucket.
+	 * goldtwmcp_tool_gateway_call action), allowed_tools (restriction), rate_bucket,
+	 * rate_shared (1.4.0: count in the user's REST bucket user_{id}).
 	 *
 	 * @param string $tool    Full tool name.
 	 * @param array  $args    Tool arguments.
@@ -296,6 +297,11 @@ class Tool_Gateway {
 	 * @return string
 	 */
 	private function rate_identifier( $user_id, array $context ) {
+		if ( $user_id > 0 && ! empty( $context['rate_shared'] ) ) {
+			// 1.4.0: a transport that acts for the user's own agent (WordPress Abilities) counts in
+			// the user's REST bucket - the same limit as the tool endpoint and the MCP endpoint.
+			return 'user_' . $user_id;
+		}
 		if ( $user_id > 0 ) {
 			$who = 'user_' . $user_id;
 		} else {

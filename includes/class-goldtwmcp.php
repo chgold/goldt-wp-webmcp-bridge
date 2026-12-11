@@ -52,6 +52,13 @@ class GoldtWebMCP_Plugin {
 	private $tool_gateway = null;
 
 	/**
+	 * WordPress Abilities bridge (1.4.0).
+	 *
+	 * @var \GoldtWebMCP\Core\Abilities_Bridge|null
+	 */
+	private $abilities_bridge = null;
+
+	/**
 	 * The running plugin instance (set in goldtwmcp_init()).
 	 *
 	 * @var GoldtWebMCP_Plugin|null
@@ -126,6 +133,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-audit-module.php';
 		require_once GOLDTWMCP_PATH . 'includes/api/class-tools-endpoint.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-tool-gateway.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-abilities-bridge.php';
 
 		// OAuth 2.0 components.
 		require_once GOLDTWMCP_PATH . 'includes/oauth/class-database.php';
@@ -250,6 +258,18 @@ class GoldtWebMCP_Plugin {
 	}
 
 	/**
+	 * WordPress Abilities bridge (1.4.0): every registered tool as a WordPress Ability.
+	 *
+	 * @return \GoldtWebMCP\Core\Abilities_Bridge
+	 */
+	public function get_abilities_bridge() {
+		if ( null === $this->abilities_bridge ) {
+			$this->abilities_bridge = new \GoldtWebMCP\Core\Abilities_Bridge( $this->tools_endpoint, $this->get_tool_gateway(), $this->manifest );
+		}
+		return $this->abilities_bridge;
+	}
+
+	/**
 	 * Run the plugin.
 	 *
 	 * @return void
@@ -310,6 +330,10 @@ class GoldtWebMCP_Plugin {
 		// Native MCP endpoint (1.4.0): admin page with the address to paste into Claude / ChatGPT.
 		$mcp_settings = new \GoldtWebMCP\Admin\Mcp_Settings();
 		$mcp_settings->init();
+
+		// WordPress Abilities API (1.4.0, WordPress 6.9+ only — feature-detected inside): every
+		// tool of the registry as an Ability in the "goldnat" category, run through the gateway.
+		$this->get_abilities_bridge()->init();
 
 		// Register daily cron for token cleanup.
 		add_action( 'goldtwmcp_token_cleanup_cron', array( '\GoldtWebMCP\OAuth\Token_Registry', 'run_cleanup' ) );

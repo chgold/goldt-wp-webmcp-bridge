@@ -292,7 +292,8 @@ class Audit_Log {
 			'risk'            => is_array( $def['confirmation'] ?? null ) ? (string) ( $def['confirmation']['risk'] ?? '' ) : '',
 			'not_undoable'    => isset( $def['not_undoable'] ) ? (string) $def['not_undoable'] : '',
 		);
-		if ( 'inprocess' === $frame['channel'] ) {
+		// The in-process caller's name, also when a transport channel ('abilities') is recorded.
+		if ( 'inprocess' === ( $ctx['channel'] ?? '' ) ) {
 			$frame['caller'] = $frame['client_id'];
 		}
 		if ( null !== self::$next ) {

@@ -73,6 +73,10 @@ if ( $goldtwmcp_delete_all ) {
 	foreach ( array( 'goldtwmcp_grants_enabled', 'goldtwmcp_grants_kill_switch', 'goldtwmcp_grants_category', 'goldtwmcp_grants_permanent', 'goldtwmcp_grants_email', 'goldtwmcp_grants_never', 'goldtwmcp_grants_roles', 'goldtwmcp_trusted_runtimes' ) as $goldtwmcp_option ) {
 		delete_option( $goldtwmcp_option );
 	}
+	// Native MCP endpoint + WordPress Abilities switches (1.4.0).
+	foreach ( array( 'goldtwmcp_mcp_enabled', 'goldtwmcp_mcp_cimd_enabled', 'goldtwmcp_mcp_cimd_hosts', 'goldtwmcp_mcp_allowed_origins', 'goldtwmcp_abilities_enabled' ) as $goldtwmcp_option ) {
+		delete_option( $goldtwmcp_option );
+	}
 	delete_option( 'goldtwmcp_rate_limit_per_minute' );
 	delete_option( 'goldtwmcp_rate_limit_per_hour' );
 	delete_option( 'goldtwmcp_delete_on_uninstall' );
