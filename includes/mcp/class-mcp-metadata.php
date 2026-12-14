@@ -205,7 +205,7 @@ class Mcp_Metadata {
 			'response_modes_supported'                   => array( 'query' ),
 			'grant_types_supported'                      => array( 'authorization_code', 'refresh_token' ),
 			'code_challenge_methods_supported'           => array( 'S256' ),
-			'token_endpoint_auth_methods_supported'      => array( 'none' ),
+			'token_endpoint_auth_methods_supported'      => array( 'none', 'client_secret_basic', 'client_secret_post' ),
 			'revocation_endpoint_auth_methods_supported' => array( 'none' ),
 			'scopes_supported'                           => self::scopes(),
 			'client_id_metadata_document_supported'      => self::cimd_enabled(),

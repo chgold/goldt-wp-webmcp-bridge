@@ -86,9 +86,11 @@ class OAuth_Server {
 	 * @param string $client_id Client identifier.
 	 * @param string $code_verifier PKCE code verifier.
 	 * @param string $redirect_uri Redirect URI.
+	 * @param string|null $client_secret Client secret presented at the token endpoint (1.5.0; approved
+	 *                                   apps with a secret must present it — Approved_Apps::client_auth_error).
 	 * @return array|\WP_Error Token data or error.
 	 */
-	public function exchange_code_for_token( $code, $client_id, $code_verifier, $redirect_uri ) {
+	public function exchange_code_for_token( $code, $client_id, $code_verifier, $redirect_uri, $client_secret = null ) {
 		global $wpdb;
 
 		// 1.4.0: an app identified by a Client ID Metadata Document sends its URL; the code is bound
@@ -117,6 +119,12 @@ class OAuth_Server {
 
 		if ( $auth_code->client_id !== $client_id ) {
 			return new \WP_Error( 'invalid_client', 'Client ID mismatch' );
+		}
+
+		// 1.5.0: a confidential client (approved app with a secret) must authenticate.
+		$client_auth = Approved_Apps::client_auth_error( $client_id, $client_secret );
+		if ( null !== $client_auth ) {
+			return $client_auth;
 		}
 
 		if ( $auth_code->redirect_uri !== $redirect_uri ) {
@@ -260,9 +268,10 @@ class OAuth_Server {
 	 *
 	 * @param string $refresh_token Refresh token string.
 	 * @param string $client_id Client identifier.
+	 * @param string|null $client_secret Client secret presented at the token endpoint (1.5.0).
 	 * @return array|\WP_Error New token data or error.
 	 */
-	public function exchange_refresh_token( $refresh_token, $client_id ) {
+	public function exchange_refresh_token( $refresh_token, $client_id, $client_secret = null ) {
 		global $wpdb;
 
 		$client_id = Cimd::token_client_id( (string) $client_id );
@@ -281,6 +290,12 @@ class OAuth_Server {
 
 		if ( $token_data->client_id !== $client_id ) {
 			return new \WP_Error( 'invalid_client', 'Client ID mismatch' );
+		}
+
+		// 1.5.0: a confidential client (approved app with a secret) must authenticate.
+		$client_auth = Approved_Apps::client_auth_error( $client_id, $client_secret );
+		if ( null !== $client_auth ) {
+			return $client_auth;
 		}
 
 		// 1.3.0: never mint a new pair for a user that no longer exists (RFC 6749 §5.2 invalid_grant).

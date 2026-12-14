@@ -4,7 +4,7 @@ Tags: ai, servio, rest-api, oauth, ai-agent
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -347,6 +347,16 @@ Yes! Multiple options:
 
 Enable WordPress debug mode and check `wp-content/debug.log` for details.
 
+= Can I connect n8n or another automation tool? =
+Yes, through Goldnat AI Connect > Approved apps (1.5.0 and later). Tools like n8n sign in with OAuth but cannot introduce themselves to your site, so the administrator adds them by hand:
+
+1. In n8n, create a credential of type "MCP OAuth2 API" and copy its "OAuth Redirect URL" (for example https://n8n.example.com/rest/oauth2-credential/callback; a self-hosted n8n on the same computer: http://localhost:5678/rest/oauth2-credential/callback).
+2. In WordPress, Goldnat AI Connect > Approved apps > Add an app: a name, that exact URL as the callback URL, the permission levels (for example read and write), keep "Issue a client secret" on. Copy the client ID and the client secret (the secret is shown only once).
+3. In the n8n credential: "Use Dynamic Client Registration" off; Grant Type: PKCE; Authorization URL and Access Token URL: as shown on the Approved apps page; Client ID and Client Secret: from step 2; Scope: for example "read write"; Authentication: Header. Click "Connect my account", sign in to your site and approve.
+4. In an n8n "MCP Client" node: Server Transport "HTTP Streamable", MCP Endpoint URL {your site}/api/aiconnect-mcp, Authentication "MCP OAuth2", and the credential from step 3.
+
+n8n renews the sign-in by itself (refresh token), so the workflow keeps working after the 1-hour access token ends. The app acts only as the person who connected it, with that person's permissions; actions that delete things or move money still wait for that person's approval on your site (the tool answers with the approval link and does nothing until then), and every call is in the AI activity log. Deleting the app on the Approved apps page disconnects it at once. Callback URLs must be exact https addresses (http only for localhost / 127.0.0.1); wildcards are not accepted, and the site never accepts a callback URL that an app sends without the administrator having added it.
+
 = Where can I get support? =
 
 * **Community**: WordPress.org support forums
@@ -359,6 +369,12 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 4. An AI agent working on your site through Goldnat AI Connect
 
 == Changelog ==
+
+= 1.5.0 =
+* New: Approved apps (Goldnat AI Connect > Approved apps). The administrator adds an OAuth app by hand - name, its exact callback URL(s) (https; http only for localhost / 127.0.0.1), the most it may ask for (permission levels) and an optional client secret (shown once, kept only as a SHA-256 fingerprint). Tools such as n8n, which cannot introduce themselves to your site, can then connect to the MCP address with a normal sign-in and renew it by themselves (refresh token) instead of a copied token that stops after an hour. The app acts only as the person who signed in: the same permissions, approval for actions that delete things or move money, rate limits and activity log. Deleting an app disconnects every connection it holds at once. Step-by-step for n8n: see the FAQ and the Approved apps page.
+* New: the token address accepts client authentication with HTTP Basic (client_secret_basic) or in the request body (client_secret_post); an app with a client secret must send it, on sign-in and on every renewal (401 invalid_client otherwise). Apps without a secret (Claude, ChatGPT, goldnat and the other built-in apps) are not affected. The sign-in metadata lists the two methods.
+* Unchanged on purpose: no dynamic client registration - a sign-in request can never add a callback URL; every callback URL is checked exactly as before (PKCE S256 required).
+* Database: OAuth schema 2.0.12 (two columns on the clients table, added automatically). Tests: tests/approved-apps-regression.php.
 
 = 1.4.0 - 2026-12-11 =
 * New: AI activity log. Every action an AI agent takes - done, refused, failed, waiting for the user's approval or approved - is recorded once: time, user, AI app, tool, a shortened summary of the input (passwords, tokens and e-mail addresses masked), result, the item it acted on, the approval or permission used, IP address. Admins see everything under Goldnat AI Connect > AI activity log (filters, details, CSV export); every user sees their own under Users > My AI activity. Kept 90 days by default (setting), deleted with the user's account, included in WordPress's personal-data export and erase tools.
@@ -385,6 +401,9 @@ Enable WordPress debug mode and check `wp-content/debug.log` for details.
 * The changelog of version 1.2.18 and earlier is in changelog.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+New: Approved apps - connect n8n and other automation tools to your site's MCP address with a normal sign-in that renews itself. Nothing changes for existing connections.
 
 = 1.4.0 =
 New: an activity log of everything AI agents do on your site, Undo for content changes (30 days, paid edition), a direct MCP address to paste into Claude / ChatGPT, and WordPress Abilities. Fixes the AI sign-in on sites with Rank Math. Nothing to configure.

@@ -37,6 +37,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 					?>
 				</p>
 			<?php endif; ?>
+			<?php if ( \GoldtWebMCP\OAuth\Approved_Apps::is_app_id( $client_id ) ) : ?>
+				<p style="color: #646970; font-size: 13px;">
+					<?php esc_html_e( 'An app approved by this site\'s administrator. It acts only as you, with your own permissions.', 'goldt-webmcp-bridge' ); ?>
+				</p>
+			<?php endif; ?>
 			<?php if ( ! empty( $goldtwmcp_cimd['return_host'] ) ) : ?>
 				<p style="color: #646970; font-size: 13px;">
 					<?php

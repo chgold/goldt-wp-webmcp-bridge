@@ -89,6 +89,8 @@ class Database {
             allowed_scopes TEXT DEFAULT NULL,
             metadata_url VARCHAR(500) DEFAULT NULL,
             metadata_fetched_at DATETIME DEFAULT NULL,
+            client_secret_hash VARCHAR(64) DEFAULT NULL,
+            created_by BIGINT(20) UNSIGNED DEFAULT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
@@ -258,6 +260,39 @@ class Database {
 		if ( version_compare( $current_version, '2.0.11', '<' ) ) {
 			self::upgrade_to_2_0_11();
 		}
+
+		if ( version_compare( $current_version, '2.0.12', '<' ) ) {
+			self::upgrade_to_2_0_12();
+		}
+	}
+
+	/**
+	 * Upgrade to version 2.0.12 (plugin 1.5.0) — approved apps: OAuth clients the administrator
+	 * registers by hand get an optional client secret (stored as a SHA-256 hash only) and the id
+	 * of the administrator who added them. Idempotent (adds only the missing columns).
+	 */
+	private static function upgrade_to_2_0_12() {
+		global $wpdb;
+		$table = $wpdb->prefix . 'goldtwmcp_oauth_clients';
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Schema upgrade; table name from $wpdb->prefix, fragments are constants.
+		$columns = $wpdb->get_col( 'SHOW COLUMNS FROM `' . esc_sql( $table ) . '`' );
+		if ( ! is_array( $columns ) || empty( $columns ) ) {
+			self::set_version( '2.0.12' );
+			return;
+		}
+		$additions = array(
+			'client_secret_hash' => 'ADD COLUMN client_secret_hash VARCHAR(64) DEFAULT NULL AFTER metadata_fetched_at',
+			'created_by'         => 'ADD COLUMN created_by BIGINT(20) UNSIGNED DEFAULT NULL AFTER client_secret_hash',
+		);
+		foreach ( $additions as $column => $fragment ) {
+			if ( ! in_array( $column, $columns, true ) ) {
+				$wpdb->query( 'ALTER TABLE `' . esc_sql( $table ) . '` ' . $fragment );
+			}
+		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+		self::set_version( '2.0.12' );
 	}
 
 	/**

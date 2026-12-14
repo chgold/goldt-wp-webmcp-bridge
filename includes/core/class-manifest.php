@@ -498,7 +498,7 @@ class Manifest {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Constant query, table name from $wpdb->prefix; manifest is generated per-request.
 		$rows               = $wpdb->get_results(
-			"SELECT client_id, client_name FROM {$wpdb->prefix}goldtwmcp_oauth_clients WHERE client_id NOT LIKE 'cimd-%' ORDER BY client_name",
+			"SELECT client_id, client_name FROM {$wpdb->prefix}goldtwmcp_oauth_clients WHERE client_id NOT LIKE 'cimd-%' AND client_id NOT LIKE 'app-%' ORDER BY client_name",
 			ARRAY_A
 		);
 		$registered_clients = array();

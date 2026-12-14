@@ -39,6 +39,23 @@ class Token_Endpoint {
 	 */
 	public function init() {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		// 1.5.0: an approved app may authenticate with HTTP Basic (client_secret_basic). On this route
+		// those are OAuth client credentials, not a WordPress application password.
+		add_filter( 'application_password_is_api_request', array( $this, 'not_an_application_password' ) );
+	}
+
+	/**
+	 * Basic credentials on the token route are OAuth client credentials (client_secret_basic).
+	 *
+	 * @param bool $is_api_request Whether WordPress would check an application password.
+	 * @return bool
+	 */
+	public function not_an_application_password( $is_api_request ) {
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared only.
+		if ( false !== strpos( $uri, 'goldt-webmcp-bridge/v1/oauth/token' ) ) {
+			return false;
+		}
+		return $is_api_request;
 	}
 
 	/**
@@ -96,9 +113,14 @@ class Token_Endpoint {
 	 */
 	private function handle_authorization_code_grant( $request ) {
 		$code          = $request->get_param( 'code' );
-		$client_id     = $request->get_param( 'client_id' );
 		$code_verifier = $request->get_param( 'code_verifier' );
 		$redirect_uri  = $request->get_param( 'redirect_uri' );
+		// 1.5.0: client_secret_basic / client_secret_post of approved apps.
+		$creds = Approved_Apps::credentials_from_request( (array) $request->get_params() );
+		if ( is_wp_error( $creds ) ) {
+			return $creds;
+		}
+		$client_id = $creds['client_id'];
 
 		if ( empty( $code ) || empty( $client_id ) || empty( $code_verifier ) ) {
 			return new \WP_Error(
@@ -112,14 +134,17 @@ class Token_Endpoint {
 			$code,
 			$client_id,
 			$code_verifier,
-			$redirect_uri
+			$redirect_uri,
+			$creds['client_secret']
 		);
 
 		if ( is_wp_error( $token ) ) {
+			$data   = $token->get_error_data();
+			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 400;
 			return new \WP_Error(
 				$token->get_error_code(),
 				$token->get_error_message(),
-				array( 'status' => 400 )
+				array( 'status' => 401 === $status ? 401 : 400 )
 			);
 		}
 
@@ -134,7 +159,11 @@ class Token_Endpoint {
 	 */
 	private function handle_refresh_token_grant( $request ) {
 		$refresh_token = $request->get_param( 'refresh_token' );
-		$client_id     = $request->get_param( 'client_id' );
+		$creds         = Approved_Apps::credentials_from_request( (array) $request->get_params() );
+		if ( is_wp_error( $creds ) ) {
+			return $creds;
+		}
+		$client_id = $creds['client_id'];
 
 		if ( empty( $refresh_token ) || empty( $client_id ) ) {
 			return new \WP_Error(
@@ -146,14 +175,17 @@ class Token_Endpoint {
 
 		$token = $this->oauth_server->exchange_refresh_token(
 			$refresh_token,
-			$client_id
+			$client_id,
+			$creds['client_secret']
 		);
 
 		if ( is_wp_error( $token ) ) {
+			$data   = $token->get_error_data();
+			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 400;
 			return new \WP_Error(
 				$token->get_error_code(),
 				$token->get_error_message(),
-				array( 'status' => 400 )
+				array( 'status' => 401 === $status ? 401 : 400 )
 			);
 		}
 

@@ -145,6 +145,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/oauth/class-revoke-endpoint.php';
 		require_once GOLDTWMCP_PATH . 'includes/oauth/class-bearer-auth.php';
 		require_once GOLDTWMCP_PATH . 'includes/oauth/class-cimd.php';
+		require_once GOLDTWMCP_PATH . 'includes/oauth/class-approved-apps.php';
 
 		// Native remote MCP endpoint (1.4.0, servio-mcp-v1).
 		require_once GOLDTWMCP_PATH . 'includes/mcp/class-mcp-metadata.php';
@@ -156,6 +157,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-grant-settings.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-audit-admin-pages.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-mcp-settings.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-approved-apps-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-info-page.php';
 	}
 
@@ -330,6 +332,11 @@ class GoldtWebMCP_Plugin {
 		// Native MCP endpoint (1.4.0): admin page with the address to paste into Claude / ChatGPT.
 		$mcp_settings = new \GoldtWebMCP\Admin\Mcp_Settings();
 		$mcp_settings->init();
+
+		// Approved apps (1.5.0): OAuth clients the administrator registers by hand (n8n and other
+		// automation tools that cannot introduce themselves) — no Dynamic Client Registration.
+		$approved_apps_page = new \GoldtWebMCP\Admin\Approved_Apps_Page();
+		$approved_apps_page->init();
 
 		// WordPress Abilities API (1.4.0, WordPress 6.9+ only — feature-detected inside): every
 		// tool of the registry as an Ability in the "goldnat" category, run through the gateway.
@@ -619,16 +626,19 @@ class GoldtWebMCP_Plugin {
 		// Route to the existing OAuth server.
 		$oauth = new \GoldtWebMCP\OAuth\OAuth_Server();
 
-		if ( 'refresh_token' === $grant_type ) {
+		// 1.5.0: client authentication of approved apps — HTTP Basic (client_secret_basic) or
+		// client_id + client_secret in the body (client_secret_post). Public clients send no secret.
+		$creds = \GoldtWebMCP\OAuth\Approved_Apps::credentials_from_request( is_array( $params ) ? $params : array() );
+		if ( \is_wp_error( $creds ) ) {
+			$result = $creds;
+		} elseif ( 'refresh_token' === $grant_type ) {
 			$refresh_token = $params['refresh_token'] ?? '';
-			$client_id     = $params['client_id'] ?? '';
-			$result        = $oauth->exchange_refresh_token( $refresh_token, $client_id );
+			$result        = $oauth->exchange_refresh_token( $refresh_token, $creds['client_id'], $creds['client_secret'] );
 		} elseif ( 'authorization_code' === $grant_type ) {
 			$code          = $params['code'] ?? '';
-			$client_id     = $params['client_id'] ?? '';
 			$redirect_uri  = $params['redirect_uri'] ?? '';
 			$code_verifier = $params['code_verifier'] ?? '';
-			$result        = $oauth->exchange_code_for_token( $code, $client_id, $code_verifier, $redirect_uri );
+			$result        = $oauth->exchange_code_for_token( $code, $creds['client_id'], $code_verifier, $redirect_uri, $creds['client_secret'] );
 		} else {
 			status_header( 400 );
 			// RFC 6749 §5.2: the registered error code; the detail goes to error_description.
@@ -642,8 +652,13 @@ class GoldtWebMCP_Plugin {
 		}
 
 		if ( \is_wp_error( $result ) ) {
-			$status = $result->get_error_data()['status'] ?? 400;
+			$data   = $result->get_error_data();
+			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 400;
 			status_header( $status );
+			if ( 401 === (int) $status ) {
+				// RFC 6749 §5.2: failed client authentication → 401 with the scheme the client can use.
+				header( 'WWW-Authenticate: Basic realm="oauth"' );
+			}
 			echo wp_json_encode(
 				array(
 					'error'             => $result->get_error_code(),
