@@ -3,15 +3,15 @@ msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goldt-webmcp-"
 "bridge\n"
-"POT-Creation-Date: 2026-12-11T09:43:43+00:00\n"
+"POT-Creation-Date: 2026-12-14T22:04:15+00:00\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. Plugin Name of the plugin
-#: goldt-webmcp-bridge.php includes/class-goldtwmcp.php:656
-#: includes/class-goldtwmcp.php:657
+#: goldt-webmcp-bridge.php includes/class-goldtwmcp.php:682
+#: includes/class-goldtwmcp.php:683
 #: includes/core/class-abilities-bridge.php:159
 #: includes/core/class-audit-log.php:1325
 msgid "Goldnat AI Connect"
@@ -110,9 +110,220 @@ msgid ""
 msgstr "如果问题仍然存在，请检查数据库用户是否具有 CREATE TABLE 权限"
 
 #: goldt-webmcp-bridge.php:215 includes/admin/class-audit-admin-pages.php:449
-#: includes/class-goldtwmcp.php:667 includes/class-goldtwmcp.php:668
+#: includes/class-goldtwmcp.php:693 includes/class-goldtwmcp.php:694
 msgid "Settings"
 msgstr "设置"
+
+#: includes/admin/class-approved-apps-page.php:44
+#: includes/admin/class-approved-apps-page.php:45
+#: includes/admin/class-approved-apps-page.php:136
+msgid "Approved apps"
+msgstr "已批准的应用"
+
+#. translators: %s: the callback URLs that were refused, comma separated
+#: includes/admin/class-approved-apps-page.php:81
+#, php-format
+msgid ""
+"Not accepted: %s. A callback URL must be the exact https address the app "
+"gives you (no * and no #), or http://localhost / http://127.0.0.1 for a tool "
+"on this computer."
+msgstr ""
+"不接受：%s。回调 URL 必须正是应用提供的 https 地址（不含 * 和 #），或用于本机"
+"工具的 http://localhost / http://127.0.0.1。"
+
+#: includes/admin/class-approved-apps-page.php:92
+msgid "App added."
+msgstr "应用已添加。"
+
+#: includes/admin/class-approved-apps-page.php:101
+msgid "No such app."
+msgstr "没有这个应用。"
+
+#. translators: %d: number of connections that were disconnected
+#: includes/admin/class-approved-apps-page.php:106
+#, php-format
+msgid "App deleted. %d connection was disconnected."
+msgid_plural "App deleted. %d connections were disconnected."
+msgstr[0] "应用已删除。已断开 %d 个连接。"
+
+#: includes/admin/class-approved-apps-page.php:140
+msgid ""
+"For tools such as n8n that sign in with OAuth but cannot introduce "
+"themselves to this site. You add the app here with its exact callback URL. "
+"Every person who connects it still signs in and approves with their own "
+"account, and the app can then do only what that person may do. Actions that "
+"delete things or move money still wait for the person's own approval on this "
+"site."
+msgstr ""
+"适用于 n8n 等使用 OAuth 登录、但无法向本站自我介绍的工具。您在这里用确切的回"
+"调 URL 添加应用。每个连接它的人仍要用自己的账户登录并批准，应用之后只能做此人"
+"被允许的事。删除内容或转移资金的操作仍需此人在本站亲自批准。"
+
+#: includes/admin/class-approved-apps-page.php:146
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Client ID"
+msgstr "客户端 ID"
+
+#: includes/admin/class-approved-apps-page.php:148
+#: includes/admin/class-approved-apps-page.php:186
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Client secret"
+msgstr "客户端密钥"
+
+#: includes/admin/class-approved-apps-page.php:152
+msgid ""
+"Copy the client secret now. It is shown only once; this site keeps only a "
+"fingerprint of it. If you lose it, delete the app and add it again."
+msgstr ""
+"请立即复制客户端密钥。它只显示一次；本站只保存其指纹。如果丢失，请删除应用后"
+"重新添加。"
+
+#: includes/admin/class-approved-apps-page.php:159
+msgid "Connection details"
+msgstr "连接信息"
+
+#: includes/admin/class-approved-apps-page.php:161
+#: includes/admin/class-mcp-settings.php:106 includes/class-goldtwmcp.php:766
+msgid "MCP address"
+msgstr "MCP 地址"
+
+#: includes/admin/class-approved-apps-page.php:162
+msgid "Authorization URL"
+msgstr "授权 URL"
+
+#: includes/admin/class-approved-apps-page.php:163
+msgid "Access token URL"
+msgstr "访问令牌 URL"
+
+#: includes/admin/class-approved-apps-page.php:165
+msgid "Connect n8n"
+msgstr "连接 n8n"
+
+#: includes/admin/class-approved-apps-page.php:166
+msgid ""
+"In n8n, create a credential of type \"MCP OAuth2 API\". Copy the \"OAuth "
+"Redirect URL\" it shows (for example https://n8n.example.com/rest/oauth2-"
+"credential/callback)."
+msgstr ""
+"在 n8n 中创建类型为“MCP OAuth2 API”的凭据，复制它显示的“OAuth Redirect "
+"URL”（例如 https://n8n.example.com/rest/oauth2-credential/callback）。"
+
+#: includes/admin/class-approved-apps-page.php:167
+msgid ""
+"Here, add an app: a name, that exact URL as the callback URL, the permission "
+"levels, and keep \"Issue a client secret\" on. Copy the client ID and the "
+"secret."
+msgstr ""
+"在这里添加应用：名称、把该 URL 原样作为回调 URL、权限级别，并保持“签发客户端"
+"密钥”开启。复制客户端 ID 和密钥。"
+
+#: includes/admin/class-approved-apps-page.php:168
+msgid ""
+"In the n8n credential: turn \"Use Dynamic Client Registration\" off; Grant "
+"Type: PKCE; Authorization URL and Access Token URL: from the table above; "
+"Client ID and Client Secret: from this page; Scope: the permission levels "
+"separated by spaces, for example \"read write\"; Authentication: Header. "
+"Click \"Connect my account\", sign in to this site and approve."
+msgstr ""
+"在 n8n 凭据中：关闭“Use Dynamic Client Registration”；Grant Type：PKCE；"
+"Authorization URL 和 Access Token URL：来自上表；Client ID 和 Client Secret："
+"来自本页；Scope：用空格分隔的权限级别，例如“read write”；Authentication："
+"Header。点击“Connect my account”，登录本站并批准。"
+
+#: includes/admin/class-approved-apps-page.php:169
+msgid ""
+"In an \"MCP Client\" node: Server Transport: HTTP Streamable; MCP Endpoint "
+"URL: the MCP address above; Authentication: MCP OAuth2; choose that "
+"credential. n8n renews the sign-in by itself."
+msgstr ""
+"在“MCP Client”节点中：Server Transport：HTTP Streamable；MCP Endpoint URL：上"
+"面的 MCP 地址；Authentication：MCP OAuth2；选择该凭据。n8n 会自行续期登录。"
+
+#: includes/admin/class-approved-apps-page.php:171
+msgid ""
+"A tool that answers \"waiting for confirmation\" did nothing yet: the person "
+"opens the link and approves on this site. To cut an app off, delete it "
+"below; every connection it holds stops at once."
+msgstr ""
+"回答“等待确认”的工具尚未执行任何操作：此人打开链接并在本站批准。要切断某个应"
+"用，请在下方删除它；它的所有连接会立即停止。"
+
+#: includes/admin/class-approved-apps-page.php:175
+msgid "Add an app"
+msgstr "添加应用"
+
+#: includes/admin/class-approved-apps-page.php:179
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Name"
+msgstr "名称"
+
+#: includes/admin/class-approved-apps-page.php:179
+msgid "Shown to people on the sign-in approval screen."
+msgstr "显示在登录批准页面上。"
+
+#: includes/admin/class-approved-apps-page.php:180
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Callback URLs"
+msgstr "回调 URL"
+
+#: includes/admin/class-approved-apps-page.php:180
+msgid ""
+"One per line, exactly as the app shows it (up to 5). https only; http only "
+"for localhost / 127.0.0.1 (a tool on this computer). No wildcards."
+msgstr ""
+"每行一个，与应用显示的完全一致（最多 5 个）。仅限 https；http 仅限 "
+"localhost / 127.0.0.1（本机上的工具）。不允许通配符。"
+
+#: includes/admin/class-approved-apps-page.php:181
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Permission levels"
+msgstr "权限级别"
+
+#: includes/admin/class-approved-apps-page.php:185
+msgid ""
+"The most the app may ask for. Each person still gets only what their own "
+"account allows."
+msgstr "应用可请求的上限。每个人仍只能获得自己账户允许的权限。"
+
+#: includes/admin/class-approved-apps-page.php:186
+msgid ""
+"Issue a client secret (recommended; n8n needs one). Turn off only for an app "
+"that cannot keep a secret."
+msgstr "签发客户端密钥（推荐；n8n 需要）。仅对无法保管密钥的应用关闭。"
+
+#: includes/admin/class-approved-apps-page.php:188
+msgid "Add app"
+msgstr "添加"
+
+#: includes/admin/class-approved-apps-page.php:193
+msgid "Apps"
+msgstr "应用"
+
+#: includes/admin/class-approved-apps-page.php:195
+msgid "No approved apps yet."
+msgstr "还没有已批准的应用。"
+
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Active connections"
+msgstr "活动连接"
+
+#: includes/admin/class-approved-apps-page.php:208
+#: includes/user/class-confirmation-page.php:681
+msgid "Yes"
+msgstr "是"
+
+#: includes/admin/class-approved-apps-page.php:208
+#: includes/user/class-confirmation-page.php:681
+msgid "No"
+msgstr "否"
+
+#: includes/admin/class-approved-apps-page.php:210
+msgid "Delete this app and disconnect everyone who connected it?"
+msgstr "删除此应用并断开所有连接过它的人？"
+
+#: includes/admin/class-approved-apps-page.php:212
+msgid "Delete"
+msgstr "删除"
 
 #: includes/admin/class-audit-admin-pages.php:50
 #: includes/admin/class-audit-admin-pages.php:51
@@ -414,7 +625,7 @@ msgid "AI permissions"
 msgstr "AI 权限"
 
 #: includes/admin/class-grant-settings.php:103
-#: includes/admin/class-mcp-settings.php:89 includes/class-goldtwmcp.php:886
+#: includes/admin/class-mcp-settings.php:89 includes/class-goldtwmcp.php:912
 msgid "Settings saved!"
 msgstr "设置已保存！"
 
@@ -512,7 +723,7 @@ msgstr ""
 "可以在应用内显示批准界面的应用。只通过请求的数字签名识别应用，绝不通过它自称"
 "的名称识别。留空 = 用户只能在本站批准。"
 
-#: includes/admin/class-grant-settings.php:128 includes/class-goldtwmcp.php:964
+#: includes/admin/class-grant-settings.php:128 includes/class-goldtwmcp.php:990
 msgid "Save Settings"
 msgstr "保存设置"
 
@@ -557,10 +768,6 @@ msgid ""
 msgstr ""
 "每位成员都用自己的账户连接。删除内容或涉及资金的操作仍需该成员本人在本站批"
 "准，并且每项操作都会记录在 AI 活动日志中。"
-
-#: includes/admin/class-mcp-settings.php:106 includes/class-goldtwmcp.php:740
-msgid "MCP address"
-msgstr "MCP 地址"
 
 #: includes/admin/class-mcp-settings.php:106
 msgid "AI apps may connect directly through the MCP address."
@@ -741,7 +948,10 @@ msgid ""
 "16 characters (token prefix) are stored so this list is safe to expose to "
 "administrators. Revoking a token here also blocks any further bearer-auth "
 "lookups AND invalidates the refresh token."
-msgstr "OAuth 服务器签发的所有访问令牌清单。只保存前 16 个字符（令牌前缀），因此可以安全地向管理员展示此列表。在此撤销令牌还会阻止其后续的 Bearer 认证，并使刷新令牌失效。"
+msgstr ""
+"OAuth 服务器签发的所有访问令牌清单。只保存前 16 个字符（令牌前缀），因此可以"
+"安全地向管理员展示此列表。在此撤销令牌还会阻止其后续的 Bearer 认证，并使刷新"
+"令牌失效。"
 
 #: includes/admin/views/admin-token-registry.php:76
 msgid "Bulk Actions:"
@@ -861,112 +1071,112 @@ msgid "Admins (manage_options) can manage tokens via these endpoints:"
 msgstr "管理员（manage_options）可以通过以下端点管理令牌："
 
 #. translators: %s: version number
-#: includes/class-goldtwmcp.php:689
+#: includes/class-goldtwmcp.php:715
 #, php-format
 msgid "✅ Goldnat AI Connect v%s is active and ready!"
 msgstr "✅ Goldnat AI Connect v%s 已激活并准备就绪！"
 
-#: includes/class-goldtwmcp.php:695
+#: includes/class-goldtwmcp.php:721
 msgid "Environment Status"
 msgstr "环境状态"
 
-#: includes/class-goldtwmcp.php:744
+#: includes/class-goldtwmcp.php:770
 msgid "how to connect Claude / ChatGPT"
 msgstr "如何连接 Claude / ChatGPT"
 
-#: includes/class-goldtwmcp.php:746
+#: includes/class-goldtwmcp.php:772
 msgid "Off"
 msgstr "关闭"
 
-#: includes/class-goldtwmcp.php:769
+#: includes/class-goldtwmcp.php:795
 msgid "Dependencies Missing"
 msgstr "缺少依赖项"
 
-#: includes/class-goldtwmcp.php:770
+#: includes/class-goldtwmcp.php:796
 msgid "Run the following command in the plugin directory:"
 msgstr "在插件目录中运行以下命令："
 
-#: includes/class-goldtwmcp.php:836
+#: includes/class-goldtwmcp.php:862
 msgid "User access revoked successfully."
 msgstr "用户访问权限已成功撤销。"
 
-#: includes/class-goldtwmcp.php:851
+#: includes/class-goldtwmcp.php:877
 msgid "User access restored successfully."
 msgstr "用户访问权限已成功恢复。"
 
-#: includes/class-goldtwmcp.php:869
+#: includes/class-goldtwmcp.php:895
 msgid ""
 "All active tokens have been revoked. Connected AI agents will need to re-"
 "authorize."
 msgstr "所有活动令牌均已撤销。已连接的 AI 代理需要重新授权。"
 
-#: includes/class-goldtwmcp.php:900
+#: includes/class-goldtwmcp.php:926
 msgid "API Rate Limiting"
 msgstr "API速率限制"
 
-#: includes/class-goldtwmcp.php:903
+#: includes/class-goldtwmcp.php:929
 msgid "Rate Limit (per minute)"
 msgstr "速率限制（每分钟）"
 
-#: includes/class-goldtwmcp.php:906
+#: includes/class-goldtwmcp.php:932
 msgid "Maximum API requests per minute per user"
 msgstr "每用户每分钟最大 API 请求数"
 
-#: includes/class-goldtwmcp.php:910
+#: includes/class-goldtwmcp.php:936
 msgid "Rate Limit (per hour)"
 msgstr "费率上限（每小时）"
 
-#: includes/class-goldtwmcp.php:913
+#: includes/class-goldtwmcp.php:939
 msgid "Maximum API requests per hour per user"
 msgstr "每个用户每小时最大 API 请求数"
 
-#: includes/class-goldtwmcp.php:918
+#: includes/class-goldtwmcp.php:944
 msgid "Translation"
 msgstr "翻译"
 
-#: includes/class-goldtwmcp.php:921
+#: includes/class-goldtwmcp.php:947
 msgid "Translation Provider"
 msgstr "翻译提供方"
 
-#: includes/class-goldtwmcp.php:926
+#: includes/class-goldtwmcp.php:952
 msgid "AI Self-Translate"
 msgstr "AI 自主翻译"
 
-#: includes/class-goldtwmcp.php:927
+#: includes/class-goldtwmcp.php:953
 msgid ""
 "AI agent translates using its own built-in language abilities (no external "
 "API, no limits)"
 msgstr "AI 代理使用自身的语言能力翻译（无外部 API，无限制）"
 
-#: includes/class-goldtwmcp.php:931
+#: includes/class-goldtwmcp.php:957
 msgid "MyMemory API"
 msgstr "MyMemory API"
 
-#: includes/class-goldtwmcp.php:932
+#: includes/class-goldtwmcp.php:958
 msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
 msgstr "使用 MyMemory 免费翻译 API（每天约 5,000 字符限制）"
 
-#: includes/class-goldtwmcp.php:936
+#: includes/class-goldtwmcp.php:962
 msgid "Disabled"
 msgstr "已禁用"
 
-#: includes/class-goldtwmcp.php:937
+#: includes/class-goldtwmcp.php:963
 msgid "No translation capability exposed to AI agents"
 msgstr "不向 AI 代理提供翻译功能"
 
-#: includes/class-goldtwmcp.php:944
+#: includes/class-goldtwmcp.php:970
 msgid "Data Management"
 msgstr "数据管理"
 
-#: includes/class-goldtwmcp.php:947
+#: includes/class-goldtwmcp.php:973
 msgid "Uninstall Cleanup"
 msgstr "卸载清理"
 
-#: includes/class-goldtwmcp.php:952
+#: includes/class-goldtwmcp.php:978
 msgid "Delete all plugin data when uninstalling"
 msgstr "卸载时请删除所有插件数据。"
 
-#: includes/class-goldtwmcp.php:955
+#: includes/class-goldtwmcp.php:981
 msgid ""
 "When enabled, all OAuth clients, tokens, and settings will be permanently "
 "deleted when you uninstall this plugin. Leave unchecked to preserve data for "
@@ -975,59 +1185,59 @@ msgstr ""
 "启用此选项后，卸载此插件时所有 OAuth 客户端、令牌和设置都将被永久删除。取消选"
 "中此选项可保留数据以便重新安装。"
 
-#: includes/class-goldtwmcp.php:957
+#: includes/class-goldtwmcp.php:983
 msgid "Note:"
 msgstr "笔记："
 
-#: includes/class-goldtwmcp.php:957
+#: includes/class-goldtwmcp.php:983
 msgid ""
 "Sensitive security data (OAuth tokens, refresh tokens) will always be "
 "deleted regardless of this setting."
 msgstr "无论此设置如何，敏感安全数据（OAuth 令牌、刷新令牌）都会被删除。"
 
-#: includes/class-goldtwmcp.php:969
+#: includes/class-goldtwmcp.php:995
 msgid "Security"
 msgstr "安全"
 
-#: includes/class-goldtwmcp.php:971
+#: includes/class-goldtwmcp.php:997
 msgid "Revoke All Active Tokens"
 msgstr "撤销所有活动令牌"
 
-#: includes/class-goldtwmcp.php:972
+#: includes/class-goldtwmcp.php:998
 msgid ""
 "This will immediately revoke all active access tokens and refresh tokens."
 msgstr "这将立即撤销所有活动的访问令牌和刷新令牌。"
 
-#: includes/class-goldtwmcp.php:973
+#: includes/class-goldtwmcp.php:999
 msgid ""
 "All AI agents currently connected will be disconnected. Users will need to "
 "authorize again to get new tokens."
 msgstr "当前连接的所有 AI 代理都将断开连接。用户需要重新授权才能获得新令牌。"
 
-#: includes/class-goldtwmcp.php:976
+#: includes/class-goldtwmcp.php:1002
 msgid "Warning:"
 msgstr "警告："
 
-#: includes/class-goldtwmcp.php:976 includes/core/class-undo-registry.php:233
+#: includes/class-goldtwmcp.php:1002 includes/core/class-undo-registry.php:233
 msgid "This action cannot be undone."
 msgstr "此操作无法撤销。"
 
-#: includes/class-goldtwmcp.php:979
+#: includes/class-goldtwmcp.php:1005
 msgid ""
 "Are you sure you want to revoke all active tokens? All connected AI agents "
 "will be disconnected."
 msgstr "确定要撤销所有活动令牌吗？所有已连接的 AI 代理都将断开连接。"
 
-#: includes/class-goldtwmcp.php:981
+#: includes/class-goldtwmcp.php:1007
 #: includes/user/views/my-tokens-revoke-all.php:30
 msgid "Revoke All Tokens"
 msgstr "撤销所有令牌"
 
-#: includes/class-goldtwmcp.php:986
+#: includes/class-goldtwmcp.php:1012
 msgid "Manage User Access"
 msgstr "管理用户访问权限"
 
-#: includes/class-goldtwmcp.php:987
+#: includes/class-goldtwmcp.php:1013
 msgid ""
 "Block specific users from accessing Goldnat AI Connect. Blocked users cannot "
 "authenticate or use existing tokens."
@@ -1035,48 +1245,48 @@ msgstr ""
 "禁止特定用户访问 Goldnat AI Connect。被禁止的用户无法进行身份验证或使用现有令"
 "牌。"
 
-#: includes/class-goldtwmcp.php:992
+#: includes/class-goldtwmcp.php:1018
 msgid "Blocked Users"
 msgstr "已屏蔽用户"
 
-#: includes/class-goldtwmcp.php:994
+#: includes/class-goldtwmcp.php:1020
 msgid "User ID"
 msgstr "用户身份"
 
-#: includes/class-goldtwmcp.php:994
+#: includes/class-goldtwmcp.php:1020
 msgid "Username"
 msgstr "用户名"
 
-#: includes/class-goldtwmcp.php:994
+#: includes/class-goldtwmcp.php:1020
 msgid "Email"
 msgstr "电子邮件"
 
-#: includes/class-goldtwmcp.php:994
+#: includes/class-goldtwmcp.php:1020
 #: includes/user/class-confirmation-page.php:407
 msgid "Action"
 msgstr "行动"
 
-#: includes/class-goldtwmcp.php:1007
+#: includes/class-goldtwmcp.php:1033
 msgid "Restore Access"
 msgstr "恢复访问权限"
 
-#: includes/class-goldtwmcp.php:1015
+#: includes/class-goldtwmcp.php:1041
 msgid "No users are currently blocked."
 msgstr "目前没有用户被屏蔽。"
 
-#: includes/class-goldtwmcp.php:1021
+#: includes/class-goldtwmcp.php:1047
 msgid "Block a User"
 msgstr "屏蔽用户"
 
-#: includes/class-goldtwmcp.php:1025
+#: includes/class-goldtwmcp.php:1051
 msgid "User ID:"
 msgstr "用户身份："
 
-#: includes/class-goldtwmcp.php:1027
+#: includes/class-goldtwmcp.php:1053
 msgid "Enter the WordPress user ID to block"
 msgstr "请输入要屏蔽的 WordPress 用户 ID"
 
-#: includes/class-goldtwmcp.php:1029
+#: includes/class-goldtwmcp.php:1055
 msgid "Block User"
 msgstr "阻止用户"
 
@@ -1396,6 +1606,28 @@ msgstr "该项目在 AI 操作之后被更改过——之后的更改将被覆�
 msgid "OAuth Tokens"
 msgstr "OAuth令牌"
 
+#: includes/oauth/class-approved-apps.php:123
+msgid "Enter a name for the app."
+msgstr "请输入应用名称。"
+
+#: includes/oauth/class-approved-apps.php:127
+msgid ""
+"Enter at least one callback URL (https, or http://localhost for a tool on "
+"this computer)."
+msgstr "请至少输入一个回调 URL（https，或本机工具使用 http://localhost）。"
+
+#: includes/oauth/class-approved-apps.php:130
+msgid "An app can have at most 5 callback URLs."
+msgstr "一个应用最多可有 5 个回调 URL。"
+
+#: includes/oauth/class-approved-apps.php:135
+msgid "Choose at least one permission level."
+msgstr "请至少选择一个权限级别。"
+
+#: includes/oauth/class-approved-apps.php:156
+msgid "The app could not be saved."
+msgstr "无法保存应用。"
+
 #: includes/oauth/class-scopes.php:29
 msgid "Read content"
 msgstr "阅读内容"
@@ -1425,7 +1657,7 @@ msgid "Manage users"
 msgstr "管理用户"
 
 #: includes/oauth/class-scopes.php:42
-#: includes/oauth/views/consent-screen.php:123
+#: includes/oauth/views/consent-screen.php:128
 msgid "View and manage user accounts"
 msgstr "查看和管理用户帐户"
 
@@ -1439,7 +1671,10 @@ msgid ""
 "change user roles. Only granted to users who can manage the site "
 "(manage_options), and every tool still checks the matching WordPress "
 "capability on each call."
-msgstr "使用仅限管理员的工具：更改全站设置、创建用户和更改用户角色。仅授予可以管理站点的用户（manage_options），并且每个工具在每次调用时仍会检查对应的 WordPress 权限。"
+msgstr ""
+"使用仅限管理员的工具：更改全站设置、创建用户和更改用户角色。仅授予可以管理站"
+"点的用户（manage_options），并且每个工具在每次调用时仍会检查对应的 WordPress "
+"权限。"
 
 #: includes/oauth/views/admin-tokens.php:13
 msgid "OAuth Access Tokens"
@@ -1493,61 +1728,69 @@ msgstr "正在请求访问您的帐户"
 msgid "App identity published by: %s"
 msgstr "应用身份发布方：%s"
 
+#: includes/oauth/views/consent-screen.php:42
+msgid ""
+"An app approved by this site's administrator. It acts only as you, with your "
+"own permissions."
+msgstr "由本站管理员批准的应用。它只以您的身份、按您自己的权限操作。"
+
 #. translators: %s: host name the browser returns to after approval
-#: includes/oauth/views/consent-screen.php:44
+#: includes/oauth/views/consent-screen.php:49
 #, php-format
 msgid "After you approve, you return to: %s"
 msgstr "批准后，您将返回到：%s"
 
-#: includes/oauth/views/consent-screen.php:50
+#: includes/oauth/views/consent-screen.php:55
 msgid ""
 "This app runs on your own computer. Approve only if you started the "
 "connection yourself just now."
 msgstr "此应用在您自己的电脑上运行。仅当您刚刚亲自发起连接时才批准。"
 
-#: includes/oauth/views/consent-screen.php:56
+#: includes/oauth/views/consent-screen.php:61
 msgid "This will allow the application to:"
 msgstr "这将允许应用程序执行以下操作："
 
-#: includes/oauth/views/consent-screen.php:68
+#: includes/oauth/views/consent-screen.php:73
 msgid ""
 "Requested but not granted (your account does not have these permissions):"
 msgstr "已请求但未授予（您的账户没有这些权限）："
 
-#: includes/oauth/views/consent-screen.php:81
+#: includes/oauth/views/consent-screen.php:86
 msgid ""
 "The application can never do more than your own WordPress account is allowed "
 "to do, and every action is checked against your current permissions."
-msgstr "应用程序的操作永远不会超出您自己的 WordPress 账户所允许的范围，每个操作都会根据您当前的权限进行检查。"
+msgstr ""
+"应用程序的操作永远不会超出您自己的 WordPress 账户所允许的范围，每个操作都会根"
+"据您当前的权限进行检查。"
 
-#: includes/oauth/views/consent-screen.php:97
+#: includes/oauth/views/consent-screen.php:102
 msgid "Deny"
 msgstr "否定"
 
-#: includes/oauth/views/consent-screen.php:100
+#: includes/oauth/views/consent-screen.php:105
 msgid "Approve"
 msgstr "批准"
 
-#: includes/oauth/views/consent-screen.php:106
+#: includes/oauth/views/consent-screen.php:111
 msgid ""
 "Only approve if you trust this application. It will have access to your "
 "account data based on the permissions above."
 msgstr ""
 "仅在您信任此应用程序的情况下才批准。根据上述权限，它将可以访问您的帐户数据。"
 
-#: includes/oauth/views/consent-screen.php:120
+#: includes/oauth/views/consent-screen.php:125
 msgid "Read your posts and content"
 msgstr "阅读您的帖子和内容"
 
-#: includes/oauth/views/consent-screen.php:121
+#: includes/oauth/views/consent-screen.php:126
 msgid "Create and modify posts"
 msgstr "创建和修改帖子"
 
-#: includes/oauth/views/consent-screen.php:122
+#: includes/oauth/views/consent-screen.php:127
 msgid "Delete posts, pages and other content"
 msgstr "删除文章、页面和其他内容"
 
-#: includes/oauth/views/consent-screen.php:124
+#: includes/oauth/views/consent-screen.php:129
 msgid ""
 "Site administration: change site settings, create users and change roles"
 msgstr "站点管理：更改站点设置、创建用户和更改角色"
@@ -1886,14 +2129,6 @@ msgstr "已过期 - 未执行"
 msgid "What will happen"
 msgstr "将会发生什么"
 
-#: includes/user/class-confirmation-page.php:681
-msgid "Yes"
-msgstr "是"
-
-#: includes/user/class-confirmation-page.php:681
-msgid "No"
-msgstr "否"
-
 #: includes/user/class-confirmation-page.php:694
 msgid "Agents you let act without asking"
 msgstr "您允许不经询问就执行操作的代理"
@@ -1965,7 +2200,9 @@ msgid ""
 "These are the access tokens issued to AI agents on your behalf. Revoking a "
 "token immediately disconnects the agent — it will need to re-authorize to "
 "regain access."
-msgstr "这些是代表您签发给 AI 代理的访问令牌。撤销令牌会立即断开代理连接——它需要重新授权才能恢复访问。"
+msgstr ""
+"这些是代表您签发给 AI 代理的访问令牌。撤销令牌会立即断开代理连接——它需要重新"
+"授权才能恢复访问。"
 
 #: includes/user/views/my-tokens-list.php:89
 msgid "Revoke all my tokens"

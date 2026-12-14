@@ -3,15 +3,15 @@ msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goldt-webmcp-"
 "bridge\n"
-"POT-Creation-Date: 2026-12-11T09:43:43+00:00\n"
+"POT-Creation-Date: 2026-12-14T22:04:15+00:00\n"
 "Language: es_ES\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. Plugin Name of the plugin
-#: goldt-webmcp-bridge.php includes/class-goldtwmcp.php:656
-#: includes/class-goldtwmcp.php:657
+#: goldt-webmcp-bridge.php includes/class-goldtwmcp.php:682
+#: includes/class-goldtwmcp.php:683
 #: includes/core/class-abilities-bridge.php:159
 #: includes/core/class-audit-log.php:1325
 msgid "Goldnat AI Connect"
@@ -89,7 +89,8 @@ msgstr "Goldnat AI Connect: faltan tablas de la base de datos"
 
 #: goldt-webmcp-bridge.php:174
 msgid "The OAuth database tables were not created during activation."
-msgstr "Las tablas OAuth de la base de datos no se crearon durante la activación."
+msgstr ""
+"Las tablas OAuth de la base de datos no se crearon durante la activación."
 
 #: goldt-webmcp-bridge.php:175
 msgid "To fix this:"
@@ -107,12 +108,241 @@ msgstr "Vuelve a activar el plugin"
 msgid ""
 "If the problem persists, check that your database user has CREATE TABLE "
 "permissions"
-msgstr "Si el problema persiste, comprueba que el usuario de la base de datos tenga permisos CREATE TABLE"
+msgstr ""
+"Si el problema persiste, comprueba que el usuario de la base de datos tenga "
+"permisos CREATE TABLE"
 
 #: goldt-webmcp-bridge.php:215 includes/admin/class-audit-admin-pages.php:449
-#: includes/class-goldtwmcp.php:667 includes/class-goldtwmcp.php:668
+#: includes/class-goldtwmcp.php:693 includes/class-goldtwmcp.php:694
 msgid "Settings"
 msgstr "Ajustes"
+
+#: includes/admin/class-approved-apps-page.php:44
+#: includes/admin/class-approved-apps-page.php:45
+#: includes/admin/class-approved-apps-page.php:136
+msgid "Approved apps"
+msgstr "Apps aprobadas"
+
+#. translators: %s: the callback URLs that were refused, comma separated
+#: includes/admin/class-approved-apps-page.php:81
+#, php-format
+msgid ""
+"Not accepted: %s. A callback URL must be the exact https address the app "
+"gives you (no * and no #), or http://localhost / http://127.0.0.1 for a tool "
+"on this computer."
+msgstr ""
+"No aceptado: %s. Una URL de retorno debe ser exactamente la dirección https "
+"que da la app (sin * ni #), o http://localhost / http://127.0.0.1 para una "
+"herramienta en este equipo."
+
+#: includes/admin/class-approved-apps-page.php:92
+msgid "App added."
+msgstr "App añadida."
+
+#: includes/admin/class-approved-apps-page.php:101
+msgid "No such app."
+msgstr "No existe esa app."
+
+#. translators: %d: number of connections that were disconnected
+#: includes/admin/class-approved-apps-page.php:106
+#, php-format
+msgid "App deleted. %d connection was disconnected."
+msgid_plural "App deleted. %d connections were disconnected."
+msgstr[0] "App borrada. Se desconectó %d conexión."
+msgstr[1] "App borrada. Se desconectaron %d conexiones."
+
+#: includes/admin/class-approved-apps-page.php:140
+msgid ""
+"For tools such as n8n that sign in with OAuth but cannot introduce "
+"themselves to this site. You add the app here with its exact callback URL. "
+"Every person who connects it still signs in and approves with their own "
+"account, and the app can then do only what that person may do. Actions that "
+"delete things or move money still wait for the person's own approval on this "
+"site."
+msgstr ""
+"Para herramientas como n8n que inician sesión con OAuth pero no pueden "
+"presentarse por sí mismas a este sitio. Aquí añades la app con su URL de "
+"retorno exacta. Cada persona que la conecte sigue iniciando sesión y "
+"aprobando con su propia cuenta, y la app solo puede hacer lo que esa persona "
+"puede hacer. Las acciones que borran algo o mueven dinero siguen esperando "
+"la aprobación de la propia persona en este sitio."
+
+#: includes/admin/class-approved-apps-page.php:146
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Client ID"
+msgstr "ID de cliente"
+
+#: includes/admin/class-approved-apps-page.php:148
+#: includes/admin/class-approved-apps-page.php:186
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Client secret"
+msgstr "Secreto de cliente"
+
+#: includes/admin/class-approved-apps-page.php:152
+msgid ""
+"Copy the client secret now. It is shown only once; this site keeps only a "
+"fingerprint of it. If you lose it, delete the app and add it again."
+msgstr ""
+"Copia ahora el secreto de cliente. Solo se muestra una vez; este sitio "
+"guarda solo una huella. Si lo pierdes, borra la app y vuelve a añadirla."
+
+#: includes/admin/class-approved-apps-page.php:159
+msgid "Connection details"
+msgstr "Datos de conexión"
+
+#: includes/admin/class-approved-apps-page.php:161
+#: includes/admin/class-mcp-settings.php:106 includes/class-goldtwmcp.php:766
+msgid "MCP address"
+msgstr "Dirección MCP"
+
+#: includes/admin/class-approved-apps-page.php:162
+msgid "Authorization URL"
+msgstr "URL de autorización"
+
+#: includes/admin/class-approved-apps-page.php:163
+msgid "Access token URL"
+msgstr "URL del token de acceso"
+
+#: includes/admin/class-approved-apps-page.php:165
+msgid "Connect n8n"
+msgstr "Conectar n8n"
+
+#: includes/admin/class-approved-apps-page.php:166
+msgid ""
+"In n8n, create a credential of type \"MCP OAuth2 API\". Copy the \"OAuth "
+"Redirect URL\" it shows (for example https://n8n.example.com/rest/oauth2-"
+"credential/callback)."
+msgstr ""
+"En n8n, crea una credencial del tipo \"MCP OAuth2 API\". Copia la \"OAuth "
+"Redirect URL\" que muestra (por ejemplo https://n8n.example.com/rest/oauth2-"
+"credential/callback)."
+
+#: includes/admin/class-approved-apps-page.php:167
+msgid ""
+"Here, add an app: a name, that exact URL as the callback URL, the permission "
+"levels, and keep \"Issue a client secret\" on. Copy the client ID and the "
+"secret."
+msgstr ""
+"Aquí, añade una app: un nombre, esa URL exacta como URL de retorno, los "
+"niveles de permiso, y deja activado \"Emitir un secreto de cliente\". Copia "
+"el ID de cliente y el secreto."
+
+#: includes/admin/class-approved-apps-page.php:168
+msgid ""
+"In the n8n credential: turn \"Use Dynamic Client Registration\" off; Grant "
+"Type: PKCE; Authorization URL and Access Token URL: from the table above; "
+"Client ID and Client Secret: from this page; Scope: the permission levels "
+"separated by spaces, for example \"read write\"; Authentication: Header. "
+"Click \"Connect my account\", sign in to this site and approve."
+msgstr ""
+"En la credencial de n8n: desactiva \"Use Dynamic Client Registration\"; "
+"Grant Type: PKCE; Authorization URL y Access Token URL: de la tabla de "
+"arriba; Client ID y Client Secret: de esta página; Scope: los niveles de "
+"permiso separados por espacios, por ejemplo \"read write\"; Authentication: "
+"Header. Pulsa \"Connect my account\", inicia sesión en este sitio y aprueba."
+
+#: includes/admin/class-approved-apps-page.php:169
+msgid ""
+"In an \"MCP Client\" node: Server Transport: HTTP Streamable; MCP Endpoint "
+"URL: the MCP address above; Authentication: MCP OAuth2; choose that "
+"credential. n8n renews the sign-in by itself."
+msgstr ""
+"En un nodo \"MCP Client\": Server Transport: HTTP Streamable; MCP Endpoint "
+"URL: la dirección MCP de arriba; Authentication: MCP OAuth2; elige esa "
+"credencial. n8n renueva el inicio de sesión por sí mismo."
+
+#: includes/admin/class-approved-apps-page.php:171
+msgid ""
+"A tool that answers \"waiting for confirmation\" did nothing yet: the person "
+"opens the link and approves on this site. To cut an app off, delete it "
+"below; every connection it holds stops at once."
+msgstr ""
+"Una herramienta que responde \"esperando confirmación\" aún no hizo nada: la "
+"persona abre el enlace y aprueba en este sitio. Para cortar una app, bórrala "
+"abajo; todas sus conexiones se detienen al instante."
+
+#: includes/admin/class-approved-apps-page.php:175
+msgid "Add an app"
+msgstr "Añadir una app"
+
+#: includes/admin/class-approved-apps-page.php:179
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Name"
+msgstr "Nombre"
+
+#: includes/admin/class-approved-apps-page.php:179
+msgid "Shown to people on the sign-in approval screen."
+msgstr ""
+"Se muestra a las personas en la pantalla de aprobación del inicio de sesión."
+
+#: includes/admin/class-approved-apps-page.php:180
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Callback URLs"
+msgstr "URL de retorno"
+
+#: includes/admin/class-approved-apps-page.php:180
+msgid ""
+"One per line, exactly as the app shows it (up to 5). https only; http only "
+"for localhost / 127.0.0.1 (a tool on this computer). No wildcards."
+msgstr ""
+"Una por línea, exactamente como la muestra la app (hasta 5). Solo https; "
+"http solo para localhost / 127.0.0.1 (una herramienta en este equipo). Sin "
+"comodines."
+
+#: includes/admin/class-approved-apps-page.php:181
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Permission levels"
+msgstr "Niveles de permiso"
+
+#: includes/admin/class-approved-apps-page.php:185
+msgid ""
+"The most the app may ask for. Each person still gets only what their own "
+"account allows."
+msgstr ""
+"Lo máximo que la app puede pedir. Cada persona sigue obteniendo solo lo que "
+"permite su propia cuenta."
+
+#: includes/admin/class-approved-apps-page.php:186
+msgid ""
+"Issue a client secret (recommended; n8n needs one). Turn off only for an app "
+"that cannot keep a secret."
+msgstr ""
+"Emitir un secreto de cliente (recomendado; n8n lo necesita). Desactívalo "
+"solo para una app que no pueda guardar un secreto."
+
+#: includes/admin/class-approved-apps-page.php:188
+msgid "Add app"
+msgstr "Añadir app"
+
+#: includes/admin/class-approved-apps-page.php:193
+msgid "Apps"
+msgstr "Apps"
+
+#: includes/admin/class-approved-apps-page.php:195
+msgid "No approved apps yet."
+msgstr "Todavía no hay apps aprobadas."
+
+#: includes/admin/class-approved-apps-page.php:199
+msgid "Active connections"
+msgstr "Conexiones activas"
+
+#: includes/admin/class-approved-apps-page.php:208
+#: includes/user/class-confirmation-page.php:681
+msgid "Yes"
+msgstr "Sí"
+
+#: includes/admin/class-approved-apps-page.php:208
+#: includes/user/class-confirmation-page.php:681
+msgid "No"
+msgstr "No"
+
+#: includes/admin/class-approved-apps-page.php:210
+msgid "Delete this app and disconnect everyone who connected it?"
+msgstr "¿Borrar esta app y desconectar a todos los que la conectaron?"
+
+#: includes/admin/class-approved-apps-page.php:212
+msgid "Delete"
+msgstr "Borrar"
 
 #: includes/admin/class-audit-admin-pages.php:50
 #: includes/admin/class-audit-admin-pages.php:51
@@ -422,7 +652,7 @@ msgid "AI permissions"
 msgstr "Permisos de AI"
 
 #: includes/admin/class-grant-settings.php:103
-#: includes/admin/class-mcp-settings.php:89 includes/class-goldtwmcp.php:886
+#: includes/admin/class-mcp-settings.php:89 includes/class-goldtwmcp.php:912
 msgid "Settings saved!"
 msgstr "Ajustes guardados!"
 
@@ -532,7 +762,7 @@ msgstr ""
 "se reconoce por la firma digital de sus solicitudes, nunca por el nombre que "
 "dice tener. Vacío = los usuarios solo aprueban en este sitio."
 
-#: includes/admin/class-grant-settings.php:128 includes/class-goldtwmcp.php:964
+#: includes/admin/class-grant-settings.php:128 includes/class-goldtwmcp.php:990
 msgid "Save Settings"
 msgstr "Guardar configuraciones"
 
@@ -579,10 +809,6 @@ msgstr ""
 "Cada miembro se conecta con su propia cuenta. Las acciones que eliminan "
 "cosas o mueven dinero siguen esperando la aprobación del propio miembro en "
 "este sitio, y cada acción queda en el registro de actividad de IA."
-
-#: includes/admin/class-mcp-settings.php:106 includes/class-goldtwmcp.php:740
-msgid "MCP address"
-msgstr "Dirección MCP"
 
 #: includes/admin/class-mcp-settings.php:106
 msgid "AI apps may connect directly through the MCP address."
@@ -706,7 +932,9 @@ msgstr[1] "%d tokens revocados."
 
 #: includes/admin/class-token-registry-admin.php:271
 msgid "Sorry, you are not allowed to manage Goldnat AI Connect tokens."
-msgstr "Lo sentimos, no tienes permiso para gestionar los tokens de Goldnat AI Connect."
+msgstr ""
+"Lo sentimos, no tienes permiso para gestionar los tokens de Goldnat AI "
+"Connect."
 
 #: includes/admin/class-token-registry-admin.php:316
 msgid "Token registry row not found."
@@ -772,7 +1000,12 @@ msgid ""
 "16 characters (token prefix) are stored so this list is safe to expose to "
 "administrators. Revoking a token here also blocks any further bearer-auth "
 "lookups AND invalidates the refresh token."
-msgstr "Inventario de todos los tokens de acceso emitidos por el servidor OAuth. Solo se guardan los primeros 16 caracteres (prefijo del token), así que esta lista se puede mostrar a los administradores con seguridad. Revocar un token aquí también bloquea cualquier autenticación bearer posterior E invalida el token de actualización."
+msgstr ""
+"Inventario de todos los tokens de acceso emitidos por el servidor OAuth. "
+"Solo se guardan los primeros 16 caracteres (prefijo del token), así que esta "
+"lista se puede mostrar a los administradores con seguridad. Revocar un token "
+"aquí también bloquea cualquier autenticación bearer posterior E invalida el "
+"token de actualización."
 
 #: includes/admin/views/admin-token-registry.php:76
 msgid "Bulk Actions:"
@@ -796,7 +1029,9 @@ msgstr "Revocar inactivos (180 d)"
 
 #: includes/admin/views/admin-token-registry.php:89
 msgid "DANGER: Revoke ALL active tokens? All AI agents will be disconnected."
-msgstr "PELIGRO: ¿Revocar TODOS los tokens activos? Todos los agentes de IA se desconectarán."
+msgstr ""
+"PELIGRO: ¿Revocar TODOS los tokens activos? Todos los agentes de IA se "
+"desconectarán."
 
 #: includes/admin/views/admin-token-registry.php:92
 msgid "Revoke ALL (Danger)"
@@ -889,115 +1124,123 @@ msgstr "REST API"
 
 #: includes/admin/views/admin-token-registry.php:218
 msgid "Admins (manage_options) can manage tokens via these endpoints:"
-msgstr "Los administradores (manage_options) pueden gestionar los tokens mediante estos endpoints:"
+msgstr ""
+"Los administradores (manage_options) pueden gestionar los tokens mediante "
+"estos endpoints:"
 
 #. translators: %s: version number
-#: includes/class-goldtwmcp.php:689
+#: includes/class-goldtwmcp.php:715
 #, php-format
 msgid "✅ Goldnat AI Connect v%s is active and ready!"
 msgstr "¡✅ Goldnat AI Connect v%s está activo y listo!"
 
-#: includes/class-goldtwmcp.php:695
+#: includes/class-goldtwmcp.php:721
 msgid "Environment Status"
 msgstr "Estado medioambiental"
 
-#: includes/class-goldtwmcp.php:744
+#: includes/class-goldtwmcp.php:770
 msgid "how to connect Claude / ChatGPT"
 msgstr "cómo conectar Claude / ChatGPT"
 
-#: includes/class-goldtwmcp.php:746
+#: includes/class-goldtwmcp.php:772
 msgid "Off"
 msgstr "Desactivado"
 
-#: includes/class-goldtwmcp.php:769
+#: includes/class-goldtwmcp.php:795
 msgid "Dependencies Missing"
 msgstr "Dependencias faltantes"
 
-#: includes/class-goldtwmcp.php:770
+#: includes/class-goldtwmcp.php:796
 msgid "Run the following command in the plugin directory:"
 msgstr "Ejecute el siguiente comando en el directorio del complemento:"
 
-#: includes/class-goldtwmcp.php:836
+#: includes/class-goldtwmcp.php:862
 msgid "User access revoked successfully."
 msgstr "Acceso de usuario revocado con éxito."
 
-#: includes/class-goldtwmcp.php:851
+#: includes/class-goldtwmcp.php:877
 msgid "User access restored successfully."
 msgstr "Acceso de usuario restaurado con éxito."
 
-#: includes/class-goldtwmcp.php:869
+#: includes/class-goldtwmcp.php:895
 msgid ""
 "All active tokens have been revoked. Connected AI agents will need to re-"
 "authorize."
-msgstr "Se revocaron todos los tokens activos. Los agentes de IA conectados tendrán que volver a autorizarse."
+msgstr ""
+"Se revocaron todos los tokens activos. Los agentes de IA conectados tendrán "
+"que volver a autorizarse."
 
-#: includes/class-goldtwmcp.php:900
+#: includes/class-goldtwmcp.php:926
 msgid "API Rate Limiting"
 msgstr "Limitación de velocidad"
 
-#: includes/class-goldtwmcp.php:903
+#: includes/class-goldtwmcp.php:929
 msgid "Rate Limit (per minute)"
 msgstr "Límite de frecuencia (por minuto)"
 
-#: includes/class-goldtwmcp.php:906
+#: includes/class-goldtwmcp.php:932
 msgid "Maximum API requests per minute per user"
 msgstr "Máximo de solicitudes de API por minuto por usuario"
 
-#: includes/class-goldtwmcp.php:910
+#: includes/class-goldtwmcp.php:936
 msgid "Rate Limit (per hour)"
 msgstr "Límite de tarifa (por hora)"
 
-#: includes/class-goldtwmcp.php:913
+#: includes/class-goldtwmcp.php:939
 msgid "Maximum API requests per hour per user"
 msgstr "Máximo de solicitudes de API por hora por usuario"
 
-#: includes/class-goldtwmcp.php:918
+#: includes/class-goldtwmcp.php:944
 msgid "Translation"
 msgstr "Traducción"
 
-#: includes/class-goldtwmcp.php:921
+#: includes/class-goldtwmcp.php:947
 msgid "Translation Provider"
 msgstr "Proveedor de traducción"
 
-#: includes/class-goldtwmcp.php:926
+#: includes/class-goldtwmcp.php:952
 msgid "AI Self-Translate"
 msgstr "Autotraducción con IA"
 
-#: includes/class-goldtwmcp.php:927
+#: includes/class-goldtwmcp.php:953
 msgid ""
 "AI agent translates using its own built-in language abilities (no external "
 "API, no limits)"
-msgstr "El agente de IA traduce con sus propias capacidades lingüísticas (sin API externa, sin límites)"
+msgstr ""
+"El agente de IA traduce con sus propias capacidades lingüísticas (sin API "
+"externa, sin límites)"
 
-#: includes/class-goldtwmcp.php:931
+#: includes/class-goldtwmcp.php:957
 msgid "MyMemory API"
 msgstr "MyMemory API"
 
-#: includes/class-goldtwmcp.php:932
+#: includes/class-goldtwmcp.php:958
 msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
-msgstr "Usa la API gratuita de traducción de MyMemory (límite de ~5.000 caracteres/día)"
+msgstr ""
+"Usa la API gratuita de traducción de MyMemory (límite de ~5.000 caracteres/"
+"día)"
 
-#: includes/class-goldtwmcp.php:936
+#: includes/class-goldtwmcp.php:962
 msgid "Disabled"
 msgstr "Desactivado"
 
-#: includes/class-goldtwmcp.php:937
+#: includes/class-goldtwmcp.php:963
 msgid "No translation capability exposed to AI agents"
 msgstr "No se ofrece ninguna capacidad de traducción a los agentes de IA"
 
-#: includes/class-goldtwmcp.php:944
+#: includes/class-goldtwmcp.php:970
 msgid "Data Management"
 msgstr "Gestión de datos"
 
-#: includes/class-goldtwmcp.php:947
+#: includes/class-goldtwmcp.php:973
 msgid "Uninstall Cleanup"
 msgstr "Limpieza de desinstalación"
 
-#: includes/class-goldtwmcp.php:952
+#: includes/class-goldtwmcp.php:978
 msgid "Delete all plugin data when uninstalling"
 msgstr "Eliminar todos los datos del plugin al desinstalar"
 
-#: includes/class-goldtwmcp.php:955
+#: includes/class-goldtwmcp.php:981
 msgid ""
 "When enabled, all OAuth clients, tokens, and settings will be permanently "
 "deleted when you uninstall this plugin. Leave unchecked to preserve data for "
@@ -1007,59 +1250,67 @@ msgstr ""
 "OAuth se eliminarán permanentemente cuando desinstale este complemento. "
 "Dejar sin marcar para conservar los datos para la reinstalación."
 
-#: includes/class-goldtwmcp.php:957
+#: includes/class-goldtwmcp.php:983
 msgid "Note:"
 msgstr "Nota:"
 
-#: includes/class-goldtwmcp.php:957
+#: includes/class-goldtwmcp.php:983
 msgid ""
 "Sensitive security data (OAuth tokens, refresh tokens) will always be "
 "deleted regardless of this setting."
-msgstr "Los datos de seguridad sensibles (tokens OAuth, tokens de actualización) siempre se eliminarán, independientemente de este ajuste."
+msgstr ""
+"Los datos de seguridad sensibles (tokens OAuth, tokens de actualización) "
+"siempre se eliminarán, independientemente de este ajuste."
 
-#: includes/class-goldtwmcp.php:969
+#: includes/class-goldtwmcp.php:995
 msgid "Security"
 msgstr "Seguridad"
 
-#: includes/class-goldtwmcp.php:971
+#: includes/class-goldtwmcp.php:997
 msgid "Revoke All Active Tokens"
 msgstr "Revocar todos los tokens activos"
 
-#: includes/class-goldtwmcp.php:972
+#: includes/class-goldtwmcp.php:998
 msgid ""
 "This will immediately revoke all active access tokens and refresh tokens."
-msgstr "Esto revocará de inmediato todos los tokens de acceso y de actualización activos."
+msgstr ""
+"Esto revocará de inmediato todos los tokens de acceso y de actualización "
+"activos."
 
-#: includes/class-goldtwmcp.php:973
+#: includes/class-goldtwmcp.php:999
 msgid ""
 "All AI agents currently connected will be disconnected. Users will need to "
 "authorize again to get new tokens."
-msgstr "Todos los agentes de IA conectados se desconectarán. Los usuarios tendrán que autorizar de nuevo para obtener tokens nuevos."
+msgstr ""
+"Todos los agentes de IA conectados se desconectarán. Los usuarios tendrán "
+"que autorizar de nuevo para obtener tokens nuevos."
 
-#: includes/class-goldtwmcp.php:976
+#: includes/class-goldtwmcp.php:1002
 msgid "Warning:"
 msgstr "Advertencia:"
 
-#: includes/class-goldtwmcp.php:976 includes/core/class-undo-registry.php:233
+#: includes/class-goldtwmcp.php:1002 includes/core/class-undo-registry.php:233
 msgid "This action cannot be undone."
 msgstr "Esta acción no se puede deshacer."
 
-#: includes/class-goldtwmcp.php:979
+#: includes/class-goldtwmcp.php:1005
 msgid ""
 "Are you sure you want to revoke all active tokens? All connected AI agents "
 "will be disconnected."
-msgstr "¿Seguro que quieres revocar todos los tokens activos? Todos los agentes de IA conectados se desconectarán."
+msgstr ""
+"¿Seguro que quieres revocar todos los tokens activos? Todos los agentes de "
+"IA conectados se desconectarán."
 
-#: includes/class-goldtwmcp.php:981
+#: includes/class-goldtwmcp.php:1007
 #: includes/user/views/my-tokens-revoke-all.php:30
 msgid "Revoke All Tokens"
 msgstr "Revocar todos los tokens"
 
-#: includes/class-goldtwmcp.php:986
+#: includes/class-goldtwmcp.php:1012
 msgid "Manage User Access"
 msgstr "Administra el acceso de los usuarios"
 
-#: includes/class-goldtwmcp.php:987
+#: includes/class-goldtwmcp.php:1013
 msgid ""
 "Block specific users from accessing Goldnat AI Connect. Blocked users cannot "
 "authenticate or use existing tokens."
@@ -1067,48 +1318,48 @@ msgstr ""
 "Bloquear el acceso de usuarios específicos a Goldnat AI Connect. Los "
 "usuarios bloqueados no pueden autenticarse ni usar tokens existentes."
 
-#: includes/class-goldtwmcp.php:992
+#: includes/class-goldtwmcp.php:1018
 msgid "Blocked Users"
 msgstr "Usuarios bloqueados"
 
-#: includes/class-goldtwmcp.php:994
+#: includes/class-goldtwmcp.php:1020
 msgid "User ID"
 msgstr "ID de Usuario"
 
-#: includes/class-goldtwmcp.php:994
+#: includes/class-goldtwmcp.php:1020
 msgid "Username"
 msgstr "Nombre de usuario"
 
-#: includes/class-goldtwmcp.php:994
+#: includes/class-goldtwmcp.php:1020
 msgid "Email"
 msgstr "Correo electrónico"
 
-#: includes/class-goldtwmcp.php:994
+#: includes/class-goldtwmcp.php:1020
 #: includes/user/class-confirmation-page.php:407
 msgid "Action"
 msgstr "Acción"
 
-#: includes/class-goldtwmcp.php:1007
+#: includes/class-goldtwmcp.php:1033
 msgid "Restore Access"
 msgstr "Restaurar Acceso"
 
-#: includes/class-goldtwmcp.php:1015
+#: includes/class-goldtwmcp.php:1041
 msgid "No users are currently blocked."
 msgstr "Actualmente no hay usuarios bloqueados."
 
-#: includes/class-goldtwmcp.php:1021
+#: includes/class-goldtwmcp.php:1047
 msgid "Block a User"
 msgstr "Bloquear a un usuario"
 
-#: includes/class-goldtwmcp.php:1025
+#: includes/class-goldtwmcp.php:1051
 msgid "User ID:"
 msgstr "ID de usuario:"
 
-#: includes/class-goldtwmcp.php:1027
+#: includes/class-goldtwmcp.php:1053
 msgid "Enter the WordPress user ID to block"
 msgstr "Introduzca el ID de usuario de WordPress para bloquear"
 
-#: includes/class-goldtwmcp.php:1029
+#: includes/class-goldtwmcp.php:1055
 msgid "Block User"
 msgstr "Bloquear"
 
@@ -1450,6 +1701,30 @@ msgstr ""
 msgid "OAuth Tokens"
 msgstr "Tokens OAuth"
 
+#: includes/oauth/class-approved-apps.php:123
+msgid "Enter a name for the app."
+msgstr "Escribe un nombre para la app."
+
+#: includes/oauth/class-approved-apps.php:127
+msgid ""
+"Enter at least one callback URL (https, or http://localhost for a tool on "
+"this computer)."
+msgstr ""
+"Escribe al menos una URL de retorno (https, o http://localhost para una "
+"herramienta en este equipo)."
+
+#: includes/oauth/class-approved-apps.php:130
+msgid "An app can have at most 5 callback URLs."
+msgstr "Una app puede tener como máximo 5 URL de retorno."
+
+#: includes/oauth/class-approved-apps.php:135
+msgid "Choose at least one permission level."
+msgstr "Elige al menos un nivel de permiso."
+
+#: includes/oauth/class-approved-apps.php:156
+msgid "The app could not be saved."
+msgstr "No se pudo guardar la app."
+
 #: includes/oauth/class-scopes.php:29
 msgid "Read content"
 msgstr "Leer el contenido"
@@ -1479,7 +1754,7 @@ msgid "Manage users"
 msgstr "Administrar usuarios"
 
 #: includes/oauth/class-scopes.php:42
-#: includes/oauth/views/consent-screen.php:123
+#: includes/oauth/views/consent-screen.php:128
 msgid "View and manage user accounts"
 msgstr "Ver y administrar cuentas de usuario"
 
@@ -1493,7 +1768,11 @@ msgid ""
 "change user roles. Only granted to users who can manage the site "
 "(manage_options), and every tool still checks the matching WordPress "
 "capability on each call."
-msgstr "Usar herramientas solo para administradores: cambiar ajustes de todo el sitio, crear usuarios y cambiar roles. Solo se concede a usuarios que pueden gestionar el sitio (manage_options), y cada herramienta sigue comprobando la capacidad de WordPress correspondiente en cada llamada."
+msgstr ""
+"Usar herramientas solo para administradores: cambiar ajustes de todo el "
+"sitio, crear usuarios y cambiar roles. Solo se concede a usuarios que pueden "
+"gestionar el sitio (manage_options), y cada herramienta sigue comprobando la "
+"capacidad de WordPress correspondiente en cada llamada."
 
 #: includes/oauth/views/admin-tokens.php:13
 msgid "OAuth Access Tokens"
@@ -1549,13 +1828,21 @@ msgstr "está solicitando acceso a su cuenta"
 msgid "App identity published by: %s"
 msgstr "Identidad de la app publicada por: %s"
 
+#: includes/oauth/views/consent-screen.php:42
+msgid ""
+"An app approved by this site's administrator. It acts only as you, with your "
+"own permissions."
+msgstr ""
+"Una app aprobada por el administrador de este sitio. Actúa solo como tú, con "
+"tus propios permisos."
+
 #. translators: %s: host name the browser returns to after approval
-#: includes/oauth/views/consent-screen.php:44
+#: includes/oauth/views/consent-screen.php:49
 #, php-format
 msgid "After you approve, you return to: %s"
 msgstr "Después de aprobar, volverás a: %s"
 
-#: includes/oauth/views/consent-screen.php:50
+#: includes/oauth/views/consent-screen.php:55
 msgid ""
 "This app runs on your own computer. Approve only if you started the "
 "connection yourself just now."
@@ -1563,30 +1850,32 @@ msgstr ""
 "Esta app se ejecuta en tu propio ordenador. Apruébala solo si acabas de "
 "iniciar tú mismo la conexión."
 
-#: includes/oauth/views/consent-screen.php:56
+#: includes/oauth/views/consent-screen.php:61
 msgid "This will allow the application to:"
 msgstr "Esto permitirá que la aplicación:"
 
-#: includes/oauth/views/consent-screen.php:68
+#: includes/oauth/views/consent-screen.php:73
 msgid ""
 "Requested but not granted (your account does not have these permissions):"
 msgstr "Solicitados pero no concedidos (tu cuenta no tiene estos permisos):"
 
-#: includes/oauth/views/consent-screen.php:81
+#: includes/oauth/views/consent-screen.php:86
 msgid ""
 "The application can never do more than your own WordPress account is allowed "
 "to do, and every action is checked against your current permissions."
-msgstr "La aplicación nunca puede hacer más de lo que tu propia cuenta de WordPress tiene permitido, y cada acción se comprueba con tus permisos actuales."
+msgstr ""
+"La aplicación nunca puede hacer más de lo que tu propia cuenta de WordPress "
+"tiene permitido, y cada acción se comprueba con tus permisos actuales."
 
-#: includes/oauth/views/consent-screen.php:97
+#: includes/oauth/views/consent-screen.php:102
 msgid "Deny"
 msgstr "Denegar"
 
-#: includes/oauth/views/consent-screen.php:100
+#: includes/oauth/views/consent-screen.php:105
 msgid "Approve"
 msgstr "Aprobar"
 
-#: includes/oauth/views/consent-screen.php:106
+#: includes/oauth/views/consent-screen.php:111
 msgid ""
 "Only approve if you trust this application. It will have access to your "
 "account data based on the permissions above."
@@ -1594,22 +1883,23 @@ msgstr ""
 "Solo apruébala si confías en esta aplicación. Tendrá acceso a los datos de "
 "tu cuenta según los permisos mencionados."
 
-#: includes/oauth/views/consent-screen.php:120
+#: includes/oauth/views/consent-screen.php:125
 msgid "Read your posts and content"
 msgstr "Lee tus publicaciones y contenido"
 
-#: includes/oauth/views/consent-screen.php:121
+#: includes/oauth/views/consent-screen.php:126
 msgid "Create and modify posts"
 msgstr "Crear y modificar publicaciones"
 
-#: includes/oauth/views/consent-screen.php:122
+#: includes/oauth/views/consent-screen.php:127
 msgid "Delete posts, pages and other content"
 msgstr "Eliminar entradas, páginas y otro contenido"
 
-#: includes/oauth/views/consent-screen.php:124
+#: includes/oauth/views/consent-screen.php:129
 msgid ""
 "Site administration: change site settings, create users and change roles"
-msgstr "Administración del sitio: cambiar ajustes, crear usuarios y cambiar roles"
+msgstr ""
+"Administración del sitio: cambiar ajustes, crear usuarios y cambiar roles"
 
 #: includes/oauth/views/oob-code.php:17 includes/oauth/views/oob-code.php:26
 msgid "Authorization Successful"
@@ -1973,14 +2263,6 @@ msgstr "Caducada - no se ejecutó"
 msgid "What will happen"
 msgstr "Qué va a pasar"
 
-#: includes/user/class-confirmation-page.php:681
-msgid "Yes"
-msgstr "Sí"
-
-#: includes/user/class-confirmation-page.php:681
-msgid "No"
-msgstr "No"
-
 #: includes/user/class-confirmation-page.php:694
 msgid "Agents you let act without asking"
 msgstr "Agentes a los que dejas actuar sin preguntar"
@@ -2052,7 +2334,10 @@ msgid ""
 "These are the access tokens issued to AI agents on your behalf. Revoking a "
 "token immediately disconnects the agent — it will need to re-authorize to "
 "regain access."
-msgstr "Estos son los tokens de acceso emitidos a agentes de IA en tu nombre. Revocar un token desconecta al agente de inmediato: tendrá que volver a autorizarse para recuperar el acceso."
+msgstr ""
+"Estos son los tokens de acceso emitidos a agentes de IA en tu nombre. "
+"Revocar un token desconecta al agente de inmediato: tendrá que volver a "
+"autorizarse para recuperar el acceso."
 
 #: includes/user/views/my-tokens-list.php:89
 msgid "Revoke all my tokens"
@@ -2091,8 +2376,12 @@ msgid ""
 msgid_plural ""
 "You are about to revoke %d tokens. All AI agents using these tokens will be "
 "immediately disconnected."
-msgstr[0] "Vas a revocar %d token. Todos los agentes de IA que lo usan se desconectarán de inmediato."
-msgstr[1] "Vas a revocar %d tokens. Todos los agentes de IA que usan estos tokens se desconectarán de inmediato."
+msgstr[0] ""
+"Vas a revocar %d token. Todos los agentes de IA que lo usan se desconectarán "
+"de inmediato."
+msgstr[1] ""
+"Vas a revocar %d tokens. Todos los agentes de IA que usan estos tokens se "
+"desconectarán de inmediato."
 
 #: includes/user/views/my-tokens-revoke-all.php:56
 msgid "Yes, revoke all matching tokens"
@@ -2111,7 +2400,9 @@ msgstr "Revocar token de IA"
 msgid ""
 "The AI agent using it will be immediately disconnected and will need to re-"
 "authorize."
-msgstr "El agente de IA que lo usa se desconectará de inmediato y tendrá que volver a autorizarse."
+msgstr ""
+"El agente de IA que lo usa se desconectará de inmediato y tendrá que volver "
+"a autorizarse."
 
 #: includes/user/views/my-tokens-revoke.php:71
 msgid "Yes, revoke this token"
