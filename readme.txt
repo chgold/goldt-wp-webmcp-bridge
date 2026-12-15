@@ -370,7 +370,7 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 
 == Changelog ==
 
-= 1.5.0 =
+= 1.5.0 - 2026-12-15 =
 * New: Approved apps (Goldnat AI Connect > Approved apps). The administrator adds an OAuth app by hand - name, its exact callback URL(s) (https; http only for localhost / 127.0.0.1), the most it may ask for (permission levels) and an optional client secret (shown once, kept only as a SHA-256 fingerprint). Tools such as n8n, which cannot introduce themselves to your site, can then connect to the MCP address with a normal sign-in and renew it by themselves (refresh token) instead of a copied token that stops after an hour. The app acts only as the person who signed in: the same permissions, approval for actions that delete things or move money, rate limits and activity log. Deleting an app disconnects every connection it holds at once. Step-by-step for n8n: see the FAQ and the Approved apps page.
 * New: the token address accepts client authentication with HTTP Basic (client_secret_basic) or in the request body (client_secret_post); an app with a client secret must send it, on sign-in and on every renewal (401 invalid_client otherwise). Apps without a secret (Claude, ChatGPT, goldnat and the other built-in apps) are not affected. The sign-in metadata lists the two methods.
 * Unchanged on purpose: no dynamic client registration - a sign-in request can never add a callback URL; every callback URL is checked exactly as before (PKCE S256 required).
@@ -403,7 +403,7 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 == Upgrade Notice ==
 
 = 1.5.0 =
-New: Approved apps - connect n8n and other automation tools to your site's MCP address with a normal sign-in that renews itself. Nothing changes for existing connections.
+New: Approved apps - connect n8n and other OAuth automation tools to your site's MCP address with a normal sign-in that renews itself. Only administrators add apps; callback URLs must be https (http only for localhost). Nothing changes for existing connections.
 
 = 1.4.0 =
 New: an activity log of everything AI agents do on your site, Undo for content changes (30 days, paid edition), a direct MCP address to paste into Claude / ChatGPT, and WordPress Abilities. Fixes the AI sign-in on sites with Rank Math. Nothing to configure.
