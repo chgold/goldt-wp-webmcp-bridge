@@ -66,7 +66,7 @@ class Approved_Apps_Page {
 
 		if ( isset( $_POST['goldtwmcp_add_app'] ) ) {
 			check_admin_referer( 'goldtwmcp_add_app' );
-			$name   = isset( $_POST['app_name'] ) ? sanitize_text_field( wp_unslash( $_POST['app_name'] ) ) : '';
+			$name = isset( $_POST['app_name'] ) ? sanitize_text_field( wp_unslash( $_POST['app_name'] ) ) : '';
 			// Not sanitize_textarea_field(): it strips %XX octets and would change a valid URL. Every line is
 			// validated by Approved_Apps::redirect_uri_valid() (absolute URL, https or loopback http, no
 			// whitespace / quotes / angle brackets / wildcard) and only stored as JSON, always escaped on output.

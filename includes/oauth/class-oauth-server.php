@@ -82,10 +82,10 @@ class OAuth_Server {
 	/**
 	 * Exchange authorization code for access token.
 	 *
-	 * @param string $code Authorization code.
-	 * @param string $client_id Client identifier.
-	 * @param string $code_verifier PKCE code verifier.
-	 * @param string $redirect_uri Redirect URI.
+	 * @param string      $code Authorization code.
+	 * @param string      $client_id Client identifier.
+	 * @param string      $code_verifier PKCE code verifier.
+	 * @param string      $redirect_uri Redirect URI.
 	 * @param string|null $client_secret Client secret presented at the token endpoint (1.5.0; approved
 	 *                                   apps with a secret must present it — Approved_Apps::client_auth_error).
 	 * @return array|\WP_Error Token data or error.
@@ -266,8 +266,8 @@ class OAuth_Server {
 	/**
 	 * Exchange refresh token for new access token.
 	 *
-	 * @param string $refresh_token Refresh token string.
-	 * @param string $client_id Client identifier.
+	 * @param string      $refresh_token Refresh token string.
+	 * @param string      $client_id Client identifier.
 	 * @param string|null $client_secret Client secret presented at the token endpoint (1.5.0).
 	 * @return array|\WP_Error New token data or error.
 	 */
