@@ -898,7 +898,8 @@ class Mcp_Server {
 			. 'Some actions (deletions, refunds and similar) never run from your call alone: the tool answers pending_confirmation with a sentence for the user and a link to the site\'s confirmation page. '
 			. 'Then nothing was done — show the user that sentence and the link, never say the action happened, and after the user says they confirmed call the same tool with the same arguments plus confirmation_id. '
 			. 'Every action is recorded in the site\'s AI activity log; when the user asks to take something back, use listActionLog and undoAction. '
-			. 'E-mails, notifications, payments and permanent deletions cannot be undone — say so.';
+			. 'E-mails, notifications, payments and permanent deletions cannot be undone — say so.'
+			. ( \GoldtWebMCP\Core\Read_Only_Mode::enabled() ? ' This site is in read-only mode for AI: tools that change something are refused (ai_read_only) — tell the user an administrator must turn off "Read-only for AI" in Goldnat AI Connect > Settings.' : '' );
 	}
 
 	/**

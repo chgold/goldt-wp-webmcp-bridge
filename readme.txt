@@ -4,7 +4,7 @@ Tags: ai, servio, rest-api, oauth, ai-agent
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -370,6 +370,11 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 
 == Changelog ==
 
+= 1.6.0 - 2026-12-20 =
+* New: "Read-only for AI" (Goldnat AI Connect > Settings > AI changes). One switch for the whole site: when it is on, AI agents can still read, but every action that changes something - create, edit, delete, settings - is refused before it runs, for every user and in every Goldnat add-on, with a clear message ("an administrator has turned off changes by AI agents"). Nothing is changed and nothing waits for approval. It is checked on the site itself, on every way in: the tool address, the direct MCP address, WordPress Abilities and an approval given later on the confirmation page. Every refused call is in the AI activity log. The manifest says so up front (`site_policy.read_only`), and so do the MCP instructions.
+* Default: ON for a new installation (nothing can change until an administrator decides to allow it); OFF when you update from an earlier version, so sites keep working as before. Hosts can fix it with `define( 'GOLDTWMCP_AI_READ_ONLY', true );` in wp-config.php (filter `goldtwmcp_ai_read_only`).
+* Tests: tests/read-only-mode-regression.php.
+
 = 1.5.0 - 2026-12-15 =
 * New: Approved apps (Goldnat AI Connect > Approved apps). The administrator adds an OAuth app by hand - name, its exact callback URL(s) (https; http only for localhost / 127.0.0.1), the most it may ask for (permission levels) and an optional client secret (shown once, kept only as a SHA-256 fingerprint). Tools such as n8n, which cannot introduce themselves to your site, can then connect to the MCP address with a normal sign-in and renew it by themselves (refresh token) instead of a copied token that stops after an hour. The app acts only as the person who signed in: the same permissions, approval for actions that delete things or move money, rate limits and activity log. Deleting an app disconnects every connection it holds at once. Step-by-step for n8n: see the FAQ and the Approved apps page.
 * New: the token address accepts client authentication with HTTP Basic (client_secret_basic) or in the request body (client_secret_post); an app with a client secret must send it, on sign-in and on every renewal (401 invalid_client otherwise). Apps without a secret (Claude, ChatGPT, goldnat and the other built-in apps) are not affected. The sign-in metadata lists the two methods.
@@ -401,6 +406,9 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 * The changelog of version 1.2.18 and earlier is in changelog.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.6.0 =
+New: one "Read-only for AI" switch for the whole site (Settings). Off after this update, so nothing changes for you; on for new installations.
 
 = 1.5.0 =
 New: Approved apps - connect n8n and other OAuth automation tools to your site's MCP address with a normal sign-in that renews itself. Only administrators add apps; callback URLs must be https (http only for localhost). Nothing changes for existing connections.

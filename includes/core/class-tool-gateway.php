@@ -25,6 +25,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *                  (Scopes::user_can_use_scope — same check as REST)
  *   rate_limit     per-user (per-IP for guests) limit, in a bucket separate from REST:
  *                  user_{id}@inprocess[:{bucket}]
+ *   read_only      (1.6.0) the site is in read-only mode for AI and the tool is not `read`:
+ *                  status 403, error.code ai_read_only (Read_Only_Mode). Nothing was executed.
  *   confirmation   (1.2.13) the tool needs the user's own confirmation: status 202,
  *                  error.code confirmation_required, `confirmation` = confirm_url,
  *                  confirmation_id, preview, expires_at. Nothing was executed.
@@ -266,6 +268,10 @@ class Tool_Gateway {
 		if ( $user_id > 0 && ! \GoldtWebMCP\OAuth\Scopes::user_can_use_scope( $def['required_scope'], $user_id ) ) {
 			return 'scope';
 		}
+		// 1.6.0: site-level "read-only for AI" — every write tool is refused before it runs.
+		if ( Read_Only_Mode::blocks( array( 'required_scope' => $def['required_scope'] ) ) ) {
+			return Read_Only_Mode::LAYER;
+		}
 		return null;
 	}
 
@@ -322,6 +328,18 @@ class Tool_Gateway {
 	 * @return array
 	 */
 	private function deny( $tool, $layer, $status ) {
+		if ( Read_Only_Mode::LAYER === $layer ) {
+			return array(
+				'success'      => false,
+				'status'       => Read_Only_Mode::STATUS,
+				'tool'         => $tool,
+				'error'        => array(
+					'code'    => Read_Only_Mode::CODE,
+					'message' => Read_Only_Mode::message(),
+				),
+				'denied_layer' => $layer,
+			);
+		}
 		return array(
 			'success'      => false,
 			'status'       => $status,

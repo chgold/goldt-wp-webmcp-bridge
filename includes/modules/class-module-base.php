@@ -267,6 +267,12 @@ abstract class Module_Base {
 	 */
 	private function run_tool( $tool_name, array $tool, $params ) {
 
+		// 1.6.0: site-level "read-only for AI" (also enforced by every caller; this covers a
+		// module that is called directly).
+		if ( \GoldtWebMCP\Core\Read_Only_Mode::blocks( $tool ) ) {
+			return \GoldtWebMCP\Core\Read_Only_Mode::error();
+		}
+
 		$validated = $this->validate_params( $params, $tool['input_schema'] );
 		if ( \is_wp_error( $validated ) ) {
 			return $validated;

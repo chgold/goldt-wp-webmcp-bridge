@@ -390,6 +390,8 @@ class Manifest {
 			}
 			// Action audit log + undo (top-level object: capabilities is a closed set).
 			$manifest['audit'] = Audit_Log::manifest_block();
+			// 1.6.0: site-level "read-only for AI" (top-level object, like audit).
+			$manifest['site_policy'] = Read_Only_Mode::manifest_block();
 		}
 
 		// Build dynamic instructions for the AI agent.

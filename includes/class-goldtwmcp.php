@@ -125,6 +125,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/core/class-grant-policy.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-runtime-signature.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-audit-log.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-read-only-mode.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-undo-registry.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-wp-undo-handlers.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-module-base.php';
@@ -716,6 +717,14 @@ class GoldtWebMCP_Plugin {
 				?>
 				</strong></p>
 			</div>
+			<?php if ( \GoldtWebMCP\Core\Read_Only_Mode::enabled() ) : ?>
+			<div class="notice notice-info inline">
+				<p>
+				<?php esc_html_e( 'Read-only for AI is on: agents can read this site but cannot change anything.', 'goldt-webmcp-bridge' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=ai-connect-settings' ) ); ?>"><?php esc_html_e( 'Change in Settings', 'goldt-webmcp-bridge' ); ?></a>
+				</p>
+			</div>
+			<?php endif; ?>
 			
 			<div class="card" style="max-width: 800px;">
 				<h2><?php esc_html_e( 'Environment Status', 'goldt-webmcp-bridge' ); ?></h2>
@@ -908,6 +917,10 @@ class GoldtWebMCP_Plugin {
 			update_option( 'goldtwmcp_rate_limit_per_hour', $rate_limit_per_hour );
 			update_option( 'goldtwmcp_delete_on_uninstall', $delete_on_uninstall );
 			update_option( 'goldtwmcp_translation_provider', $translation_provider );
+			// 1.6.0: site-level "read-only for AI" (ignored when the constant forces it).
+			if ( ! \GoldtWebMCP\Core\Read_Only_Mode::forced() ) {
+				\GoldtWebMCP\Core\Read_Only_Mode::set( isset( $_POST['ai_read_only'] ) );
+			}
 
 			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved!', 'goldt-webmcp-bridge' ) . '</p></div>';
 		}
@@ -922,7 +935,24 @@ class GoldtWebMCP_Plugin {
 			
 			<form method="post">
 				<?php wp_nonce_field( 'goldtwmcp_settings' ); ?>
-				
+
+				<h2><?php esc_html_e( 'AI changes', 'goldt-webmcp-bridge' ); ?></h2>
+				<table class="form-table">
+					<tr>
+						<th><?php esc_html_e( 'Read-only for AI', 'goldt-webmcp-bridge' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="ai_read_only" value="1" <?php checked( \GoldtWebMCP\Core\Read_Only_Mode::enabled() ); ?> <?php disabled( \GoldtWebMCP\Core\Read_Only_Mode::forced() ); ?>>
+								<?php esc_html_e( 'AI agents can only read on this site', 'goldt-webmcp-bridge' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'When this is on, every AI action that changes something (create, edit, delete, settings) is refused for every user and every add-on, with a clear message. Reading keeps working. Turn it off when you want agents to make changes; risky actions still ask the user to confirm.', 'goldt-webmcp-bridge' ); ?></p>
+							<?php if ( \GoldtWebMCP\Core\Read_Only_Mode::forced() ) : ?>
+								<p class="description"><em><?php esc_html_e( 'This setting is fixed by the GOLDTWMCP_AI_READ_ONLY constant in wp-config.php.', 'goldt-webmcp-bridge' ); ?></em></p>
+							<?php endif; ?>
+						</td>
+					</tr>
+				</table>
+
 				<h2><?php esc_html_e( 'API Rate Limiting', 'goldt-webmcp-bridge' ); ?></h2>
 				<table class="form-table">
 					<tr>

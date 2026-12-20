@@ -83,6 +83,7 @@ if ( $goldtwmcp_delete_all ) {
 	delete_option( 'goldtwmcp_plan' );
 	delete_option( 'goldtwmcp_version' );
 	delete_option( 'goldtwmcp_installed' );
+	delete_option( 'goldtwmcp_ai_read_only' );
 	delete_option( 'goldtwmcp_welcome_notice' );
 
 	if ( class_exists( 'Redis' ) && defined( 'REDIS_HOST' ) ) {

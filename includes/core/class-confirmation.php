@@ -1023,6 +1023,10 @@ class Confirmation {
 		if ( ! \GoldtWebMCP\OAuth\Scopes::user_can_use_scope( $def['required_scope'], $user_id ) ) {
 			return new \WP_Error( 'insufficient_capability', 'Your account no longer has the permissions this action needs.', array( 'status' => 403 ) );
 		}
+		// 1.6.0: the site was switched to read-only for AI after the action was asked for.
+		if ( Read_Only_Mode::blocks( array( 'required_scope' => $def['required_scope'] ) ) ) {
+			return Read_Only_Mode::error();
+		}
 		$previous       = self::$mode;
 		self::$mode     = 'confirmed';
 		self::$expected = array(

@@ -3,7 +3,7 @@
  * Plugin Name: Goldnat AI Connect
  * Plugin URI: https://plugins.goldnat.ai/wordpress/wordpress-plugin
  * Description: Connect AI agents (Claude, ChatGPT, Gemini, Grok and more) to your site with OAuth 2.0 and the Servio Protocol.
- * Version: 1.5.0
+ * Version: 1.6.0
  * Author: Goldnat
  * Author URI: https://goldnat.ai
  * License: GPL v3
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GOLDTWMCP_VERSION', '1.5.0' );
+define( 'GOLDTWMCP_VERSION', '1.6.0' );
 define( 'GOLDTWMCP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'GOLDTWMCP_URL', plugin_dir_url( __FILE__ ) );
 
@@ -52,6 +52,11 @@ function goldtwmcp_activate() {
 
 	require_once GOLDTWMCP_PATH . 'includes/core/class-audit-log.php';
 	\GoldtWebMCP\Core\Audit_Log::maybe_install();
+
+	// Read-only for AI (1.6.0): a site that never had the plugin starts read-only; an
+	// existing install (stored version or install time) keeps its behaviour.
+	require_once GOLDTWMCP_PATH . 'includes/core/class-read-only-mode.php';
+	\GoldtWebMCP\Core\Read_Only_Mode::on_activate( false === get_option( 'goldtwmcp_version' ) && false === get_option( 'goldtwmcp_installed' ) );
 
 	add_option( 'goldtwmcp_version', GOLDTWMCP_VERSION );
 	add_option( 'goldtwmcp_installed', time() );
@@ -101,6 +106,9 @@ function goldtwmcp_deactivate() {
 function goldtwmcp_maybe_flush_on_upgrade() {
 	$stored = (string) get_option( 'goldtwmcp_version', '0.0.0' );
 	if ( version_compare( $stored, GOLDTWMCP_VERSION, '<' ) ) {
+		// Read-only for AI (1.6.0): an upgrade keeps today's behaviour (writes allowed).
+		require_once GOLDTWMCP_PATH . 'includes/core/class-read-only-mode.php';
+		\GoldtWebMCP\Core\Read_Only_Mode::on_upgrade();
 		update_option( 'goldtwmcp_version', GOLDTWMCP_VERSION );
 		// Run at wp_loaded so all init-time rules (ours + third-party) are in place.
 		add_action(

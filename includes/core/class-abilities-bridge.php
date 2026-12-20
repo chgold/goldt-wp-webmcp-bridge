@@ -416,6 +416,10 @@ class Abilities_Bridge {
 			return new \WP_Error( 'no_user', __( 'Sign in to use this tool.', 'goldt-webmcp-bridge' ), array( 'status' => 401 ) );
 		}
 		$access = $this->gateway->check_access( $tool );
+		if ( ! $access['allowed'] && Read_Only_Mode::LAYER === $access['layer'] ) {
+			// 1.6.0: the same clear refusal as the tool and MCP endpoints.
+			return Read_Only_Mode::error();
+		}
 		if ( ! $access['allowed'] ) {
 			return new \WP_Error(
 				'not_found' === $access['layer'] ? 'tool_not_found' : 'access_denied',

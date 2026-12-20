@@ -351,6 +351,19 @@ class Tools_Endpoint {
 			);
 		}
 
+		// 1.6.0: site-level "read-only for AI" — a write tool is refused before anything runs
+		// (no change, no pending confirmation). Same refusal on the MCP endpoint (it dispatches here).
+		if ( \GoldtWebMCP\Core\Read_Only_Mode::blocks( $tool ) ) {
+			return $this->audited_error(
+				$full_name,
+				$params,
+				\GoldtWebMCP\Core\Read_Only_Mode::CODE,
+				\GoldtWebMCP\Core\Read_Only_Mode::message(),
+				\GoldtWebMCP\Core\Read_Only_Mode::STATUS,
+				\GoldtWebMCP\Core\Read_Only_Mode::LAYER
+			);
+		}
+
 		// Who is calling (the confirmation flow binds a pending action / grant to the client).
 		// 1.3.0: for a tool that needs confirmation, also WHO SIGNED the request (a trusted
 		// client runtime is recognised by its signature only — never by the token's client id)
