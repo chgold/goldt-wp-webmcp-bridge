@@ -35,8 +35,9 @@ $before_chosen = get_option( Read_Only_Mode::OPT_CHOSEN, null );
 $fail          = 0;
 $pass          = 0;
 $users         = array();
-$check         = static function ( $ok, $label ) use ( &$fail, &$pass ) {
-	echo ( $ok ? 'PASS ' : 'FAIL ' ) . $label . "\n";
+$last_http     = '';
+$check         = static function ( $ok, $label ) use ( &$fail, &$pass, &$last_http ) {
+	echo ( $ok ? 'PASS ' : 'FAIL ' ) . $label . ( ! $ok && '' !== $last_http ? ' [last HTTP answer: ' . $last_http . ']' : '' ) . "\n";
 	$ok ? ++$pass : ++$fail;
 };
 $user          = static function ( $role ) use ( &$users ) {
@@ -114,13 +115,13 @@ $nonce      = static function ( array $s, $action ) {
 	}
 	return $n;
 };
-$req        = static function ( array $s, $method, $url, array $body = array() ) {
+$req        = static function ( array $s, $method, $url, array $body = array() ) use ( &$last_http ) {
 	$args = array(
 		'method'      => $method,
 		'cookies'     => $s['cookies'] ?? array(),
 		'timeout'     => 60,
 		'redirection' => 0,
-		'headers'     => array( 'User-Agent' => 'goldtwmcp-read-only-notice-test' ),
+		'headers'     => array( 'User-Agent' => 'qa-ro-banner-test' ),
 	);
 	if ( $body ) {
 		$args['body'] = $body;
@@ -133,11 +134,13 @@ $req        = static function ( array $s, $method, $url, array $body = array() )
 			'location' => '',
 		);
 	}
-	return array(
+	$out       = array(
 		'code'     => (int) wp_remote_retrieve_response_code( $r ),
 		'body'     => (string) wp_remote_retrieve_body( $r ),
 		'location' => (string) wp_remote_retrieve_header( $r, 'location' ),
 	);
+	$last_http = $method . ' ' . wp_parse_url( $url, PHP_URL_PATH ) . ' = ' . $out['code'] . ( 200 !== $out['code'] ? ' ' . substr( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $out['body'] ) ) ), 0, 160 ) : '' );
+	return $out;
 };
 $has_notice = static function ( array $r ) {
 	return false !== strpos( $r['body'], 'goldtwmcp-read-only-notice' );
@@ -295,7 +298,8 @@ try {
 		)
 	);
 	$check( 302 === $r['code'] && false !== strpos( $r['location'], 'plugins.php' ) && false !== strpos( $r['location'], Read_Only_Notice::RESULT_ARG . '=on' ), 'button: the form as printed works and returns to the Plugins screen' );
-	$loc = 0 === strpos( $r['location'], 'http' ) ? $r['location'] : home_url( $r['location'] );
+	$check( 0 === strpos( $r['location'], 'http' ), 'button: the redirect is an absolute URL on the site' );
+	$loc = $r['location'];
 	$r   = $req( $sa, 'GET', $loc );
 	$check( 200 === $r['code'] && ! $has_notice( $r ) && false !== strpos( $r['body'], 'notice-success' ), 'button: after it, the notice is gone and a confirmation is shown' );
 	$r = $req( $sa2, 'GET', $a . 'index.php' );

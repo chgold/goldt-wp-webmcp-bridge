@@ -123,7 +123,13 @@ class Read_Only_Notice {
 	 */
 	private static function back_url() {
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		return remove_query_arg( self::RESULT_ARG, '' !== $uri ? $uri : admin_url() );
+		if ( '' === $uri || '/' !== $uri[0] ) {
+			return admin_url();
+		}
+		// Absolute on the site's own admin host, so the redirect never depends on a relative path.
+		$a      = wp_parse_url( admin_url() );
+		$origin = ( $a['scheme'] ?? 'https' ) . '://' . ( $a['host'] ?? '' ) . ( isset( $a['port'] ) ? ':' . $a['port'] : '' );
+		return remove_query_arg( self::RESULT_ARG, $origin . $uri );
 	}
 
 	/**
