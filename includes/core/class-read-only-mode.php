@@ -38,6 +38,12 @@ class Read_Only_Mode {
 	const STATUS = 403;
 
 	/**
+	 * Set to '1' the first time an administrator changes the switch himself (Settings page or the
+	 * admin notice). Until then an upgraded site that is off is "off because it was updated" (1.6.1).
+	 */
+	const OPT_CHOSEN = 'goldtwmcp_ai_read_only_chosen';
+
+	/**
 	 * Is the site in read-only mode for AI?
 	 *
 	 * @return bool
@@ -74,6 +80,46 @@ class Read_Only_Mode {
 	 */
 	public static function set( $on ) {
 		\update_option( self::OPTION, $on ? '1' : '0' );
+	}
+
+	/**
+	 * Is the switch decided outside the admin screens — by the constant or by a filter? Then no
+	 * screen of the plugin may offer to change it (1.6.1).
+	 *
+	 * @return bool
+	 */
+	public static function decided_elsewhere() {
+		return self::forced() || \has_filter( 'goldtwmcp_ai_read_only' );
+	}
+
+	/**
+	 * Save the switch as an administrator's own choice (Settings page, admin notice). Records that
+	 * the administrator decided when the value really changes, so a deliberate "off" is never
+	 * mistaken for "off because the site was updated" (1.6.1).
+	 *
+	 * @param bool $on New value.
+	 * @return void
+	 */
+	public static function save_admin_choice( $on ) {
+		$before = (string) \get_option( self::OPTION, '' );
+		self::set( $on );
+		if ( ( $on ? '1' : '0' ) !== $before ) {
+			\update_option( self::OPT_CHOSEN, '1' );
+		}
+	}
+
+	/**
+	 * Is the switch off only because the site was updated from a version without it (1.6.0 keeps
+	 * writes allowed on upgrade) — stored off, never changed by an administrator, and not decided
+	 * by the constant or a filter? (1.6.1)
+	 *
+	 * @return bool
+	 */
+	public static function off_after_upgrade() {
+		if ( self::decided_elsewhere() ) {
+			return false;
+		}
+		return '0' === (string) \get_option( self::OPTION, '' ) && '1' !== (string) \get_option( self::OPT_CHOSEN, '0' );
 	}
 
 	/**

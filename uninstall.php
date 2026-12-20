@@ -84,6 +84,9 @@ if ( $goldtwmcp_delete_all ) {
 	delete_option( 'goldtwmcp_version' );
 	delete_option( 'goldtwmcp_installed' );
 	delete_option( 'goldtwmcp_ai_read_only' );
+	// 1.6.1: the administrator's own choice of the switch + the per-user "keep changes allowed" dismissal.
+	delete_option( 'goldtwmcp_ai_read_only_chosen' );
+	delete_metadata( 'user', 0, 'goldtwmcp_read_only_notice_dismissed', '', true );
 	delete_option( 'goldtwmcp_welcome_notice' );
 
 	if ( class_exists( 'Redis' ) && defined( 'REDIS_HOST' ) ) {

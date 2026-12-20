@@ -159,6 +159,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-audit-admin-pages.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-mcp-settings.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-approved-apps-page.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-read-only-notice.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-info-page.php';
 	}
 
@@ -338,6 +339,13 @@ class GoldtWebMCP_Plugin {
 		// automation tools that cannot introduce themselves) — no Dynamic Client Registration.
 		$approved_apps_page = new \GoldtWebMCP\Admin\Approved_Apps_Page();
 		$approved_apps_page->init();
+
+		// Read-only for AI (1.6.1): a dismissible notice for administrators of sites that were
+		// updated (switch off by upgrade) offering to turn it on — Dashboard, Plugins and our screens only.
+		if ( is_admin() ) {
+			$read_only_notice = new \GoldtWebMCP\Admin\Read_Only_Notice();
+			$read_only_notice->init();
+		}
 
 		// WordPress Abilities API (1.4.0, WordPress 6.9+ only — feature-detected inside): every
 		// tool of the registry as an Ability in the "goldnat" category, run through the gateway.
@@ -918,8 +926,9 @@ class GoldtWebMCP_Plugin {
 			update_option( 'goldtwmcp_delete_on_uninstall', $delete_on_uninstall );
 			update_option( 'goldtwmcp_translation_provider', $translation_provider );
 			// 1.6.0: site-level "read-only for AI" (ignored when the constant forces it).
+			// 1.6.1: saved as the administrator's own choice (the upgrade notice stops offering it).
 			if ( ! \GoldtWebMCP\Core\Read_Only_Mode::forced() ) {
-				\GoldtWebMCP\Core\Read_Only_Mode::set( isset( $_POST['ai_read_only'] ) );
+				\GoldtWebMCP\Core\Read_Only_Mode::save_admin_choice( isset( $_POST['ai_read_only'] ) );
 			}
 
 			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved!', 'goldt-webmcp-bridge' ) . '</p></div>';

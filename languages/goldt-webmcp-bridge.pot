@@ -2,22 +2,23 @@
 # This file is distributed under the GPL v3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Goldnat AI Connect 1.5.0\n"
+"Project-Id-Version: Goldnat AI Connect 1.6.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goldt-webmcp-bridge\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T22:04:15+00:00\n"
+"POT-Creation-Date: 2026-12-20T20:19:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: goldt-webmcp-bridge\n"
 
 #. Plugin Name of the plugin
 #: goldt-webmcp-bridge.php
-#: includes/class-goldtwmcp.php:682
-#: includes/class-goldtwmcp.php:683
+#: includes/admin/class-read-only-notice.php:183
+#: includes/class-goldtwmcp.php:691
+#: includes/class-goldtwmcp.php:692
 #: includes/core/class-abilities-bridge.php:159
 #: includes/core/class-audit-log.php:1325
 msgid "Goldnat AI Connect"
@@ -43,76 +44,77 @@ msgstr ""
 msgid "https://goldnat.ai"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:133
+#: goldt-webmcp-bridge.php:141
 msgid "Goldnat AI Connect: Missing Dependencies"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:134
+#: goldt-webmcp-bridge.php:142
 msgid "The plugin cannot run because vendor/ directory is missing."
 msgstr ""
 
-#: goldt-webmcp-bridge.php:137
+#: goldt-webmcp-bridge.php:145
 msgid "Error during activation:"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:140
+#: goldt-webmcp-bridge.php:148
 msgid "How to fix this:"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:142
+#: goldt-webmcp-bridge.php:150
 msgid "Option 1 (Recommended):"
 msgstr ""
 
 #. translators: %s: GitHub Releases link
-#: goldt-webmcp-bridge.php:146
+#: goldt-webmcp-bridge.php:154
 #, php-format
 msgid "Download the complete plugin with vendor/ included from %s"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:147
+#: goldt-webmcp-bridge.php:155
 msgid "GitHub Releases"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:150
+#: goldt-webmcp-bridge.php:158
 msgid "Option 2 (Advanced):"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:151
+#: goldt-webmcp-bridge.php:159
 msgid "Run this command in the plugin directory:"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:156
+#: goldt-webmcp-bridge.php:164
 msgid "After fixing, deactivate and reactivate the plugin."
 msgstr ""
 
-#: goldt-webmcp-bridge.php:173
+#: goldt-webmcp-bridge.php:181
 msgid "Goldnat AI Connect: Database Tables Missing"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:174
+#: goldt-webmcp-bridge.php:182
 msgid "The OAuth database tables were not created during activation."
 msgstr ""
 
-#: goldt-webmcp-bridge.php:175
+#: goldt-webmcp-bridge.php:183
 msgid "To fix this:"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:177
+#: goldt-webmcp-bridge.php:185
 msgid "Deactivate the plugin"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:178
+#: goldt-webmcp-bridge.php:186
 msgid "Reactivate the plugin"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:179
+#: goldt-webmcp-bridge.php:187
 msgid "If the problem persists, check that your database user has CREATE TABLE permissions"
 msgstr ""
 
-#: goldt-webmcp-bridge.php:215
+#: goldt-webmcp-bridge.php:223
 #: includes/admin/class-audit-admin-pages.php:449
-#: includes/class-goldtwmcp.php:693
-#: includes/class-goldtwmcp.php:694
+#: includes/admin/class-read-only-notice.php:179
+#: includes/class-goldtwmcp.php:702
+#: includes/class-goldtwmcp.php:703
 msgid "Settings"
 msgstr ""
 
@@ -169,7 +171,7 @@ msgstr ""
 
 #: includes/admin/class-approved-apps-page.php:161
 #: includes/admin/class-mcp-settings.php:106
-#: includes/class-goldtwmcp.php:766
+#: includes/class-goldtwmcp.php:783
 msgid "MCP address"
 msgstr ""
 
@@ -558,6 +560,8 @@ msgstr ""
 #: includes/admin/class-audit-admin-pages.php:494
 #: includes/admin/class-audit-admin-pages.php:525
 #: includes/admin/class-audit-admin-pages.php:551
+#: includes/admin/class-read-only-notice.php:240
+#: includes/admin/class-read-only-notice.php:267
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
@@ -569,7 +573,7 @@ msgstr ""
 
 #: includes/admin/class-grant-settings.php:103
 #: includes/admin/class-mcp-settings.php:89
-#: includes/class-goldtwmcp.php:912
+#: includes/class-goldtwmcp.php:934
 msgid "Settings saved!"
 msgstr ""
 
@@ -642,7 +646,7 @@ msgid "Apps that may show the approval inside the app itself. An app is recognis
 msgstr ""
 
 #: includes/admin/class-grant-settings.php:128
-#: includes/class-goldtwmcp.php:990
+#: includes/class-goldtwmcp.php:1029
 msgid "Save Settings"
 msgstr ""
 
@@ -722,6 +726,37 @@ msgstr ""
 
 #: includes/admin/class-mcp-settings.php:119
 msgid "Save"
+msgstr ""
+
+#: includes/admin/class-read-only-notice.php:155
+#: includes/class-goldtwmcp.php:731
+msgid "Read-only for AI is on: agents can read this site but cannot change anything."
+msgstr ""
+
+#: includes/admin/class-read-only-notice.php:159
+msgid "Read-only for AI is set by this site's configuration (wp-config.php or code), so it was not changed here."
+msgstr ""
+
+#: includes/admin/class-read-only-notice.php:184
+msgid "AI agents connected to this site can currently change content (create, edit and delete), within the permissions of the user who connected them."
+msgstr ""
+
+#. translators: %s: link to the plugin's Settings page
+#: includes/admin/class-read-only-notice.php:188
+#, php-format
+msgid "You can let them only read. You can change this at any time in %s."
+msgstr ""
+
+#: includes/admin/class-read-only-notice.php:197
+msgid "Turn on read-only for AI"
+msgstr ""
+
+#: includes/admin/class-read-only-notice.php:198
+msgid "Keep changes allowed"
+msgstr ""
+
+#: includes/admin/class-read-only-notice.php:236
+msgid "Invalid request."
 msgstr ""
 
 #: includes/admin/class-token-registry-admin.php:66
@@ -952,203 +987,227 @@ msgid "Admins (manage_options) can manage tokens via these endpoints:"
 msgstr ""
 
 #. translators: %s: version number
-#: includes/class-goldtwmcp.php:715
+#: includes/class-goldtwmcp.php:724
 #, php-format
 msgid "✅ Goldnat AI Connect v%s is active and ready!"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:721
+#: includes/class-goldtwmcp.php:732
+msgid "Change in Settings"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:738
 msgid "Environment Status"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:770
+#: includes/class-goldtwmcp.php:787
 msgid "how to connect Claude / ChatGPT"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:772
+#: includes/class-goldtwmcp.php:789
 msgid "Off"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:795
+#: includes/class-goldtwmcp.php:812
 msgid "Dependencies Missing"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:796
+#: includes/class-goldtwmcp.php:813
 msgid "Run the following command in the plugin directory:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:862
+#: includes/class-goldtwmcp.php:879
 msgid "User access revoked successfully."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:877
+#: includes/class-goldtwmcp.php:894
 msgid "User access restored successfully."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:895
+#: includes/class-goldtwmcp.php:912
 msgid "All active tokens have been revoked. Connected AI agents will need to re-authorize."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:926
-msgid "API Rate Limiting"
+#: includes/class-goldtwmcp.php:948
+msgid "AI changes"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:929
-msgid "Rate Limit (per minute)"
+#: includes/class-goldtwmcp.php:951
+msgid "Read-only for AI"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:932
-msgid "Maximum API requests per minute per user"
-msgstr ""
-
-#: includes/class-goldtwmcp.php:936
-msgid "Rate Limit (per hour)"
-msgstr ""
-
-#: includes/class-goldtwmcp.php:939
-msgid "Maximum API requests per hour per user"
-msgstr ""
-
-#: includes/class-goldtwmcp.php:944
-msgid "Translation"
-msgstr ""
-
-#: includes/class-goldtwmcp.php:947
-msgid "Translation Provider"
-msgstr ""
-
-#: includes/class-goldtwmcp.php:952
-msgid "AI Self-Translate"
-msgstr ""
-
-#: includes/class-goldtwmcp.php:953
-msgid "AI agent translates using its own built-in language abilities (no external API, no limits)"
+#: includes/class-goldtwmcp.php:955
+msgid "AI agents can only read on this site"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:957
-msgid "MyMemory API"
+msgid "When this is on, every AI action that changes something (create, edit, delete, settings) is refused for every user and every add-on, with a clear message. Reading keeps working. Turn it off when you want agents to make changes; risky actions still ask the user to confirm."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:958
-msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
+#: includes/class-goldtwmcp.php:959
+msgid "This setting is fixed by the GOLDTWMCP_AI_READ_ONLY constant in wp-config.php."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:962
-msgid "Disabled"
+#: includes/class-goldtwmcp.php:965
+msgid "API Rate Limiting"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:963
-msgid "No translation capability exposed to AI agents"
+#: includes/class-goldtwmcp.php:968
+msgid "Rate Limit (per minute)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:970
-msgid "Data Management"
+#: includes/class-goldtwmcp.php:971
+msgid "Maximum API requests per minute per user"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:973
-msgid "Uninstall Cleanup"
+#: includes/class-goldtwmcp.php:975
+msgid "Rate Limit (per hour)"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:978
-msgid "Delete all plugin data when uninstalling"
-msgstr ""
-
-#: includes/class-goldtwmcp.php:981
-msgid "When enabled, all OAuth clients, tokens, and settings will be permanently deleted when you uninstall this plugin. Leave unchecked to preserve data for reinstallation."
+msgid "Maximum API requests per hour per user"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:983
-msgid "Note:"
+msgid "Translation"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:983
-msgid "Sensitive security data (OAuth tokens, refresh tokens) will always be deleted regardless of this setting."
+#: includes/class-goldtwmcp.php:986
+msgid "Translation Provider"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:995
-msgid "Security"
+#: includes/class-goldtwmcp.php:991
+msgid "AI Self-Translate"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:992
+msgid "AI agent translates using its own built-in language abilities (no external API, no limits)"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:996
+msgid "MyMemory API"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:997
+msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1001
+msgid "Disabled"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1002
+msgid "No translation capability exposed to AI agents"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1009
+msgid "Data Management"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1012
+msgid "Uninstall Cleanup"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1017
+msgid "Delete all plugin data when uninstalling"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1020
+msgid "When enabled, all OAuth clients, tokens, and settings will be permanently deleted when you uninstall this plugin. Leave unchecked to preserve data for reinstallation."
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1022
+msgid "Note:"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1022
+msgid "Sensitive security data (OAuth tokens, refresh tokens) will always be deleted regardless of this setting."
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1034
+msgid "Security"
+msgstr ""
+
+#: includes/class-goldtwmcp.php:1036
 msgid "Revoke All Active Tokens"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:998
+#: includes/class-goldtwmcp.php:1037
 msgid "This will immediately revoke all active access tokens and refresh tokens."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:999
+#: includes/class-goldtwmcp.php:1038
 msgid "All AI agents currently connected will be disconnected. Users will need to authorize again to get new tokens."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1002
+#: includes/class-goldtwmcp.php:1041
 msgid "Warning:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1002
+#: includes/class-goldtwmcp.php:1041
 #: includes/core/class-undo-registry.php:233
 msgid "This action cannot be undone."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1005
+#: includes/class-goldtwmcp.php:1044
 msgid "Are you sure you want to revoke all active tokens? All connected AI agents will be disconnected."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1007
+#: includes/class-goldtwmcp.php:1046
 #: includes/user/views/my-tokens-revoke-all.php:30
 msgid "Revoke All Tokens"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1012
+#: includes/class-goldtwmcp.php:1051
 msgid "Manage User Access"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1013
+#: includes/class-goldtwmcp.php:1052
 msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1018
+#: includes/class-goldtwmcp.php:1057
 msgid "Blocked Users"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1020
+#: includes/class-goldtwmcp.php:1059
 msgid "User ID"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1020
+#: includes/class-goldtwmcp.php:1059
 msgid "Username"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1020
+#: includes/class-goldtwmcp.php:1059
 msgid "Email"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1020
+#: includes/class-goldtwmcp.php:1059
 #: includes/user/class-confirmation-page.php:407
 msgid "Action"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1033
+#: includes/class-goldtwmcp.php:1072
 msgid "Restore Access"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1041
+#: includes/class-goldtwmcp.php:1080
 msgid "No users are currently blocked."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1047
+#: includes/class-goldtwmcp.php:1086
 msgid "Block a User"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1051
+#: includes/class-goldtwmcp.php:1090
 msgid "User ID:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1053
+#: includes/class-goldtwmcp.php:1092
 msgid "Enter the WordPress user ID to block"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1055
+#: includes/class-goldtwmcp.php:1094
 msgid "Block User"
 msgstr ""
 
@@ -1200,23 +1259,23 @@ msgid "%s — nothing has been done yet. Open the link, check the details and ap
 msgstr ""
 
 #. translators: %s: site name
-#: includes/core/class-confirmation.php:1317
+#: includes/core/class-confirmation.php:1321
 #, php-format
 msgid "[%s] An AI app may now act without asking you"
 msgstr ""
 
-#: includes/core/class-confirmation.php:1319
+#: includes/core/class-confirmation.php:1323
 msgid "If this was not you, remove the permission now:"
 msgstr ""
 
 #. translators: %s: AI app name
-#: includes/core/class-confirmation.php:1341
+#: includes/core/class-confirmation.php:1345
 #, php-format
 msgid "%s may now run every hard-to-undo action without asking you."
 msgstr ""
 
 #. translators: 1: AI app name, 2: tool name
-#: includes/core/class-confirmation.php:1344
+#: includes/core/class-confirmation.php:1348
 #, php-format
 msgid "%1$s may now run %2$s without asking you."
 msgstr ""

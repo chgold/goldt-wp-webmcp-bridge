@@ -4,7 +4,7 @@ Tags: ai, servio, rest-api, oauth, ai-agent
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -370,6 +370,11 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 
 == Changelog ==
 
+= 1.6.1 - 2026-12-20 =
+* New: on a site that was updated from an earlier version, "Read-only for AI" stays off (as in 1.6.0). Administrators now see a short notice that AI agents can currently change content, with a "Turn on read-only for AI" button (it turns on the same switch as Settings > AI changes) and a "Keep changes allowed" link. The notice is shown only to administrators, only on the Dashboard, the Plugins screen and the Goldnat AI Connect screens, never on the site itself. Once dismissed (the link or the X) it does not come back for that administrator. It is not shown when the switch is on, when an administrator already changed the switch, or when the switch is fixed by `GOLDTWMCP_AI_READ_ONLY` or the `goldtwmcp_ai_read_only` filter.
+* Translations: Hebrew for the notice and for the 1.6.0 "Read-only for AI" setting.
+* Tests: tests/read-only-notice-regression.php.
+
 = 1.6.0 - 2026-12-20 =
 * New: "Read-only for AI" (Goldnat AI Connect > Settings > AI changes). One switch for the whole site: when it is on, AI agents can still read, but every action that changes something - create, edit, delete, settings - is refused before it runs, for every user and in every Goldnat add-on, with a clear message ("an administrator has turned off changes by AI agents"). Nothing is changed and nothing waits for approval. It is checked on the site itself, on every way in: the tool address, the direct MCP address, WordPress Abilities and an approval given later on the confirmation page. Every refused call is in the AI activity log. The manifest says so up front (`site_policy.read_only`), and so do the MCP instructions.
 * Default: ON for a new installation (nothing can change until an administrator decides to allow it); OFF when you update from an earlier version, so sites keep working as before. Hosts can fix it with `define( 'GOLDTWMCP_AI_READ_ONLY', true );` in wp-config.php (filter `goldtwmcp_ai_read_only`).
@@ -406,6 +411,9 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 * The changelog of version 1.2.18 and earlier is in changelog.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.6.1 =
+Updated sites: administrators see a dismissible notice offering to turn on "Read-only for AI". Nothing changes until you choose.
 
 = 1.6.0 =
 New: one "Read-only for AI" switch for the whole site (Settings). Off after this update, so nothing changes for you; on for new installations.
