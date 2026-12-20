@@ -64,6 +64,9 @@ $flush         = static function () {
 };
 // State "updated from an older version": stored off, no administrator choice.
 $upgraded = static function () use ( $flush ) {
+	// Forget this process's cached copy first: the site may have changed the option over HTTP,
+	// and update_option() skips the write when the cached value already equals the new one.
+	$flush();
 	update_option( Read_Only_Mode::OPTION, '0' );
 	delete_option( Read_Only_Mode::OPT_CHOSEN );
 	$flush();
