@@ -90,7 +90,7 @@ $http   = static function ( $tok, $url, $body, array $headers = array() ) {
 	}
 	return array(
 		'code' => (int) wp_remote_retrieve_response_code( $r ),
-		'j'    => json_decode( (string) wp_remote_retrieve_body( $r ), true ),
+		'j'    => json_decode( (string) wp_remote_retrieve_body( $r ), true ) ?? substr( (string) wp_remote_retrieve_body( $r ), 0, 300 ),
 	);
 };
 $call   = static function ( $uid, $tool, array $args = array() ) use ( $gw ) {
@@ -182,7 +182,7 @@ try {
 	// REST tool endpoint + native MCP endpoint over HTTP.
 	$tok = $token( $editor, array( 'read', 'write', 'delete' ) );
 	$h   = $http( $tok, $base . '/?rest_route=/goldt-webmcp-bridge/v1/tools/' . $write_tool, $write_args );
-	$check( 403 === $h['code'] && 'ai_read_only' === ( $h['j']['code'] ?? $h['j']['error']['code'] ?? '' ), 'on: REST tool endpoint 403 ai_read_only (HTTP ' . $h['code'] . ')' );
+	$check( 403 === $h['code'] && 'ai_read_only' === ( $h['j']['code'] ?? $h['j']['error']['code'] ?? '' ), 'on: REST tool endpoint 403 ai_read_only (HTTP ' . $h['code'] . ( 403 === $h['code'] ? '' : ' ' . substr( (string) wp_json_encode( $h['j'] ), 0, 300 ) ) . ')' );
 	$h = $http( $tok, $base . '/?rest_route=/goldt-webmcp-bridge/v1/tools/wordpress.getSiteInfo', array() );
 	$check( 200 === $h['code'], 'on: REST read tool 200' );
 	$h    = $http(
