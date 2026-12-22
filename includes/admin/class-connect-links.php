@@ -142,7 +142,7 @@ class Connect_Links {
 	 * @return void
 	 */
 	public function render_profile_section( $user ) {
-		if ( ! self::available() || ! ( $user instanceof \WP_User ) || (int) $user->ID !== get_current_user_id() ) {
+		if ( ! self::available() || ! ( $user instanceof \WP_User ) || get_current_user_id() !== (int) $user->ID ) {
 			return;
 		}
 		echo '<h2 id="goldtwmcp-connect">' . esc_html__( 'Connect an AI app', 'goldt-webmcp-bridge' ) . '</h2>';

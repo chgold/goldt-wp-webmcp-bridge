@@ -28,14 +28,14 @@ if ( ! class_exists( Connect_Links::class ) ) {
 }
 require_once ABSPATH . 'wp-admin/includes/user.php';
 
-$fail  = 0;
-$pass  = 0;
-$users = array();
-$check = static function ( $ok, $label ) use ( &$fail, &$pass ) {
+$fail   = 0;
+$pass   = 0;
+$users  = array();
+$check  = static function ( $ok, $label ) use ( &$fail, &$pass ) {
 	echo ( $ok ? 'PASS ' : 'FAIL ' ) . $label . "\n";
 	$ok ? ++$pass : ++$fail;
 };
-$mk    = static function ( $role ) use ( &$users ) {
+$mk     = static function ( $role ) use ( &$users ) {
 	$login = 'qa_cl_' . $role . '_' . wp_generate_password( 6, false, false );
 	$id    = wp_insert_user(
 		array(
@@ -68,14 +68,14 @@ try {
 	// 1. Personal install link: documented format.
 	$_GET['connectorUrl']  = 'https://evil.example/mcp'; // Request input must be ignored.
 	$_GET['connectorName'] = 'Evil';
-	$link                  = Connect_Links::claude_install_url( false );
+	$install                  = Connect_Links::claude_install_url( false );
 	unset( $_GET['connectorUrl'], $_GET['connectorName'] );
-	$parts = wp_parse_url( $link );
+	$parts = wp_parse_url( $install );
 	parse_str( isset( $parts['query'] ) ? $parts['query'] : '', $q );
 	$check( 'https' === $parts['scheme'] && 'claude.ai' === $parts['host'] && '/customize/connectors' === $parts['path'], 'personal link goes to claude.ai/customize/connectors' );
 	$check( isset( $q['modal'] ) && 'add-custom-connector' === $q['modal'], 'modal=add-custom-connector' );
 	$check( isset( $q['connectorUrl'] ) && $q['connectorUrl'] === $endpoint, 'connectorUrl = this site\'s MCP endpoint (request input ignored)' );
-	$check( false !== strpos( $link, 'connectorUrl=' . rawurlencode( $endpoint ) ), 'connectorUrl is percent-encoded' );
+	$check( false !== strpos( $install, 'connectorUrl=' . rawurlencode( $endpoint ) ), 'connectorUrl is percent-encoded' );
 	$check( array( 'modal', 'connectorName', 'connectorUrl' ) === array_keys( $q ), 'only the three documented parameters' );
 	$check( ! preg_match( '/token|secret|code|user|client_id|password/i', implode( '|', array_keys( $q ) ) ), 'no secret / token / user parameter' );
 
@@ -99,30 +99,50 @@ try {
 	$admin = $mk( 'administrator' );
 	$cl    = new Connect_Links();
 	wp_set_current_user( $sub );
-	$html = $render( static function () use ( $cl, $sub ) { $cl->render_profile_section( get_userdata( $sub ) ); } );
+	$html = $render(
+		static function () use ( $cl, $sub ) {
+			$cl->render_profile_section( get_userdata( $sub ) );
+		}
+	);
 	$check( false !== strpos( $html, 'goldtwmcp-connect' ) && false !== strpos( $html, esc_url( Connect_Links::claude_install_url() ) ), 'subscriber sees the button on their own profile' );
 	$check( false === strpos( $html, '<script>alert(1)' ), 'site name is never printed raw' );
 	$check( false !== strpos( $html, 'rel="noopener noreferrer"' ) && false !== strpos( $html, 'target="_blank"' ), 'opens in a new tab with noopener noreferrer' );
 	$check( false === strpos( $html, 'admin-settings/connectors' ), 'no organization link on a profile' );
 	wp_set_current_user( $admin );
-	$html = $render( static function () use ( $cl, $sub ) { $cl->render_profile_section( get_userdata( $sub ) ); } );
+	$html = $render(
+		static function () use ( $cl, $sub ) {
+			$cl->render_profile_section( get_userdata( $sub ) );
+		}
+	);
 	$check( '' === $html, 'administrator editing someone else\'s profile: nothing shown' );
 
 	// 5. Admin block has the organization link.
-	$html = $render( static function () { Connect_Links::render_block( true ); } );
+	$html = $render(
+		static function () {
+			Connect_Links::render_block( true );
+		}
+	);
 	$check( false !== strpos( $html, 'admin-settings/connectors' ) && false !== strpos( $html, 'goldtwmcp-copy' ), 'admin block: organization link + copy button' );
 
 	// 6. Read-only line.
 	update_option( Read_Only_Mode::OPTION, '1' );
-	$on  = Read_Only_Mode::enabled();
-	$html = $render( static function () { Connect_Links::render_block( false ); } );
+	$on   = Read_Only_Mode::enabled();
+	$html = $render(
+		static function () {
+			Connect_Links::render_block( false );
+		}
+	);
 	$check( ! $on || false !== strpos( $html, 'Read-only for AI is on' ), 'read-only line shown when the switch is on' );
 
 	// 7. Hidden when the MCP address is off / filter says no.
 	update_option( Mcp_Metadata::OPT_ENABLED, '0' );
 	$check( ! Connect_Links::available(), 'MCP address off -> not available' );
 	wp_set_current_user( $sub );
-	$html = $render( static function () use ( $cl, $sub ) { $cl->render_profile_section( get_userdata( $sub ) ); } );
+	$html = $render(
+		static function () use ( $cl, $sub ) {
+			$cl->render_profile_section( get_userdata( $sub ) );
+		}
+	);
 	$check( '' === $html, 'MCP address off -> nothing on the profile' );
 	update_option( Mcp_Metadata::OPT_ENABLED, '1' );
 	add_filter( 'goldtwmcp_connect_links_enabled', '__return_false' );
