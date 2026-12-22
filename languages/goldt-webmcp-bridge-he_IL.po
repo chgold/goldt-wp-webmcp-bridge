@@ -2384,3 +2384,51 @@ msgstr "סוכן ה-AI שמשתמש בו ינותק מיד ויצטרך לאשר
 #: includes/user/views/my-tokens-revoke.php:71
 msgid "Yes, revoke this token"
 msgstr "כן, לבטל את האסימון"
+
+#: includes/admin/class-connect-links.php
+msgid "Connect to Claude"
+msgstr "חיבור ל-Claude"
+
+#: includes/admin/class-connect-links.php
+msgid "Claude opens with this site already filled in. Click Add, then Connect: this site opens, you sign in and approve. Nothing to copy."
+msgstr "Claude ייפתח כשהאתר הזה כבר ממולא. לוחצים \"הוסף\" ואז \"התחבר\": האתר נפתח, נכנסים ומאשרים. אין מה להעתיק."
+
+#: includes/admin/class-connect-links.php
+msgid "Claude Team or Enterprise owner? Add it for your whole organization"
+msgstr "בעלים של חשבון Claude לצוות או לארגון? הוסיפו אותו לכל הארגון"
+
+#: includes/admin/class-connect-links.php
+msgid "ChatGPT and other AI apps"
+msgstr "ChatGPT ואפליקציות AI אחרות"
+
+#: includes/admin/class-connect-links.php
+msgid "Copied"
+msgstr "הועתק"
+
+#: includes/admin/class-connect-links.php
+msgid "Copy address"
+msgstr "העתקת הכתובת"
+
+#: includes/admin/class-connect-links.php
+msgid "In ChatGPT: Settings › Apps › Advanced settings › Developer mode, then create an app and paste the address. In other MCP apps: add an MCP server or connector and paste it."
+msgstr "ב-ChatGPT: הגדרות › אפליקציות › הגדרות מתקדמות › מצב מפתחים, ואז יוצרים אפליקציה ומדביקים את הכתובת. באפליקציות MCP אחרות: מוסיפים שרת MCP או מחבר ומדביקים אותה."
+
+#: includes/admin/class-connect-links.php
+msgid "Read-only for AI is on: connected apps can read this site but cannot change anything."
+msgstr "\"קריאה בלבד ל-AI\" דלוק: אפליקציות מחוברות יכולות לקרוא את האתר אבל לא לשנות בו דבר."
+
+#: includes/admin/class-connect-links.php
+msgid "Connect an AI app"
+msgstr "חיבור אפליקציית AI"
+
+#: includes/admin/class-connect-links.php
+msgid "Connect Claude, ChatGPT or another AI app to this site with your own account. The app gets only your permissions, and actions that delete things or move money still wait for your own approval here."
+msgstr "חברו את Claude, ‏ChatGPT או אפליקציית AI אחרת לאתר הזה עם החשבון שלכם. האפליקציה מקבלת רק את ההרשאות שלכם, ופעולות שמוחקות דברים או מזיזות כסף עדיין מחכות לאישור שלכם כאן."
+
+#: includes/admin/class-mcp-settings.php
+msgid "Members find the same buttons on their own profile page (Users › Profile)."
+msgstr "חברי האתר מוצאים את אותם כפתורים בדף הפרופיל שלהם (משתמשים › פרופיל)."
+
+#: includes/admin/class-mcp-settings.php
+msgid "The MCP address is switched off below. Switch it on to connect AI apps directly."
+msgstr "כתובת ה-MCP כבויה למטה. הדליקו אותה כדי לחבר אפליקציות AI ישירות."

@@ -158,6 +158,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-grant-settings.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-audit-admin-pages.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-mcp-settings.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-connect-links.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-approved-apps-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-read-only-notice.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-info-page.php';
@@ -334,6 +335,11 @@ class GoldtWebMCP_Plugin {
 		// Native MCP endpoint (1.4.0): admin page with the address to paste into Claude / ChatGPT.
 		$mcp_settings = new \GoldtWebMCP\Admin\Mcp_Settings();
 		$mcp_settings->init();
+
+		// One-click connect (1.7.0): "Connect to Claude" install link + copy button on the MCP page
+		// and on each signed-in user's own profile. OAuth itself is unchanged (forum #700 post 6710).
+		$connect_links = new \GoldtWebMCP\Admin\Connect_Links();
+		$connect_links->init();
 
 		// Approved apps (1.5.0): OAuth clients the administrator registers by hand (n8n and other
 		// automation tools that cannot introduce themselves) — no Dynamic Client Registration.

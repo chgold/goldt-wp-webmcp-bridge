@@ -90,13 +90,14 @@ class Mcp_Settings {
 		}
 		$url = Mcp_Metadata::endpoint_url();
 		echo '<div class="card" style="max-width:800px">';
-		echo '<h2>' . esc_html__( 'Your site\'s MCP address', 'goldt-webmcp-bridge' ) . '</h2>';
-		echo '<p><input type="text" readonly class="large-text code" value="' . esc_attr( $url ) . '"></p>';
-		echo '<ol>';
-		echo '<li>' . esc_html__( 'In Claude: Settings › Connectors › Add custom connector (in ChatGPT or another MCP app: add an MCP server / connector).', 'goldt-webmcp-bridge' ) . '</li>';
-		echo '<li>' . esc_html__( 'Paste the address above and save.', 'goldt-webmcp-bridge' ) . '</li>';
-		echo '<li>' . esc_html__( 'Click Connect: this site opens, you sign in and approve. The app then works with your own account\'s permissions.', 'goldt-webmcp-bridge' ) . '</li>';
-		echo '</ol>';
+		echo '<h2>' . esc_html__( 'Connect an AI app', 'goldt-webmcp-bridge' ) . '</h2>';
+		if ( Connect_Links::available() ) {
+			Connect_Links::render_block( true );
+			echo '<p class="description">' . esc_html__( 'Members find the same buttons on their own profile page (Users › Profile).', 'goldt-webmcp-bridge' ) . '</p>';
+		} else {
+			echo '<p><input type="text" readonly class="large-text code" value="' . esc_attr( $url ) . '"></p>';
+			echo '<p class="description">' . esc_html__( 'The MCP address is switched off below. Switch it on to connect AI apps directly.', 'goldt-webmcp-bridge' ) . '</p>';
+		}
 		echo '<p class="description">' . esc_html__( 'Every member connects with their own account. Actions that delete things or move money still wait for the member\'s own approval on this site, and every action is in the AI activity log.', 'goldt-webmcp-bridge' ) . '</p>';
 		echo '</div>';
 
