@@ -2432,3 +2432,19 @@ msgstr "חברי האתר מוצאים את אותם כפתורים בדף הפ�
 #: includes/admin/class-mcp-settings.php
 msgid "The MCP address is switched off below. Switch it on to connect AI apps directly."
 msgstr "כתובת ה-MCP כבויה למטה. הדליקו אותה כדי לחבר אפליקציות AI ישירות."
+
+#: includes/class-goldtwmcp.php
+msgid "Content fields for AI"
+msgstr "שדות תוכן לבינה מלאכותית"
+
+#: includes/class-goldtwmcp.php
+msgid "Fields"
+msgstr "שדות"
+
+#: includes/class-goldtwmcp.php
+msgid "Custom fields of posts and other public content (for example rooms, price, city) that AI agents may show and filter by. One field per line: the field key, then | and the name visitors should see. Example: rooms | Rooms."
+msgstr "שדות מותאמים של פוסטים ושל תוכן ציבורי אחר (למשל חדרים, מחיר, עיר) שסוכני בינה מלאכותית רשאים להציג ולסנן לפיהם. שדה אחד בכל שורה: מפתח השדה, אחריו | והשם שהמבקרים יראו. דוגמה: rooms | חדרים."
+
+#: includes/class-goldtwmcp.php
+msgid "Nothing is listed by default. A field listed here is visible to every visitor who can see the content, so list only fields you already show on the site. Fields that hold passwords or keys are never shown."
+msgstr "כברירת מחדל הרשימה ריקה. שדה שרשום כאן גלוי לכל מבקר שרואה את התוכן, לכן רשמו רק שדות שכבר מוצגים באתר. שדות שמכילים סיסמאות או מפתחות לא מוצגים אף פעם."

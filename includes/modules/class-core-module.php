@@ -42,10 +42,35 @@ class Core_Module extends Module_Base {
 			'description' => 'How to return the post content. "raw" (default, safe) returns the stored post_content verbatim so dynamic blocks (WooCommerce, page-builder widgets, shortcodes) are NOT executed and cannot leak product/user/order data. "full" runs the_content filter and executes blocks/shortcodes — use only when you explicitly need the rendered HTML. "excerpt" returns just the excerpt.',
 		);
 
+		// Sector tools (after 1.7.0): a public content type other than "post", public taxonomy terms and
+		// published fields — only what the site shows every visitor (Core\Content_Fields).
+		$content_props = array(
+			'post_type' => array(
+				'type'        => 'string',
+				'default'     => 'post',
+				'description' => 'Content type to list: "post" (default) or another public content type of this site (see getPostTypes), e.g. a property, course or car model type. Only types the site shows to every visitor; pages, media and shop products have their own tools. Any other value is refused with 400 and the allowed list.',
+			),
+			'terms'     => array(
+				'type'                 => 'object',
+				'description'          => 'Taxonomy filters: public taxonomy of that content type (see getTaxonomies) => one term slug or a list of slugs (any of them). Several taxonomies must all match. Example: {"city": ["haifa", "tel-aviv"], "property_type": "apartment"}.',
+				'additionalProperties' => array(
+					'type'  => array( 'string', 'array' ),
+					'items' => array( 'type' => 'string' ),
+				),
+			),
+			'fields'    => array(
+				'type'                 => 'object',
+				'description'          => 'Field filters, only on the fields each result carries in "fields" (fields the site publishes through the WordPress REST API or that the administrator opened for AI): field key => a value (exact match) or {"eq": value} or {"min": number, "max": number}. Any other key is refused with 400 and the allowed list. Example: {"rooms": {"min": 3}, "price": {"max": 2000000}}.',
+				'additionalProperties' => array(
+					'type' => array( 'string', 'number', 'object' ),
+				),
+			),
+		);
+
 		$this->register_tool(
 			'searchPosts',
 			array(
-				'description'    => 'Search WordPress posts with filters. Returns raw post_content by default; use render=full only when you specifically need blocks and shortcodes executed.',
+				'description'    => 'Search WordPress posts — or another public content type of the site (post_type) — with filters: text, category, tag, author, taxonomy terms (terms) and published fields (fields). Only content the current user may view. Returns raw post_content by default; use render=full only when you specifically need blocks and shortcodes executed.',
 				'required_scope' => 'read',
 				'input_schema'   => array(
 					'type'       => 'object',
@@ -77,7 +102,7 @@ class Core_Module extends Module_Base {
 							'default'     => 0,
 						),
 						'render'   => $render_prop,
-					),
+					) + $content_props,
 				),
 			)
 		);
@@ -252,7 +277,7 @@ class Core_Module extends Module_Base {
 		$this->register_tool(
 			'listPosts',
 			array(
-				'description'    => 'List WordPress posts with filters (status, category, date, author, per_page). Cursor-agnostic — use offset for pagination.',
+				'description'    => 'List WordPress posts — or another public content type of the site (post_type) — with filters (status, category, date, author, taxonomy terms, published fields, per_page). Only content the current user may view. Cursor-agnostic — use offset for pagination.',
 				'required_scope' => 'read',
 				'input_schema'   => array(
 					'type'       => 'object',
@@ -280,7 +305,7 @@ class Core_Module extends Module_Base {
 							'default' => 0,
 						),
 						'render'   => $render_prop,
-					),
+					) + $content_props,
 				),
 			)
 		);
@@ -707,12 +732,17 @@ class Core_Module extends Module_Base {
 		// Validate and sanitize offset parameter.
 		$offset = isset( $params['offset'] ) ? absint( $params['offset'] ) : 0;
 
+		$filters = $this->content_filters( $params, isset( $params['search'] ) && ! empty( $params['search'] ) );
+		if ( \is_wp_error( $filters ) ) {
+			return $filters;
+		}
+
 		$args = array(
-			'post_type'      => 'post',
+			'post_type'      => $filters['post_type'],
 			'post_status'    => 'publish',
 			'posts_per_page' => $limit,
 			'offset'         => $offset,
-		);
+		) + $filters['query'];
 
 		if ( isset( $params['search'] ) && ! empty( $params['search'] ) ) {
 			$args['s'] = sanitize_text_field( $params['search'] );
@@ -1026,7 +1056,7 @@ class Core_Module extends Module_Base {
 			$content = '';
 		}
 
-		return array(
+		$row = array(
 			'id'             => $post->ID,
 			'title'          => \get_the_title( $post ),
 			'content'        => $content,
@@ -1047,6 +1077,26 @@ class Core_Module extends Module_Base {
 			'categories'     => \wp_get_post_categories( $post->ID, array( 'fields' => 'names' ) ),
 			'tags'           => \wp_get_post_tags( $post->ID, array( 'fields' => 'names' ) ),
 		);
+
+		// Sector tools: another content type carries the terms of its public taxonomies; every type
+		// carries the fields the site publishes (REST) or the administrator opened. A password-protected
+		// entry shows no fields, like its content.
+		if ( 'post' !== $post->post_type && 'page' !== $post->post_type ) {
+			$row['terms'] = array();
+			foreach ( \GoldtWebMCP\Core\Content_Fields::taxonomies( $post->post_type ) as $taxonomy ) {
+				$names = \wp_get_post_terms( $post->ID, $taxonomy, array( 'fields' => 'names' ) );
+				if ( ! \is_wp_error( $names ) && $names ) {
+					$row['terms'][ $taxonomy ] = array_values( $names );
+				}
+			}
+		}
+		if ( 'page' !== $post->post_type && ! $protected ) {
+			$fields = \GoldtWebMCP\Core\Content_Fields::values( $post );
+			if ( $fields ) {
+				$row['fields'] = $fields;
+			}
+		}
+		return $row;
 	}
 
 	/**
@@ -1068,6 +1118,123 @@ class Core_Module extends Module_Base {
 	// ─────────────────────────────────────────────────────────────────────
 
 	/**
+	 * The content type and the taxonomy / field filters of a listPosts / searchPosts call (sector tools).
+	 *
+	 * What a visitor of the site can reach, nothing more: a public, publicly queryable content type
+	 * (not one with its own tools), public taxonomies of that type, and fields the site publishes
+	 * through the REST API or the administrator opened (Core\Content_Fields). Anything else is
+	 * refused with 400 and the allowed values — the same answer for "does not exist" and "not public".
+	 * Which posts of the type the user may see stays the callers' rule (published, or read_post).
+	 *
+	 * @param array $params     Tool parameters.
+	 * @param bool  $for_search The call carries a search text.
+	 * @return array{post_type: string, query: array}|\WP_Error
+	 */
+	private function content_filters( $params, $for_search ) {
+		$fields_class = '\GoldtWebMCP\Core\Content_Fields';
+		$name         = 'post';
+		if ( isset( $params['post_type'] ) && '' !== $params['post_type'] ) {
+			$name = is_scalar( $params['post_type'] ) ? sanitize_key( (string) $params['post_type'] ) : '';
+		}
+		$for_search = $for_search && 'post' !== $name;
+		if ( ! $fields_class::listable_type( $name, $for_search ) ) {
+			return new \WP_Error(
+				'rest_invalid_param',
+				'Invalid parameter(s): post_type (not a public content type of this site, or one that has its own tools).',
+				array(
+					'status'  => 400,
+					'allowed' => $fields_class::listable_types( $for_search ),
+				)
+			);
+		}
+
+		$query = array();
+		if ( isset( $params['terms'] ) && array() !== $params['terms'] && '' !== $params['terms'] ) {
+			if ( ! is_array( $params['terms'] ) ) {
+				return new \WP_Error( 'rest_invalid_param', 'Invalid parameter(s): terms (an object: taxonomy => term slug or list of slugs).', array( 'status' => 400 ) );
+			}
+			foreach ( array_slice( $params['terms'], 0, 5, true ) as $taxonomy => $slugs ) {
+				$taxonomy = sanitize_key( (string) $taxonomy );
+				if ( ! $fields_class::taxonomy_allowed( $taxonomy, $name ) ) {
+					return new \WP_Error(
+						'rest_invalid_param',
+						'Invalid parameter(s): terms (not a public taxonomy of this content type).',
+						array(
+							'status'  => 400,
+							'allowed' => $fields_class::taxonomies( $name ),
+						)
+					);
+				}
+				$clean = array();
+				foreach ( array_slice( (array) $slugs, 0, 20 ) as $slug ) {
+					$slug = is_scalar( $slug ) ? sanitize_title( (string) $slug ) : '';
+					if ( '' !== $slug ) {
+						$clean[] = $slug;
+					}
+				}
+				if ( $clean ) {
+					$query['tax_query'][] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- public taxonomies of a public content type.
+						'taxonomy' => $taxonomy,
+						'field'    => 'slug',
+						'terms'    => $clean,
+					);
+				}
+			}
+		}
+
+		if ( isset( $params['fields'] ) && array() !== $params['fields'] && '' !== $params['fields'] ) {
+			if ( ! is_array( $params['fields'] ) ) {
+				return new \WP_Error( 'rest_invalid_param', 'Invalid parameter(s): fields (an object: field key => value, {"eq": value} or {"min": number, "max": number}).', array( 'status' => 400 ) );
+			}
+			$allowed = $fields_class::fields( $name );
+			foreach ( array_slice( $params['fields'], 0, 10, true ) as $key => $want ) {
+				$key = (string) $key;
+				if ( ! isset( $allowed[ $key ] ) ) {
+					return new \WP_Error(
+						'field_not_allowed',
+						'The field "' . sanitize_text_field( $key ) . '" is not a published field of this content type and the administrator has not opened it for AI.',
+						array(
+							'status'         => 400,
+							'allowed_fields' => array_keys( $allowed ),
+						)
+					);
+				}
+				if ( is_scalar( $want ) ) {
+					$want = array( 'eq' => $want );
+				}
+				if ( ! is_array( $want ) ) {
+					continue;
+				}
+				if ( isset( $want['eq'] ) && is_scalar( $want['eq'] ) ) {
+					$query['meta_query'][] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- only published / allow-listed fields.
+						'key'     => $key,
+						'value'   => sanitize_text_field( (string) $want['eq'] ),
+						'compare' => '=',
+					);
+				}
+				foreach ( array(
+					'min' => '>=',
+					'max' => '<=',
+				) as $bound => $compare ) {
+					if ( isset( $want[ $bound ] ) && is_numeric( $want[ $bound ] ) ) {
+						$query['meta_query'][] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- only published / allow-listed fields.
+							'key'     => $key,
+							'value'   => (float) $want[ $bound ],
+							'compare' => $compare,
+							'type'    => 'DECIMAL(20,6)',
+						);
+					}
+				}
+			}
+		}
+
+		return array(
+			'post_type' => $name,
+			'query'     => $query,
+		);
+	}
+
+	/**
 	 * Execute the listPosts tool.
 	 *
 	 * @param array $params Tool parameters.
@@ -1078,12 +1245,16 @@ class Core_Module extends Module_Base {
 		if ( \is_wp_error( $status ) ) {
 			return $status;
 		}
+		$filters = $this->content_filters( $params, false );
+		if ( \is_wp_error( $filters ) ) {
+			return $filters;
+		}
 		$args = array(
-			'post_type'      => 'post',
+			'post_type'      => $filters['post_type'],
 			'post_status'    => $status,
 			'posts_per_page' => absint( $params['per_page'] ?? 10 ),
 			'offset'         => absint( $params['offset'] ?? 0 ),
-		);
+		) + $filters['query'];
 		if ( isset( $params['category'] ) ) {
 			$args['category_name'] = sanitize_title( (string) $params['category'] );
 		}

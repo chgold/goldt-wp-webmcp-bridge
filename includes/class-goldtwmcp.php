@@ -126,6 +126,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/core/class-runtime-signature.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-audit-log.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-read-only-mode.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-content-fields.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-undo-registry.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-wp-undo-handlers.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-module-base.php';
@@ -937,6 +938,10 @@ class GoldtWebMCP_Plugin {
 				\GoldtWebMCP\Core\Read_Only_Mode::save_admin_choice( isset( $_POST['ai_read_only'] ) );
 			}
 
+			// Sector tools: the fields the administrator opens for the post tools (allow-list, empty by default).
+			$content_fields = isset( $_POST['goldtwmcp_content_fields'] ) ? sanitize_textarea_field( wp_unslash( $_POST['goldtwmcp_content_fields'] ) ) : '';
+			update_option( \GoldtWebMCP\Core\Content_Fields::OPTION, \GoldtWebMCP\Core\Content_Fields::parse_lines( $content_fields ), false );
+
 			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved!', 'goldt-webmcp-bridge' ) . '</p></div>';
 		}
 
@@ -964,6 +969,18 @@ class GoldtWebMCP_Plugin {
 							<?php if ( \GoldtWebMCP\Core\Read_Only_Mode::forced() ) : ?>
 								<p class="description"><em><?php esc_html_e( 'This setting is fixed by the GOLDTWMCP_AI_READ_ONLY constant in wp-config.php.', 'goldt-webmcp-bridge' ); ?></em></p>
 							<?php endif; ?>
+						</td>
+					</tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Content fields for AI', 'goldt-webmcp-bridge' ); ?></h2>
+				<table class="form-table">
+					<tr>
+						<th><label for="goldtwmcp_content_fields"><?php esc_html_e( 'Fields', 'goldt-webmcp-bridge' ); ?></label></th>
+						<td>
+							<textarea id="goldtwmcp_content_fields" name="goldtwmcp_content_fields" rows="6" class="large-text code" dir="ltr"><?php echo esc_textarea( \GoldtWebMCP\Core\Content_Fields::lines() ); ?></textarea>
+							<p class="description"><?php esc_html_e( 'Custom fields of posts and other public content (for example rooms, price, city) that AI agents may show and filter by. One field per line: the field key, then | and the name visitors should see. Example: rooms | Rooms.', 'goldt-webmcp-bridge' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Nothing is listed by default. A field listed here is visible to every visitor who can see the content, so list only fields you already show on the site. Fields that hold passwords or keys are never shown.', 'goldt-webmcp-bridge' ); ?></p>
 						</td>
 					</tr>
 				</table>

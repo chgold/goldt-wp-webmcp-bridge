@@ -88,6 +88,8 @@ if ( $goldtwmcp_delete_all ) {
 	delete_option( 'goldtwmcp_ai_read_only_chosen' );
 	delete_metadata( 'user', 0, 'goldtwmcp_read_only_notice_dismissed', '', true );
 	delete_option( 'goldtwmcp_welcome_notice' );
+	// Sector tools: the administrator's allow-list of content fields.
+	delete_option( 'goldtwmcp_content_fields' );
 
 	if ( class_exists( 'Redis' ) && defined( 'REDIS_HOST' ) ) {
 		try {
