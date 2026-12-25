@@ -298,6 +298,21 @@ try {
 		)
 	);
 	$check( $ok && false === strpos( $raw, "draft $run" ) && false === strpos( $raw, "private $run" ), 'field filter + status=any: a guest still gets no draft / private entry' );
+	// Guest (user 0): asking for private / draft entries by status, with filters, returns none of them.
+	foreach ( array( 'private', 'draft' ) as $st ) {
+		list( $ok, $rows, $raw ) = $call(
+			0,
+			'listPosts',
+			$lbase + array(
+				'status' => $st,
+				'terms'  => array( 'qa_city' => $haifa ),
+				'fields' => array( 'qa_rooms' => 4 ),
+			)
+		);
+		$check( $ok && array() === array_values( array_intersect( $ids( $rows ), $mine ) ) && false === strpos( $raw, "$st $run" ), "guest listPosts status=$st with term + field filters → nothing" );
+	}
+	list( , $rows ) = $call( 0, 'searchPosts', $base + array( 'fields' => array( 'qa_rooms' => 4 ) ) );
+	$check( array( $p3 ) === $ids( $rows ), 'guest searchPosts by field value: only the published entry (draft / private / protected with the same value left out)' );
 } finally {
 	foreach ( $posts as $id ) {
 		wp_delete_post( $id, true );
