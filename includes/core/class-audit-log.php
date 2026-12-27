@@ -387,6 +387,26 @@ class Audit_Log {
 	}
 
 	/**
+	 * Drafts-only for AI changed the outcome of the open call (an item saved as a draft, or a
+	 * save refused): recorded in the row's `via` ("drafts_only", or "{how}+drafts" next to how
+	 * a confirmed call ran).
+	 *
+	 * @since 1.8.0
+	 * @return void
+	 */
+	public static function mark_drafts_only() {
+		if ( empty( self::$stack ) ) {
+			return;
+		}
+		$k   = count( self::$stack ) - 1;
+		$via = (string) ( self::$stack[ $k ]['via'] ?? '' );
+		if ( false !== strpos( $via, 'drafts' ) ) {
+			return;
+		}
+		self::$stack[ $k ]['via'] = '' === $via ? 'drafts_only' : substr( $via, 0, 13 ) . '+drafts';
+	}
+
+	/**
 	 * Confirmation-flow events → how a gated call ran.
 	 *
 	 * @param string $event   Event.
@@ -630,6 +650,9 @@ class Audit_Log {
 			$code   = (string) $result->get_error_code();
 			if ( 'confirmation_rejected' === $code ) {
 				return array( 'rejected', $status, $code, 'confirmation' );
+			}
+			if ( Drafts_Only_Mode::CODE === $code ) {
+				return array( 'denied', $status, $code, Drafts_Only_Mode::LAYER );
 			}
 			if ( in_array( $status, array( 401, 403 ), true ) || in_array( $code, array( 'insufficient_scope', 'insufficient_capability', 'forbidden', 'access_denied', 'rest_forbidden' ), true ) ) {
 				return array( 'denied', $status, $code, 'content:' . $status );

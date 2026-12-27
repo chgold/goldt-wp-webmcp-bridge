@@ -264,6 +264,7 @@ abstract class Module_Base {
 	 * @param array  $tool      Tool definition.
 	 * @param array  $params    Tool parameters.
 	 * @return array|\WP_Error
+	 * @throws \Throwable An error (not an exception) of the tool itself, after the drafts-only guard is closed.
 	 */
 	private function run_tool( $tool_name, array $tool, $params ) {
 
@@ -293,11 +294,21 @@ abstract class Module_Base {
 		// Undo snapshot (1.4.0): every check passed, the write is next.
 		\GoldtWebMCP\Core\Audit_Log::before_execute( (string) $tool['name'], is_array( $validated ) ? $validated : array() );
 
+		// Drafts-only for AI: THE one place for every entrance (REST tool endpoint, MCP endpoint,
+		// WordPress Abilities, in-process gateway, a confirmed action). The guard sits on
+		// WordPress's own save path while a tool that is not `read` runs.
+		$guarded = \GoldtWebMCP\Core\Drafts_Only_Mode::begin( $tool );
 		try {
-			return call_user_func( $tool['callback'], $validated );
+			$result = call_user_func( $tool['callback'], $validated );
 		} catch ( \Exception $e ) {
-			return new \WP_Error( 'tool_execution_error', $e->getMessage() );
+			$result = new \WP_Error( 'tool_execution_error', $e->getMessage() );
+		} catch ( \Throwable $e ) {
+			if ( $guarded ) {
+				\GoldtWebMCP\Core\Drafts_Only_Mode::end( null );
+			}
+			throw $e;
 		}
+		return $guarded ? \GoldtWebMCP\Core\Drafts_Only_Mode::end( $result ) : $result;
 	}
 
 	/**

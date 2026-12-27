@@ -392,6 +392,11 @@ class Manifest {
 			$manifest['audit'] = Audit_Log::manifest_block();
 			// 1.6.0: site-level "read-only for AI" (top-level object, like audit).
 			$manifest['site_policy'] = Read_Only_Mode::manifest_block();
+			// Drafts-only for AI: same top-level object, its own key.
+			if ( Drafts_Only_Mode::enabled() ) {
+				$manifest['site_policy']['drafts_only']         = true;
+				$manifest['site_policy']['drafts_only_message'] = Drafts_Only_Mode::manifest_block()['message'];
+			}
 		}
 
 		// Build dynamic instructions for the AI agent.

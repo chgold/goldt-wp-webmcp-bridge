@@ -126,6 +126,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/core/class-runtime-signature.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-audit-log.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-read-only-mode.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-drafts-only-mode.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-undo-registry.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-wp-undo-handlers.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-module-base.php';
@@ -935,6 +936,10 @@ class GoldtWebMCP_Plugin {
 			if ( ! \GoldtWebMCP\Core\Read_Only_Mode::forced() ) {
 				\GoldtWebMCP\Core\Read_Only_Mode::save_admin_choice( isset( $_POST['ai_read_only'] ) );
 			}
+			// Drafts-only for AI (ignored when the constant forces it).
+			if ( ! \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ) {
+				\GoldtWebMCP\Core\Drafts_Only_Mode::set( isset( $_POST['ai_drafts_only'] ) );
+			}
 
 			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved!', 'goldt-webmcp-bridge' ) . '</p></div>';
 		}
@@ -962,6 +967,19 @@ class GoldtWebMCP_Plugin {
 							<p class="description"><?php esc_html_e( 'When this is on, every AI action that changes something (create, edit, delete, settings) is refused for every user and every add-on, with a clear message. Reading keeps working. Turn it off when you want agents to make changes; risky actions still ask the user to confirm.', 'goldt-webmcp-bridge' ); ?></p>
 							<?php if ( \GoldtWebMCP\Core\Read_Only_Mode::forced() ) : ?>
 								<p class="description"><em><?php esc_html_e( 'This setting is fixed by the GOLDTWMCP_AI_READ_ONLY constant in wp-config.php.', 'goldt-webmcp-bridge' ); ?></em></p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Drafts only', 'goldt-webmcp-bridge' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="ai_drafts_only" value="1" <?php checked( \GoldtWebMCP\Core\Drafts_Only_Mode::enabled() ); ?> <?php disabled( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ); ?>>
+								<?php esc_html_e( 'AI agents save drafts only; a person publishes', 'goldt-webmcp-bridge' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Everything an AI agent writes (posts, pages, products and other content) is saved as a draft, whatever it asks for.', 'goldt-webmcp-bridge' ); ?><br><?php esc_html_e( 'An agent cannot publish, schedule or change content that is already published; a person on the site does that.', 'goldt-webmcp-bridge' ); ?></p>
+							<?php if ( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ) : ?>
+								<p class="description"><em><?php esc_html_e( 'This setting is fixed by the GOLDTWMCP_DRAFTS_ONLY constant in wp-config.php.', 'goldt-webmcp-bridge' ); ?></em></p>
 							<?php endif; ?>
 						</td>
 					</tr>
