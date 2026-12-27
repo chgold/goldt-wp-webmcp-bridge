@@ -61,9 +61,28 @@ $user  = static function ( $role ) use ( &$users ) {
 	return (int) $id;
 };
 
-$plugin   = GoldtWebMCP_Plugin::instance();
-$tools    = $plugin->get_tools_endpoint()->get_all_tools();
-$bridge   = $plugin->get_abilities_bridge();
+$plugin = GoldtWebMCP_Plugin::instance();
+$tools  = $plugin->get_tools_endpoint()->get_all_tools();
+$bridge = $plugin->get_abilities_bridge();
+// Read tools only is the default: these checks are about every tool as an Ability, so the
+// Abilities of our category are built again in mode "all" — for this process only (a
+// pre_option filter; the site's stored setting is not changed). The read-only default itself:
+// tests/abilities-guard-regression.php.
+if ( method_exists( Abilities_Bridge::class, 'mode' ) ) {
+	add_filter(
+		'pre_option_' . Abilities_Bridge::OPT_MODE,
+		static function () {
+			return Abilities_Bridge::MODE_ALL;
+		}
+	);
+	foreach ( wp_get_abilities( array( 'category' => Abilities_Bridge::CATEGORY ) ) as $a ) {
+		wp_unregister_ability( $a->get_name() );
+	}
+	$bridge                         = new Abilities_Bridge( $plugin->get_tools_endpoint(), $plugin->get_tool_gateway(), $plugin->get_manifest_instance() );
+	$GLOBALS['wp_current_filter'][] = 'wp_abilities_api_init';
+	$bridge->register_abilities();
+	array_pop( $GLOBALS['wp_current_filter'] );
+}
 $tag_id   = 0;
 $post_id  = 0;
 $previous = get_current_user_id();

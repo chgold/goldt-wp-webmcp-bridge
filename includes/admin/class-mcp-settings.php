@@ -60,7 +60,11 @@ class Mcp_Settings {
 		check_admin_referer( 'goldtwmcp_mcp_settings' );
 		update_option( Mcp_Metadata::OPT_ENABLED, isset( $_POST[ Mcp_Metadata::OPT_ENABLED ] ) ? '1' : '0' );
 		update_option( Mcp_Metadata::OPT_CIMD, isset( $_POST[ Mcp_Metadata::OPT_CIMD ] ) ? '1' : '0' );
-		update_option( Abilities_Bridge::OPT_ENABLED, isset( $_POST[ Abilities_Bridge::OPT_ENABLED ] ) ? '1' : '0' );
+		// WordPress Abilities: off | read tools only (default) | all tools. Saved as the administrator's own choice.
+		$abilities = isset( $_POST['goldtwmcp_abilities_choice'] ) ? sanitize_key( wp_unslash( $_POST['goldtwmcp_abilities_choice'] ) ) : '';
+		if ( in_array( $abilities, array( 'off', Abilities_Bridge::MODE_READ, Abilities_Bridge::MODE_ALL ), true ) ) {
+			Abilities_Bridge::save_admin_choice( $abilities );
+		}
 		$hosts = isset( $_POST[ Mcp_Metadata::OPT_CIMD_HOSTS ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ Mcp_Metadata::OPT_CIMD_HOSTS ] ) ) : '';
 		update_option( Mcp_Metadata::OPT_CIMD_HOSTS, strtolower( preg_replace( '/[^A-Za-z0-9.\-\s]/', '', $hosts ) ) );
 		$origins = isset( $_POST[ Mcp_Metadata::OPT_ORIGINS ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ Mcp_Metadata::OPT_ORIGINS ] ) ) : '';
@@ -103,14 +107,35 @@ class Mcp_Settings {
 		echo '<form method="post">';
 		wp_nonce_field( 'goldtwmcp_mcp_settings' );
 		echo '<table class="form-table"><tbody>';
-		echo '<tr><th scope="row">' . esc_html__( 'MCP address', 'goldt-webmcp-bridge' ) . '</th><td><label><input type="checkbox" name="' . esc_attr( Mcp_Metadata::OPT_ENABLED ) . '" value="1" ' . checked( Mcp_Metadata::enabled(), true, false ) . '> ' . esc_html__( 'AI apps may connect directly through the MCP address.', 'goldt-webmcp-bridge' ) . '</label></td></tr>';
+		echo '<tr><th scope="row">' . esc_html__( 'MCP address', 'goldt-webmcp-bridge' ) . '</th><td><label><input type="checkbox" name="' . esc_attr( Mcp_Metadata::OPT_ENABLED ) . '" value="1" ' . checked( Mcp_Metadata::enabled(), true, false ) . '> ' . esc_html__( 'AI apps may connect directly through the MCP address.', 'goldt-webmcp-bridge' ) . '</label>';
+		if ( ! Mcp_Metadata::enabled() && Abilities_Bridge::api_available() && Abilities_Bridge::enabled() ) {
+			// The MCP address being off does not remove the tools from WordPress Abilities.
+			echo '<p class="description" id="goldtwmcp-mcp-off-abilities-note"><strong>' . esc_html__( 'Note:', 'goldt-webmcp-bridge' ) . '</strong> ' . esc_html__( 'The MCP address is off, but these tools are still offered to other plugins on this site as WordPress Abilities (the MCP server of another plugin can use them). To stop that too, choose "Off" under "Tools through other plugins (WordPress Abilities)" below.', 'goldt-webmcp-bridge' ) . '</p>';
+		}
+		echo '</td></tr>';
 		echo '<tr><th scope="row">' . esc_html__( 'Apps that introduce themselves', 'goldt-webmcp-bridge' ) . '</th><td><label><input type="checkbox" name="' . esc_attr( Mcp_Metadata::OPT_CIMD ) . '" value="1" ' . checked( '0' !== (string) get_option( Mcp_Metadata::OPT_CIMD, '1' ), true, false ) . '> ' . esc_html__( 'Accept apps that identify with a client metadata document on their own website (how Claude connects). Without it, only the built-in app list can connect.', 'goldt-webmcp-bridge' ) . '</label></td></tr>';
 		echo '<tr><th scope="row"><label for="goldtwmcp_cimd_hosts">' . esc_html__( 'Only these app websites', 'goldt-webmcp-bridge' ) . '</label></th><td><textarea id="goldtwmcp_cimd_hosts" name="' . esc_attr( Mcp_Metadata::OPT_CIMD_HOSTS ) . '" rows="3" class="large-text code">' . esc_textarea( (string) get_option( Mcp_Metadata::OPT_CIMD_HOSTS, '' ) ) . '</textarea><p class="description">' . esc_html__( 'One host per line, for example claude.ai. Empty = any app website.', 'goldt-webmcp-bridge' ) . '</p></td></tr>';
 		echo '<tr><th scope="row"><label for="goldtwmcp_mcp_origins">' . esc_html__( 'Browser pages allowed', 'goldt-webmcp-bridge' ) . '</label></th><td><textarea id="goldtwmcp_mcp_origins" name="' . esc_attr( Mcp_Metadata::OPT_ORIGINS ) . '" rows="3" class="large-text code">' . esc_textarea( (string) get_option( Mcp_Metadata::OPT_ORIGINS, '' ) ) . '</textarea><p class="description">' . esc_html__( 'Only for MCP apps that run inside a web browser. One origin per line, for example https://app.example. This site is always allowed.', 'goldt-webmcp-bridge' ) . '</p></td></tr>';
-		// 1.4.0: WordPress Abilities (WordPress 6.9+).
-		echo '<tr><th scope="row">' . esc_html__( 'WordPress Abilities', 'goldt-webmcp-bridge' ) . '</th><td><label><input type="checkbox" name="' . esc_attr( Abilities_Bridge::OPT_ENABLED ) . '" value="1" ' . checked( '0' !== (string) get_option( Abilities_Bridge::OPT_ENABLED, '1' ), true, false ) . '> ' . esc_html__( 'Offer these tools as WordPress Abilities (group "Goldnat AI Connect"), so the WordPress MCP Adapter and other AI features of WordPress can use them.', 'goldt-webmcp-bridge' ) . '</label>';
+		// 1.4.0: WordPress Abilities (WordPress 6.9+). Read tools only by default: a call through
+		// the Abilities registry comes from another plugin, without a connection of ours.
+		$choice = ! Abilities_Bridge::enabled() ? 'off' : Abilities_Bridge::mode();
+		$locked = Abilities_Bridge::mode_decided_elsewhere();
+		echo '<tr><th scope="row">' . esc_html__( 'Tools through other plugins (WordPress Abilities)', 'goldt-webmcp-bridge' ) . '</th><td><fieldset id="goldtwmcp-abilities-choice">';
+		echo '<p class="description" style="margin-bottom:8px">' . esc_html__( 'These tools are also offered as WordPress Abilities (group "Goldnat AI Connect"), so the WordPress MCP Adapter, AI features of WordPress and other plugins on this site can use them. Such a call does not come through a connection you approved here: the connection permissions, the approved apps list and the approval screen do not apply to it.', 'goldt-webmcp-bridge' ) . '</p>';
+		$options = array(
+			Abilities_Bridge::MODE_READ => __( 'Only tools that read (recommended)', 'goldt-webmcp-bridge' ),
+			Abilities_Bridge::MODE_ALL  => __( 'All tools, including tools that change things', 'goldt-webmcp-bridge' ),
+			'off'                       => __( 'Off: do not offer the tools to other plugins', 'goldt-webmcp-bridge' ),
+		);
+		foreach ( $options as $value => $label ) {
+			echo '<label style="display:block;margin:4px 0"><input type="radio" name="goldtwmcp_abilities_choice" value="' . esc_attr( $value ) . '" ' . checked( $choice, $value, false ) . '> ' . esc_html( $label ) . '</label>';
+		}
+		echo '</fieldset>';
+		if ( $locked ) {
+			echo '<p class="description"><em>' . esc_html__( 'Which tools are offered is fixed by this site\'s code (the goldtwmcp_abilities_mode filter).', 'goldt-webmcp-bridge' ) . '</em></p>';
+		}
 		if ( Abilities_Bridge::api_available() ) {
-			echo '<p class="description">' . esc_html__( 'Each tool runs as the signed-in user, with the same permissions, limits and activity log as above. Actions that delete things or move money still wait for the user\'s own approval on this site.', 'goldt-webmcp-bridge' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Each tool runs as the signed-in user, within that user\'s own permissions, and is written to the AI activity log — refused attempts too. Actions that delete things or move money still wait for the user\'s own approval on this site.', 'goldt-webmcp-bridge' ) . '</p>';
 		} else {
 			echo '<p class="description">' . esc_html__( 'This WordPress version has no Abilities API yet (it comes with WordPress 6.9). The setting takes effect after you update WordPress.', 'goldt-webmcp-bridge' ) . '</p>';
 		}
