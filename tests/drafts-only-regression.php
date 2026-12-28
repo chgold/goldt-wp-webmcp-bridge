@@ -13,8 +13,12 @@
  * Covers, through every entrance (REST tool endpoint and MCP endpoint = Tools_Endpoint::dispatch,
  * WordPress Abilities, in-process gateway): a new item asked as publish / future / private is
  * saved as a draft and the result says so with the edit link; publishing a draft is refused;
- * changing a published item is refused, also when the tool swallows the refusal; the trash is
- * not touched; editing a draft works; menu items are not content; read tools are not guarded;
+ * changing a published item: default sub-setting = first call not executed (409
+ * published_item_live, names acknowledge_live), second call with acknowledge_live = true is
+ * executed and the activity-log row says so — also with the user's confirmation and under a
+ * standing grant; publishing / scheduling / re-scheduling stays refused with the
+ * acknowledgement; sub-setting "refuse" = refused as before; also when the tool swallows the
+ * refusal; the trash is not touched; editing a draft works; menu items are not content; read tools are not guarded;
  * a person's own save is not affected; the activity-log row; mode off = unchanged behaviour.
  *
  * @package GoldtWebMCP
@@ -27,6 +31,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 
 use GoldtWebMCP\Core\Abilities_Bridge;
 use GoldtWebMCP\Core\Audit_Log;
+use GoldtWebMCP\Core\Confirmation;
 use GoldtWebMCP\Core\Drafts_Only_Mode;
 use GoldtWebMCP\OAuth\OAuth_Server;
 
@@ -45,6 +50,7 @@ if ( ! class_exists( 'GoldtWMCP_QA_Draft_Module' ) ) {
 		protected $module_name        = 'qadraft';
 		public static $guard_in_read  = null;
 		public static $guard_in_write = null;
+		public static $update_keys    = array();
 		protected function register_tools() {
 			$schema = array(
 				'type'       => 'object',
@@ -57,7 +63,19 @@ if ( ! class_exists( 'GoldtWMCP_QA_Draft_Module' ) ) {
 					'date'    => array( 'type' => 'string' ),
 				),
 			);
-			$tools  = array(
+			$this->register_tool(
+				'updateGated',
+				array(
+					'description'    => 'QA fixture: updateGated (needs the user\'s confirmation).',
+					'input_schema'   => $schema,
+					'required_scope' => 'write',
+					'confirmation'   => array(
+						'risk'    => 'destructive',
+						'summary' => 'QA: change item #{id}',
+					),
+				)
+			);
+			$tools = array(
 				'getItem'     => 'read',
 				'createItem'  => 'write',
 				'createTwice' => 'write',
@@ -136,13 +154,21 @@ if ( ! class_exists( 'GoldtWMCP_QA_Draft_Module' ) ) {
 				)
 			);
 		}
+		public function execute_updateGated( $p ) {
+			return $this->execute_updateItem( $p );
+		}
 		public function execute_updateItem( $p ) {
-			$arr = array( 'ID' => (int) ( $p['id'] ?? 0 ) );
+			self::$update_keys = array_keys( (array) $p );
+			$arr               = array( 'ID' => (int) ( $p['id'] ?? 0 ) );
 			if ( isset( $p['content'] ) ) {
 				$arr['post_content'] = (string) $p['content'];
 			}
 			if ( isset( $p['status'] ) ) {
 				$arr['post_status'] = (string) $p['status'];
+			}
+			if ( ! empty( $p['date'] ) ) {
+				$arr['post_date']     = (string) $p['date'];
+				$arr['post_date_gmt'] = get_gmt_from_date( (string) $p['date'] );
 			}
 			return self::answer( wp_update_post( wp_slash( $arr ), true ) );
 		}
@@ -191,10 +217,11 @@ $previous = get_current_user_id();
 $endpoint->register_module( new GoldtWMCP_QA_Draft_Module( $plugin->get_manifest_instance() ) );
 
 $over = array(
-	Drafts_Only_Mode::OPTION      => '0',
-	'goldtwmcp_ai_read_only'      => '0',
-	Abilities_Bridge::OPT_MODE    => 'all',
-	Abilities_Bridge::OPT_ENABLED => '1',
+	Drafts_Only_Mode::OPTION           => '0',
+	Drafts_Only_Mode::OPTION_PUBLISHED => 'acknowledge',
+	'goldtwmcp_ai_read_only'           => '0',
+	Abilities_Bridge::OPT_MODE         => 'all',
+	Abilities_Bridge::OPT_ENABLED      => '1',
 );
 foreach ( array_keys( $over ) as $opt ) {
 	add_filter(
@@ -233,7 +260,11 @@ try {
 
 	// The write tools as Abilities too (mode "all"), registered as a fresh request would.
 	$have_abilities = Abilities_Bridge::api_available();
-	if ( $have_abilities ) {
+	$reregister     = static function () use ( $have_abilities, $endpoint, $gateway, $plugin ) {
+		global $wp_current_filter;
+		if ( ! $have_abilities ) {
+			return;
+		}
 		foreach ( wp_get_abilities( array( 'category' => Abilities_Bridge::CATEGORY ) ) as $a ) {
 			wp_unregister_ability( $a->get_name() );
 		}
@@ -241,7 +272,8 @@ try {
 		$wp_current_filter[] = 'wp_abilities_api_init';
 		$bridge->register_abilities();
 		array_pop( $wp_current_filter );
-	}
+	};
+	$reregister();
 
 	// One call through an entrance: returns the tool result (array) or WP_Error.
 	$call   = static function ( $how, $tool, array $args ) use ( $endpoint, $gateway, $editor, $tok ) {
@@ -327,7 +359,10 @@ try {
 	// ---------------------------------------------------------------- mode on.
 	$over[ Drafts_Only_Mode::OPTION ] = '1';
 	$check( Drafts_Only_Mode::enabled(), 'switch on' );
-	$check( ! empty( $plugin->get_manifest_instance()->generate()['site_policy']['drafts_only'] ), 'on: the manifest announces drafts-only (site_policy.drafts_only)' );
+	$policy = $plugin->get_manifest_instance()->generate()['site_policy'];
+	$check( ! empty( $policy['drafts_only'] ), 'on: the manifest announces drafts-only (site_policy.drafts_only)' );
+	$check( 'acknowledge' === ( $policy['drafts_only_published_items'] ?? '' ) && false !== strpos( (string) $policy['drafts_only_message'], Drafts_Only_Mode::ACK_PARAM ), 'on: the manifest says published items need acknowledge_live' );
+	$reregister(); // As a fresh request with the mode on.
 
 	foreach ( $hows as $how ) {
 		$r  = $call(
@@ -456,31 +491,218 @@ try {
 	clean_post_cache( $draft_id );
 	$check( is_array( $r ) && 'edited draft' === get_post( $draft_id )->post_content && 'draft' === $status( $draft_id ) && ! isset( $r['drafts_only'] ), 'on: editing a draft works' );
 
-	// A published item: no change by an agent.
-	$pub = $published['rest'];
+	// A published item, default sub-setting: warned first, changed only with acknowledge_live.
+	$pub     = $published['rest'];
+	$content = static function ( $id ) {
+		clean_post_cache( (int) $id );
+		return (string) get_post( (int) $id )->post_content;
+	};
+	$check( 'acknowledge' === Drafts_Only_Mode::published_policy(), 'default sub-setting: published items are allowed with the acknowledgement' );
+	$check( 'acknowledge_live' === Drafts_Only_Mode::ACK_PARAM && 'published_item_live' === Drafts_Only_Mode::CODE_LIVE, 'the argument is acknowledge_live, the code is published_item_live' );
+	$expect = 'changed while off';
 	foreach ( $hows as $how ) {
 		$r = $call(
 			$how,
 			'updateItem',
 			array(
 				'id'      => $pub,
-				'content' => 'changed while on ' . $how,
+				'content' => 'live change ' . $how,
 			)
 		);
-		clean_post_cache( $pub );
-		$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'changed while off' === get_post( $pub )->post_content, "on [$how]: changing a published item is refused, content untouched" );
+		$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE_LIVE === $r->get_error_code() && $expect === $content( $pub ), "on [$how]: first call on a published item is NOT executed (published_item_live), content untouched" );
+		$check( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), '"acknowledge_live": true' ) && false !== stripos( $r->get_error_message(), 'immediately' ) && false !== stripos( $r->get_error_message(), 'already published' ), "on [$how]: the notice says the item is live, the change shows immediately, and names \"acknowledge_live\": true" );
+		$row = $last( 'updateItem' );
+		$check( $row && 'denied' === $row['outcome'] && Drafts_Only_Mode::LAYER === $row['denied_layer'] && Drafts_Only_Mode::CODE_LIVE === $row['error_code'] && 409 === (int) $row['http_status'] && 'drafts_only' === $row['via'], "on [$how]: first-call row: denied, layer drafts_only, code published_item_live, 409" );
+
+		GoldtWMCP_QA_Draft_Module::$update_keys = array();
+		$r                                      = $call(
+			$how,
+			'updateItem',
+			array(
+				'id'               => $pub,
+				'content'          => 'live change ' . $how,
+				'acknowledge_live' => true,
+			)
+		);
+		$expect                                 = 'live change ' . $how;
+		$check( is_array( $r ) && $expect === $content( $pub ) && 'publish' === $status( $pub ), "on [$how]: second call with acknowledge_live = true is executed, the item stays published" );
+		$l = is_array( $r ) ? ( $r['drafts_only']['live_changed'] ?? null ) : null;
+		$check( is_array( $l ) && true === $l['acknowledged'] && (int) ( $l['items'][0]['id'] ?? 0 ) === $pub && false !== stripos( $l['message'], 'live' ) && false === $r['drafts_only']['applied'], "on [$how]: the result says a published item was changed on the live site" );
+		$check( ! in_array( 'acknowledge_live', GoldtWMCP_QA_Draft_Module::$update_keys, true ) && in_array( 'content', GoldtWMCP_QA_Draft_Module::$update_keys, true ), "on [$how]: the tool itself does not receive acknowledge_live" );
+		$row = $last( 'updateItem' );
+		$check( $row && 'success' === $row['outcome'] && 'drafts_live_ack' === $row['via'] && false !== strpos( (string) $row['args_summary'], 'acknowledge_live' ), "on [$how]: the row records that the agent proceeded on a live item (via drafts_live_ack, argument logged)" );
 	}
+	$data = array();
+	$r    = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'      => $pub,
+			'content' => 'x',
+		)
+	);
 	$data = is_wp_error( $r ) ? (array) $r->get_error_data() : array();
-	$check( false !== stripos( $r->get_error_message(), 'already published' ), 'the refusal says the item is already published' );
+	$check( 409 === (int) ( $data['status'] ?? 0 ) && 'acknowledge_live' === ( $data['acknowledge']['parameter'] ?? '' ) && true === ( $data['acknowledge']['value'] ?? null ) && (int) ( $data['item']['id'] ?? 0 ) === $pub, 'the first answer is machine-readable: status 409, acknowledge.parameter, the item' );
+	foreach ( array( 'true', 1, '1' ) as $loose ) {
+		$check( Drafts_Only_Mode::acknowledged( array( 'acknowledge_live' => $loose ) ), 'acknowledge_live as ' . var_export( $loose, true ) . ' counts' );
+	}
+	foreach ( array( false, 'false', 0, 'yes', null, array() ) as $no ) {
+		$check( ! Drafts_Only_Mode::acknowledged( array( 'acknowledge_live' => $no ) ), 'acknowledge_live as ' . wp_json_encode( $no ) . ' does not count' );
+	}
 	$r = $call(
 		'rest',
 		'updateItem',
 		array(
-			'id'     => $pub,
+			'id'      => $pub,
+			'content' => 'confirm is not it',
+			'confirm' => true,
+			'force'   => true,
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE_LIVE === $r->get_error_code() && $expect === $content( $pub ), 'confirm: true / force: true are NOT the acknowledgement' );
+
+	// The acknowledgement never publishes, schedules or widens.
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $draft_id,
+			'status'           => 'publish',
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'draft' === $status( $draft_id ), 'acknowledge_live does not publish a draft (still refused, drafts_only)' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $draft_id,
+			'status'           => 'future',
+			'date'             => $future,
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'draft' === $status( $draft_id ), 'acknowledge_live does not schedule a draft' );
+	$r = $call(
+		'rest',
+		'createItem',
+		array(
+			'title'            => $title(),
+			'status'           => 'publish',
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_array( $r ) && 'draft' === $status( $r['id'] ) && ! empty( $r['drafts_only']['applied'] ) && ! isset( $r['drafts_only']['live_changed'] ), 'acknowledge_live on a new item: still saved as a draft' );
+	wp_set_current_user( $editor );
+	$private   = (int) wp_insert_post(
+		array(
+			'post_title'  => $title(),
+			'post_status' => 'private',
+		)
+	);
+	$scheduled = (int) wp_insert_post(
+		array(
+			'post_title'    => $title(),
+			'post_status'   => 'future',
+			'post_date'     => get_date_from_gmt( $future ),
+			'post_date_gmt' => $future,
+		)
+	);
+	$check( 'private' === $status( $private ) && 'future' === $status( $scheduled ), 'fixtures: a private and a scheduled item made by a person' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $private,
+			'status'           => 'publish',
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'private' === $status( $private ), 'acknowledge_live does not make a private item public' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $private,
+			'content'          => 'private edited',
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_array( $r ) && 'private edited' === $content( $private ) && 'private' === $status( $private ), 'a private item: its text can be changed with the acknowledgement, it stays private' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $scheduled,
+			'status'           => 'publish',
+			'date'             => get_date_from_gmt( gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ) ),
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'future' === $status( $scheduled ), 'acknowledge_live does not publish a scheduled item now' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $scheduled,
+			'date'             => get_date_from_gmt( gmdate( 'Y-m-d H:i:s', time() + 2 * DAY_IN_SECONDS ) ),
+			'acknowledge_live' => true,
+		)
+	);
+	clean_post_cache( $scheduled );
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && get_post( $scheduled )->post_date_gmt === $future, 'acknowledge_live does not move the date of a scheduled item' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $scheduled,
+			'content'          => 'scheduled edited',
+			'acknowledge_live' => true,
+		)
+	);
+	clean_post_cache( $scheduled );
+	$check( is_array( $r ) && 'scheduled edited' === $content( $scheduled ) && 'future' === $status( $scheduled ) && get_post( $scheduled )->post_date_gmt === $future, 'a scheduled item: its text can be changed with the acknowledgement, same date' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $pub,
+			'status'           => 'future',
+			'date'             => get_date_from_gmt( $future ),
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'publish' === $status( $pub ), 'acknowledge_live does not re-schedule a published item' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'     => $published['gateway'],
 			'status' => 'draft',
 		)
 	);
-	$check( is_wp_error( $r ) && 'publish' === $status( $pub ), 'on: unpublishing a published item is refused too' );
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE_LIVE === $r->get_error_code() && 'publish' === $status( $published['gateway'] ), 'unpublishing a published item: warned first too' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $published['gateway'],
+			'status'           => 'draft',
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_array( $r ) && 'draft' === $status( $published['gateway'] ), 'unpublishing with the acknowledgement works (fewer readers, not more)' );
+	$r   = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $draft_id,
+			'content'          => 'edited draft 2',
+			'acknowledge_live' => true,
+		)
+	);
+	$row = $last( 'updateItem' );
+	$check( is_array( $r ) && ! isset( $r['drafts_only'] ) && $row && '' === $row['via'], 'acknowledge_live on a draft changes nothing: no note, no mark in the row' );
 	$r = $call(
 		'rest',
 		'updateQuiet',
@@ -489,8 +711,168 @@ try {
 			'content' => 'swallowed',
 		)
 	);
-	clean_post_cache( $pub );
-	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'changed while off' === get_post( $pub )->post_content, 'on: a tool that swallows the refusal and reports success still answers the refusal; nothing changed' );
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE_LIVE === $r->get_error_code() && $expect === $content( $pub ), 'on: a tool that swallows the notice and reports success still answers published_item_live; nothing changed' );
+
+	// What agents are told: the argument is listed on write tools, only while it is in use.
+	$defs = $endpoint->get_all_tools();
+	$mcp  = \GoldtWebMCP\MCP\Mcp_Server::tool_definition( 'qadraft.updateItem', $defs['qadraft.updateItem'] );
+	$check( 'boolean' === ( $mcp['inputSchema']['properties']['acknowledge_live']['type'] ?? '' ), 'MCP tools/list: a write tool lists the optional acknowledge_live argument' );
+	$mcp = \GoldtWebMCP\MCP\Mcp_Server::tool_definition( 'qadraft.getItem', $defs['qadraft.getItem'] );
+	$check( ! isset( $mcp['inputSchema']['properties']['acknowledge_live'] ), 'MCP tools/list: a read tool does not' );
+	if ( $have_abilities ) {
+		$in = wp_get_ability( Abilities_Bridge::ability_name( 'qadraft.updateItem' ) )->get_input_schema();
+		$check( isset( $in['properties']['acknowledge_live'] ), 'WordPress Abilities: the write tool lists acknowledge_live' );
+	}
+
+	// With the user's confirmation: the acknowledgement is in addition, never instead.
+	$gated                   = static function ( array $args ) use ( $call, $editor, $content ) {
+		$r      = $call( 'rest', 'updateGated', $args );
+		$before = $content( (int) $args['id'] );
+		if ( ! is_array( $r ) || 'pending_confirmation' !== ( $r['status'] ?? '' ) ) {
+			return array( $r, null, $before );
+		}
+		$id = (string) ( $r['confirmation']['id'] ?? ( $r['confirmation_id'] ?? '' ) );
+		wp_set_current_user( $editor );
+		return array( $r, Confirmation::confirm( $id ), $before );
+	};
+	list( $r, $c, $waiting ) = $gated(
+		array(
+			'id'      => $pub,
+			'content' => 'gated no ack',
+		)
+	);
+	$check( is_array( $r ) && 'pending_confirmation' === ( $r['status'] ?? '' ) && $expect === $waiting, 'gated tool, no acknowledgement: it waits for the user (nothing changed)' );
+	$res = is_array( $c ) ? ( $c['result'] ?? null ) : null;
+	$check( is_array( $c ) && empty( $c['ok'] ) && $expect === $content( $pub ) && false !== strpos( wp_json_encode( $res ), Drafts_Only_Mode::CODE_LIVE ), 'the user confirmed, no acknowledgement: still NOT executed (published_item_live) — the user\'s confirmation does not replace it' );
+	list( $r, $c, $waiting ) = $gated(
+		array(
+			'id'               => $pub,
+			'content'          => 'gated with ack',
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_array( $r ) && 'pending_confirmation' === ( $r['status'] ?? '' ) && $expect === $waiting, 'gated tool WITH acknowledge_live: it still waits for the user\'s confirmation (the acknowledgement does not replace it)' );
+	$check( is_array( $c ) && ! empty( $c['ok'] ) && 'gated with ack' === $content( $pub ), 'the user confirmed + the acknowledgement: executed' );
+	Audit_Log::flush();
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Audit_Log::table() . " WHERE user_id = %d AND tool = 'qadraft.updateGated' AND outcome = 'success' ORDER BY log_id DESC LIMIT 1", $editor ), ARRAY_A );
+	$check( $row && 'confirmed+live_ack' === $row['via'] && '' !== $row['confirmation_id'], 'row of the confirmed run: via confirmed+live_ack (' . ( $row['via'] ?? '?' ) . ')' );
+	$expect = 'gated with ack';
+
+	// A standing grant (the user let this app run the tool without asking): the call runs
+	// inside the confirmation gate — the drafts-only guard is there too.
+	add_filter(
+		'user_has_cap',
+		static function ( $caps, $_c, $_a, $user ) use ( $editor ) {
+			if ( $user instanceof WP_User && (int) $user->ID === $editor ) {
+				$caps[ \GoldtWebMCP\Core\Grant_Policy::CAPABILITY ] = true;
+			}
+			return $caps;
+		},
+		10,
+		4
+	);
+	wp_set_current_user( $editor );
+	$r  = $call(
+		'rest',
+		'updateGated',
+		array(
+			'id'               => $pub,
+			'content'          => 'grant setup',
+			'acknowledge_live' => true,
+		)
+	);
+	$id = is_array( $r ) ? (string) ( $r['confirmation']['id'] ?? ( $r['confirmation_id'] ?? '' ) ) : '';
+	wp_set_current_user( $editor );
+	$c       = '' !== $id ? Confirmation::confirm( $id, true ) : null;
+	$expect  = 'grant setup' === $content( $pub ) ? 'grant setup' : $expect;
+	$r       = $call(
+		'rest',
+		'updateGated',
+		array(
+			'id'      => $pub,
+			'content' => 'under grant no ack',
+		)
+	);
+	$granted = ! ( is_array( $r ) && 'pending_confirmation' === ( $r['status'] ?? '' ) );
+	if ( ! $granted ) {
+		echo "SKIP standing grant: this user / site does not get a grant here (the call waited for the user again)\n";
+	} else {
+		$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE_LIVE === $r->get_error_code() && $expect === $content( $pub ), 'standing grant, no acknowledgement: NOT executed (published_item_live) — the guard covers a granted call' );
+		$r = $call(
+			'rest',
+			'createItem',
+			array(
+				'title'  => $title(),
+				'status' => 'publish',
+			)
+		);
+		$r = $call(
+			'rest',
+			'updateGated',
+			array(
+				'id'      => $draft_id,
+				'status'  => 'publish',
+				'content' => 'grant publish',
+			)
+		);
+		$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'draft' === $status( $draft_id ), 'standing grant: publishing a draft is refused too' );
+		$r = $call(
+			'rest',
+			'updateGated',
+			array(
+				'id'               => $pub,
+				'content'          => 'under grant with ack',
+				'acknowledge_live' => true,
+			)
+		);
+		$check( is_array( $r ) && 'under grant with ack' === $content( $pub ), 'standing grant + acknowledge_live: executed' );
+		$expect = $content( $pub );
+	}
+
+	// Sub-setting "refuse": the stricter, earlier behaviour.
+	$over[ Drafts_Only_Mode::OPTION_PUBLISHED ] = 'refuse';
+	$check( 'refuse' === Drafts_Only_Mode::published_policy(), 'sub-setting: refuse' );
+	$check( 'refuse' === ( $plugin->get_manifest_instance()->generate()['site_policy']['drafts_only_published_items'] ?? '' ), 'refuse: the manifest says so' );
+	foreach ( $hows as $how ) {
+		$r = $call(
+			$how,
+			'updateItem',
+			array(
+				'id'               => $pub,
+				'content'          => 'changed while refuse ' . $how,
+				'acknowledge_live' => true,
+			)
+		);
+		$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && $expect === $content( $pub ), "refuse [$how]: changing a published item is refused (drafts_only) even with acknowledge_live" );
+	}
+	$check( false !== stripos( $r->get_error_message(), 'already published' ) && false === strpos( $r->get_error_message(), 'acknowledge_live' ), 'refuse: the refusal says the item is already published and offers no argument' );
+	$row = $last( 'updateItem' );
+	$check( $row && 'denied' === $row['outcome'] && Drafts_Only_Mode::CODE === $row['error_code'] && 403 === (int) $row['http_status'], 'refuse: row denied, drafts_only, 403' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'     => $pub,
+			'status' => 'draft',
+		)
+	);
+	$check( is_wp_error( $r ) && 'publish' === $status( $pub ), 'refuse: unpublishing a published item is refused too' );
+	$mcp = \GoldtWebMCP\MCP\Mcp_Server::tool_definition( 'qadraft.updateItem', $defs['qadraft.updateItem'] );
+	$check( ! isset( $mcp['inputSchema']['properties']['acknowledge_live'] ), 'refuse: acknowledge_live is not listed' );
+	$r = $call(
+		'rest',
+		'updateQuiet',
+		array(
+			'id'      => $pub,
+			'content' => 'swallowed',
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && $expect === $content( $pub ), 'refuse: a tool that swallows the refusal and reports success still answers the refusal; nothing changed' );
+	add_filter( 'goldtwmcp_drafts_only_published', '__return_empty_string' );
+	$check( 'acknowledge' === Drafts_Only_Mode::published_policy(), 'an unknown value from the filter falls back to the default' );
+	remove_filter( 'goldtwmcp_drafts_only_published', '__return_empty_string' );
+	$over[ Drafts_Only_Mode::OPTION_PUBLISHED ] = 'acknowledge';
+
 	$r = $call( 'rest', 'trashItem', array( 'id' => $published['mcp'] ) );
 	$check( is_array( $r ) && 'trash' === $status( $published['mcp'] ), 'on: moving a published item to the trash is not touched by this mode' );
 
@@ -532,6 +914,12 @@ try {
 	if ( is_int( $editor ) && $editor > 0 ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}goldtwmcp_oauth_tokens WHERE user_id = %d", $editor ) );
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . Audit_Log::table() . ' WHERE user_id = %d', $editor ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}goldtwmcp_pending_actions WHERE user_id = %d", $editor ) );
+		foreach ( array( 'goldtwmcp_autonomy_grants', 'goldtwmcp_confirmation_log' ) as $t ) {
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . $t ) ) ) {
+				$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}{$t} WHERE user_id = %d", $editor ) );
+			}
+		}
 		wp_delete_user( $editor );
 	}
 }

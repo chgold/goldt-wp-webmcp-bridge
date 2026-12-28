@@ -394,8 +394,10 @@ class Manifest {
 			$manifest['site_policy'] = Read_Only_Mode::manifest_block();
 			// Drafts-only for AI: same top-level object, its own key.
 			if ( Drafts_Only_Mode::enabled() ) {
-				$manifest['site_policy']['drafts_only']         = true;
-				$manifest['site_policy']['drafts_only_message'] = Drafts_Only_Mode::manifest_block()['message'];
+				$drafts_block                           = Drafts_Only_Mode::manifest_block();
+				$manifest['site_policy']['drafts_only'] = true;
+				$manifest['site_policy']['drafts_only_published_items'] = $drafts_block['published_items'];
+				$manifest['site_policy']['drafts_only_message']         = $drafts_block['message'];
 			}
 		}
 

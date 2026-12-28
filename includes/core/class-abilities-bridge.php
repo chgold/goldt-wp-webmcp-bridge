@@ -470,7 +470,8 @@ class Abilities_Bridge {
 			'label'               => Mcp_Server::title_of( $tool ),
 			'description'         => $description,
 			'category'            => self::CATEGORY,
-			'input_schema'        => self::input_schema( isset( $def['input_schema'] ) && is_array( $def['input_schema'] ) ? $def['input_schema'] : array(), null !== $conf ),
+			// Drafts-only for AI: the optional acknowledge_live argument, while it is in use.
+			'input_schema'        => self::input_schema( Drafts_Only_Mode::listed_schema( isset( $def['input_schema'] ) && is_array( $def['input_schema'] ) ? $def['input_schema'] : array(), $def ), null !== $conf ),
 			'output_schema'       => array(
 				'type'        => 'object',
 				'description' => 'The tool result: the same JSON the Goldnat tool endpoint returns for this tool.',

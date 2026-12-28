@@ -389,17 +389,28 @@ class Audit_Log {
 	/**
 	 * Drafts-only for AI changed the outcome of the open call (an item saved as a draft, or a
 	 * save refused): recorded in the row's `via` ("drafts_only", or "{how}+drafts" next to how
-	 * a confirmed call ran).
+	 * a confirmed call ran). When the agent changed an already published item with its
+	 * acknowledgement (acknowledge_live), the mark is "drafts_live_ack" (or "{how}+live_ack"),
+	 * and it wins over the plain mark.
 	 *
 	 * @since 1.8.0
+	 * @param bool $live_ack The agent proceeded on a live item in drafts-only mode.
 	 * @return void
 	 */
-	public static function mark_drafts_only() {
+	public static function mark_drafts_only( $live_ack = false ) {
 		if ( empty( self::$stack ) ) {
 			return;
 		}
 		$k   = count( self::$stack ) - 1;
 		$via = (string) ( self::$stack[ $k ]['via'] ?? '' );
+		if ( false !== strpos( $via, 'live_ack' ) ) {
+			return;
+		}
+		if ( $live_ack ) {
+			$how                      = 'drafts_only' === $via ? '' : (string) preg_replace( '/\+drafts$/', '', $via );
+			self::$stack[ $k ]['via'] = '' === $how ? 'drafts_live_ack' : substr( $how, 0, 11 ) . '+live_ack';
+			return;
+		}
 		if ( false !== strpos( $via, 'drafts' ) ) {
 			return;
 		}
@@ -651,7 +662,7 @@ class Audit_Log {
 			if ( 'confirmation_rejected' === $code ) {
 				return array( 'rejected', $status, $code, 'confirmation' );
 			}
-			if ( Drafts_Only_Mode::CODE === $code ) {
+			if ( Drafts_Only_Mode::CODE === $code || Drafts_Only_Mode::CODE_LIVE === $code ) {
 				return array( 'denied', $status, $code, Drafts_Only_Mode::LAYER );
 			}
 			if ( in_array( $status, array( 401, 403 ), true ) || in_array( $code, array( 'insufficient_scope', 'insufficient_capability', 'forbidden', 'access_denied', 'rest_forbidden' ), true ) ) {

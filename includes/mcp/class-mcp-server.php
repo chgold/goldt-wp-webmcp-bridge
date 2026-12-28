@@ -399,7 +399,9 @@ class Mcp_Server {
 		$module = (string) strstr( $name, '.', true );
 		$title  = self::title_of( $name );
 
-		$schema = self::input_schema( isset( $def['input_schema'] ) && is_array( $def['input_schema'] ) ? $def['input_schema'] : array(), null !== $conf );
+		$schema = isset( $def['input_schema'] ) && is_array( $def['input_schema'] ) ? $def['input_schema'] : array();
+		// Drafts-only for AI: the optional acknowledge_live argument, while it is in use.
+		$schema = self::input_schema( \GoldtWebMCP\Core\Drafts_Only_Mode::listed_schema( $schema, $def ), null !== $conf );
 
 		$annotations = array(
 			'title'           => $title,
@@ -900,7 +902,7 @@ class Mcp_Server {
 			. 'Every action is recorded in the site\'s AI activity log; when the user asks to take something back, use listActionLog and undoAction. '
 			. 'E-mails, notifications, payments and permanent deletions cannot be undone — say so.'
 			. ( \GoldtWebMCP\Core\Read_Only_Mode::enabled() ? ' This site is in read-only mode for AI: tools that change something are refused (ai_read_only) — tell the user an administrator must turn off "Read-only for AI" in Goldnat AI Connect > Settings.' : '' )
-			. ( \GoldtWebMCP\Core\Drafts_Only_Mode::enabled() ? ' This site is in drafts-only mode for AI: new content is saved as a draft whatever status you ask for, and publishing, scheduling or changing published items is refused (drafts_only) — a person on the site publishes. Always tell the user the item is a draft and give the edit link.' : '' );
+			. ( \GoldtWebMCP\Core\Drafts_Only_Mode::enabled() ? ' ' . \GoldtWebMCP\Core\Drafts_Only_Mode::agent_summary() : '' );
 	}
 
 	/**

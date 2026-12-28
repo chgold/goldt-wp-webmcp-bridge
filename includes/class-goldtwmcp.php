@@ -940,6 +940,10 @@ class GoldtWebMCP_Plugin {
 			if ( ! \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ) {
 				\GoldtWebMCP\Core\Drafts_Only_Mode::set( isset( $_POST['ai_drafts_only'] ) );
 			}
+			// Drafts only > published items: allow with the agent's acknowledgement (default) or refuse.
+			if ( isset( $_POST['ai_drafts_only_published'] ) ) {
+				\GoldtWebMCP\Core\Drafts_Only_Mode::set_published_policy( sanitize_key( wp_unslash( $_POST['ai_drafts_only_published'] ) ) );
+			}
 
 			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved!', 'goldt-webmcp-bridge' ) . '</p></div>';
 		}
@@ -977,7 +981,20 @@ class GoldtWebMCP_Plugin {
 								<input type="checkbox" name="ai_drafts_only" value="1" <?php checked( \GoldtWebMCP\Core\Drafts_Only_Mode::enabled() ); ?> <?php disabled( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ); ?>>
 								<?php esc_html_e( 'AI agents save drafts only; a person publishes', 'goldt-webmcp-bridge' ); ?>
 							</label>
-							<p class="description"><?php esc_html_e( 'Everything an AI agent writes (posts, pages, products and other content) is saved as a draft, whatever it asks for.', 'goldt-webmcp-bridge' ); ?><br><?php esc_html_e( 'An agent cannot publish, schedule or change content that is already published; a person on the site does that.', 'goldt-webmcp-bridge' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Everything an AI agent writes (posts, pages, products and other content) is saved as a draft, whatever it asks for.', 'goldt-webmcp-bridge' ); ?><br><?php esc_html_e( 'An agent cannot publish or schedule; a person on the site does that.', 'goldt-webmcp-bridge' ); ?></p>
+							<?php $goldtwmcp_published = \GoldtWebMCP\Core\Drafts_Only_Mode::published_policy(); ?>
+							<fieldset style="margin-top: 10px;">
+								<legend><strong><?php esc_html_e( 'Items that are already published', 'goldt-webmcp-bridge' ); ?></strong></legend>
+								<label>
+									<input type="radio" name="ai_drafts_only_published" value="acknowledge" <?php checked( 'acknowledge', $goldtwmcp_published ); ?>>
+									<?php esc_html_e( 'Allow changes after a warning (default)', 'goldt-webmcp-bridge' ); ?>
+								</label><br>
+								<label>
+									<input type="radio" name="ai_drafts_only_published" value="refuse" <?php checked( 'refuse', $goldtwmcp_published ); ?>>
+									<?php esc_html_e( 'Refuse: an agent cannot change published content', 'goldt-webmcp-bridge' ); ?>
+								</label>
+								<p class="description"><?php esc_html_e( 'WordPress cannot hold a change to a published item as a draft: it shows on the site at once. With "Allow changes after a warning" the agent is first told that the item is live and nothing is changed; the change is made only when the agent sends the same request again and states that it knows the item is live. This is written to the AI activity log. Used only while "Drafts only" is on.', 'goldt-webmcp-bridge' ); ?></p>
+							</fieldset>
 							<?php if ( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ) : ?>
 								<p class="description"><em><?php esc_html_e( 'This setting is fixed by the GOLDTWMCP_DRAFTS_ONLY constant in wp-config.php.', 'goldt-webmcp-bridge' ); ?></em></p>
 							<?php endif; ?>

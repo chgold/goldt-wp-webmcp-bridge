@@ -283,25 +283,38 @@ abstract class Module_Base {
 			return new \WP_Error( 'tool_not_callable', sprintf( 'Tool %s is not callable', $tool_name ) );
 		}
 
-		// Confirmation flow: a gated call becomes a pending action the user must confirm.
-		if ( ! empty( $tool['confirmation'] ) ) {
-			$gated = \GoldtWebMCP\Core\Confirmation::gate( $this, $tool_name, $tool, is_array( $params ) ? $params : array(), $validated );
-			if ( null !== $gated ) {
-				return $gated;
-			}
-		}
-
-		// Undo snapshot (1.4.0): every check passed, the write is next.
-		\GoldtWebMCP\Core\Audit_Log::before_execute( (string) $tool['name'], is_array( $validated ) ? $validated : array() );
-
 		// Drafts-only for AI: THE one place for every entrance (REST tool endpoint, MCP endpoint,
-		// WordPress Abilities, in-process gateway, a confirmed action). The guard sits on
-		// WordPress's own save path while a tool that is not `read` runs.
-		$guarded = \GoldtWebMCP\Core\Drafts_Only_Mode::begin( $tool );
+		// WordPress Abilities, in-process gateway, a confirmed action, a standing grant). The
+		// guard sits on WordPress's own save path while a tool that is not `read` runs; it is
+		// opened before the confirmation gate, because a call covered by a standing grant runs
+		// inside the gate.
+		// The agent's acknowledgement for a change to an already published item
+		// (acknowledge_live) becomes part of the arguments, so a pending action the user
+		// confirms is bound to it; the tool itself never receives it.
+		$ack_param    = \GoldtWebMCP\Core\Drafts_Only_Mode::ACK_PARAM;
+		$acknowledged = \GoldtWebMCP\Core\Drafts_Only_Mode::acknowledged( $params ) && \GoldtWebMCP\Core\Drafts_Only_Mode::accepts_acknowledgement( $tool );
+		if ( $acknowledged && is_array( $validated ) ) {
+			$validated[ $ack_param ] = true;
+		}
+		$guarded = \GoldtWebMCP\Core\Drafts_Only_Mode::begin( $tool, $acknowledged );
 		try {
-			$result = call_user_func( $tool['callback'], $validated );
-		} catch ( \Exception $e ) {
-			$result = new \WP_Error( 'tool_execution_error', $e->getMessage() );
+			$result = null;
+			// Confirmation flow: a gated call becomes a pending action the user must confirm.
+			if ( ! empty( $tool['confirmation'] ) ) {
+				$result = \GoldtWebMCP\Core\Confirmation::gate( $this, $tool_name, $tool, is_array( $params ) ? $params : array(), $validated );
+			}
+			if ( null === $result ) {
+				// Undo snapshot (1.4.0): every check passed, the write is next.
+				\GoldtWebMCP\Core\Audit_Log::before_execute( (string) $tool['name'], is_array( $validated ) ? $validated : array() );
+				if ( is_array( $validated ) && ! \GoldtWebMCP\Core\Drafts_Only_Mode::tool_owns_argument( $tool ) ) {
+					unset( $validated[ $ack_param ] );
+				}
+				try {
+					$result = call_user_func( $tool['callback'], $validated );
+				} catch ( \Exception $e ) {
+					$result = new \WP_Error( 'tool_execution_error', $e->getMessage() );
+				}
+			}
 		} catch ( \Throwable $e ) {
 			if ( $guarded ) {
 				\GoldtWebMCP\Core\Drafts_Only_Mode::end( null );
