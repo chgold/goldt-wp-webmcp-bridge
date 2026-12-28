@@ -162,6 +162,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-approved-apps-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-read-only-notice.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-abilities-notice.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-rating-notice.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-info-page.php';
 	}
 
@@ -351,6 +352,10 @@ class GoldtWebMCP_Plugin {
 			// administrators of sites that were updated (every tool was offered there before).
 			$abilities_notice = new \GoldtWebMCP\Admin\Abilities_Notice();
 			$abilities_notice->init();
+			// A gentle request to rate the plugin on WordPress.org: administrators only, on our
+			// own screens only, after real use, three answers (rate / later / never).
+			$rating_notice = new \GoldtWebMCP\Admin\Rating_Notice();
+			$rating_notice->init();
 		}
 
 		// WordPress Abilities API (1.4.0, WordPress 6.9+ only — feature-detected inside): every
