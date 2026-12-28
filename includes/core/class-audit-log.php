@@ -389,15 +389,17 @@ class Audit_Log {
 	/**
 	 * Drafts-only for AI changed the outcome of the open call (an item saved as a draft, or a
 	 * save refused): recorded in the row's `via` ("drafts_only", or "{how}+drafts" next to how
-	 * a confirmed call ran). When the agent changed an already published item with its
-	 * acknowledgement (acknowledge_live), the mark is "drafts_live_ack" (or "{how}+live_ack"),
-	 * and it wins over the plain mark.
+	 * a confirmed call ran). When the agent took an item off the public site, the mark is
+	 * "drafts_unpub" (or "{how}+unpub"). When the agent changed a publicly live item with its
+	 * acknowledgement (acknowledge_live), the mark is "drafts_live_ack" (or "{how}+live_ack").
+	 * The stronger mark wins: live_ack, then unpub, then the plain mark.
 	 *
 	 * @since 1.8.0
-	 * @param bool $live_ack The agent proceeded on a live item in drafts-only mode.
+	 * @param bool|string $mark true = the agent proceeded on a live item; 'unpublished' = the
+	 *                          agent unpublished an item; false = the plain mark.
 	 * @return void
 	 */
-	public static function mark_drafts_only( $live_ack = false ) {
+	public static function mark_drafts_only( $mark = false ) {
 		if ( empty( self::$stack ) ) {
 			return;
 		}
@@ -406,9 +408,16 @@ class Audit_Log {
 		if ( false !== strpos( $via, 'live_ack' ) ) {
 			return;
 		}
-		if ( $live_ack ) {
-			$how                      = 'drafts_only' === $via ? '' : (string) preg_replace( '/\+drafts$/', '', $via );
+		$how = in_array( $via, array( 'drafts_only', 'drafts_unpub' ), true ) ? '' : (string) preg_replace( '/\+(drafts|unpub)$/', '', $via );
+		if ( true === $mark ) {
 			self::$stack[ $k ]['via'] = '' === $how ? 'drafts_live_ack' : substr( $how, 0, 11 ) . '+live_ack';
+			return;
+		}
+		if ( false !== strpos( $via, 'unpub' ) ) {
+			return;
+		}
+		if ( 'unpublished' === $mark ) {
+			self::$stack[ $k ]['via'] = '' === $how ? 'drafts_unpub' : substr( $how, 0, 14 ) . '+unpub';
 			return;
 		}
 		if ( false !== strpos( $via, 'drafts' ) ) {

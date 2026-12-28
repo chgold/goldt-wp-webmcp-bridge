@@ -13,11 +13,14 @@
  * Covers, through every entrance (REST tool endpoint and MCP endpoint = Tools_Endpoint::dispatch,
  * WordPress Abilities, in-process gateway): a new item asked as publish / future / private is
  * saved as a draft and the result says so with the edit link; publishing a draft is refused;
- * changing a published item: default sub-setting = first call not executed (409
+ * changing a publicly live item: default sub-setting = first call not executed (409
  * published_item_live, names acknowledge_live), second call with acknowledge_live = true is
  * executed and the activity-log row says so — also with the user's confirmation and under a
- * standing grant; publishing / scheduling / re-scheduling stays refused with the
- * acknowledgement; sub-setting "refuse" = refused as before; also when the tool swallows the
+ * standing grant; UNPUBLISHING (published / scheduled → draft, pending, private) and editing
+ * a scheduled or private item run at once with no acknowledgement, on every entrance, with
+ * the user's confirmation and under a standing grant; publishing / scheduling / re-scheduling
+ * stays refused with the acknowledgement; sub-setting "refuse" = a live or scheduled item
+ * cannot be changed, unpublishing still runs; also when the tool swallows the
  * refusal; the trash is not touched; editing a draft works; menu items are not content; read tools are not guarded;
  * a person's own save is not affected; the activity-log row; mode off = unchanged behaviour.
  *
@@ -619,16 +622,16 @@ try {
 		)
 	);
 	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'private' === $status( $private ), 'acknowledge_live does not make a private item public' );
-	$r = $call(
+	$r   = $call(
 		'rest',
 		'updateItem',
 		array(
-			'id'               => $private,
-			'content'          => 'private edited',
-			'acknowledge_live' => true,
+			'id'      => $private,
+			'content' => 'private edited',
 		)
 	);
-	$check( is_array( $r ) && 'private edited' === $content( $private ) && 'private' === $status( $private ), 'a private item: its text can be changed with the acknowledgement, it stays private' );
+	$row = $last( 'updateItem' );
+	$check( is_array( $r ) && 'private edited' === $content( $private ) && 'private' === $status( $private ) && ! isset( $r['drafts_only'] ) && $row && 'success' === $row['outcome'] && '' === $row['via'], 'a private item (not public): its text is changed at once, NO acknowledgement, no note; it stays private' );
 	$r = $call(
 		'rest',
 		'updateItem',
@@ -655,13 +658,22 @@ try {
 		'rest',
 		'updateItem',
 		array(
-			'id'               => $scheduled,
-			'content'          => 'scheduled edited',
-			'acknowledge_live' => true,
+			'id'      => $scheduled,
+			'content' => 'scheduled edited',
 		)
 	);
 	clean_post_cache( $scheduled );
-	$check( is_array( $r ) && 'scheduled edited' === $content( $scheduled ) && 'future' === $status( $scheduled ) && get_post( $scheduled )->post_date_gmt === $future, 'a scheduled item: its text can be changed with the acknowledgement, same date' );
+	$check( is_array( $r ) && 'scheduled edited' === $content( $scheduled ) && 'future' === $status( $scheduled ) && get_post( $scheduled )->post_date_gmt === $future && ! isset( $r['drafts_only'] ), 'a scheduled item (not public yet): its text is changed at once, NO acknowledgement, same date' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'     => $private,
+			'status' => 'future',
+			'date'   => get_date_from_gmt( $future ),
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'private' === $status( $private ), 'scheduling a private item is refused' );
 	$r = $call(
 		'rest',
 		'updateItem',
@@ -673,25 +685,96 @@ try {
 		)
 	);
 	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'publish' === $status( $pub ), 'acknowledge_live does not re-schedule a published item' );
-	$r = $call(
+	// Unpublishing: runs at once on every entrance — no acknowledgement, no warning step.
+	$person = static function ( $st, array $extra = array() ) use ( $editor, $title ) {
+		wp_set_current_user( $editor );
+		return (int) wp_insert_post(
+			array_merge(
+				array(
+					'post_title'   => $title(),
+					'post_status'  => $st,
+					'post_content' => 'by a person',
+				),
+				$extra
+			)
+		);
+	};
+	$sched  = array(
+		'post_date'     => get_date_from_gmt( $future ),
+		'post_date_gmt' => $future,
+	);
+	foreach ( $hows as $how ) {
+		$live = $person( 'publish' );
+		$r    = $call(
+			$how,
+			'updateItem',
+			array(
+				'id'     => $live,
+				'status' => 'draft',
+			)
+		);
+		$check( 'draft' === $status( $live ) && is_array( $r ), "on [$how]: unpublishing (published → draft) runs on the FIRST call, no acknowledge_live" );
+		$u = is_array( $r ) ? ( $r['drafts_only']['unpublished'] ?? null ) : null;
+		$check( is_array( $u ) && (int) ( $u['items'][0]['id'] ?? 0 ) === $live && 'publish' === ( $u['items'][0]['from_status'] ?? '' ) && 'draft' === ( $u['items'][0]['status'] ?? '' ) && false !== stripos( $u['message'], 'no longer public' ) && false === $r['drafts_only']['applied'] && ! isset( $r['drafts_only']['live_changed'] ), "on [$how]: the result says plainly that the item is no longer public" );
+		$row = $last( 'updateItem' );
+		$check( $row && 'success' === $row['outcome'] && 'drafts_unpub' === $row['via'] && 200 === (int) $row['http_status'], "on [$how]: the row records the unpublishing (success, via drafts_unpub)" );
+	}
+	foreach ( array( 'pending', 'private' ) as $to ) {
+		$live = $person( 'publish' );
+		$r    = $call(
+			'rest',
+			'updateItem',
+			array(
+				'id'      => $live,
+				'status'  => $to,
+				'content' => 'changed while leaving',
+			)
+		);
+		$check( is_array( $r ) && $to === $status( $live ) && 'changed while leaving' === $content( $live ) && isset( $r['drafts_only']['unpublished'] ), "unpublishing published → $to (with a text change in the same call) runs at once" );
+	}
+	foreach ( array( 'draft', 'pending', 'private' ) as $to ) {
+		$soon = $person( 'future', $sched );
+		$r    = $call(
+			'rest',
+			'updateItem',
+			array(
+				'id'     => $soon,
+				'status' => $to,
+			)
+		);
+		$check( is_array( $r ) && $to === $status( $soon ) && 'future' === ( $r['drafts_only']['unpublished']['items'][0]['from_status'] ?? '' ), "cancelling a scheduled publication (scheduled → $to) runs at once" );
+	}
+	$quiet = $person( 'private' );
+	$r     = $call(
 		'rest',
 		'updateItem',
 		array(
-			'id'     => $published['gateway'],
+			'id'     => $quiet,
 			'status' => 'draft',
 		)
 	);
-	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE_LIVE === $r->get_error_code() && 'publish' === $status( $published['gateway'] ), 'unpublishing a published item: warned first too' );
+	$check( is_array( $r ) && 'draft' === $status( $quiet ) && ! isset( $r['drafts_only'] ), 'private → draft: was never public — runs, no note' );
 	$r = $call(
 		'rest',
 		'updateItem',
 		array(
-			'id'               => $published['gateway'],
+			'id'     => $quiet,
+			'status' => 'private',
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'draft' === $status( $quiet ), 'draft → private is publishing (privately): refused' );
+	$live = $person( 'publish' );
+	$r    = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'               => $live,
 			'status'           => 'draft',
 			'acknowledge_live' => true,
 		)
 	);
-	$check( is_array( $r ) && 'draft' === $status( $published['gateway'] ), 'unpublishing with the acknowledgement works (fewer readers, not more)' );
+	$row  = $last( 'updateItem' );
+	$check( is_array( $r ) && 'draft' === $status( $live ) && ! isset( $r['drafts_only']['live_changed'] ) && $row && 'drafts_unpub' === $row['via'], 'unpublishing with a needless acknowledge_live: runs, recorded as unpublishing (not as a live change)' );
 	$r   = $call(
 		'rest',
 		'updateItem',
@@ -756,7 +839,19 @@ try {
 	Audit_Log::flush();
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Audit_Log::table() . " WHERE user_id = %d AND tool = 'qadraft.updateGated' AND outcome = 'success' ORDER BY log_id DESC LIMIT 1", $editor ), ARRAY_A );
 	$check( $row && 'confirmed+live_ack' === $row['via'] && '' !== $row['confirmation_id'], 'row of the confirmed run: via confirmed+live_ack (' . ( $row['via'] ?? '?' ) . ')' );
-	$expect = 'gated with ack';
+	$expect                  = 'gated with ack';
+	$live                    = $person( 'publish' );
+	list( $r, $c, $waiting ) = $gated(
+		array(
+			'id'     => $live,
+			'status' => 'draft',
+		)
+	);
+	$check( is_array( $r ) && 'pending_confirmation' === ( $r['status'] ?? '' ), 'gated tool, unpublishing: the user\'s confirmation is still asked (that flow is untouched)' );
+	$check( is_array( $c ) && ! empty( $c['ok'] ) && 'draft' === $status( $live ), 'the user confirmed: unpublished — no acknowledge_live needed' );
+	Audit_Log::flush();
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Audit_Log::table() . " WHERE user_id = %d AND tool = 'qadraft.updateGated' AND outcome = 'success' ORDER BY log_id DESC LIMIT 1", $editor ), ARRAY_A );
+	$check( $row && 'confirmed+unpub' === $row['via'], 'row of the confirmed unpublishing: via confirmed+unpub (' . ( $row['via'] ?? '?' ) . ')' );
 
 	// A standing grant (the user let this app run the tool without asking): the call runs
 	// inside the confirmation gate — the drafts-only guard is there too.
@@ -827,6 +922,25 @@ try {
 		);
 		$check( is_array( $r ) && 'under grant with ack' === $content( $pub ), 'standing grant + acknowledge_live: executed' );
 		$expect = $content( $pub );
+		$live   = $person( 'publish' );
+		$r      = $call(
+			'rest',
+			'updateGated',
+			array(
+				'id'     => $live,
+				'status' => 'draft',
+			)
+		);
+		$check( is_array( $r ) && 'draft' === $status( $live ) && isset( $r['drafts_only']['unpublished'] ), 'standing grant: unpublishing runs at once, no acknowledge_live' );
+		$r = $call(
+			'rest',
+			'updateGated',
+			array(
+				'id'      => $scheduled,
+				'content' => 'scheduled under grant',
+			)
+		);
+		$check( is_array( $r ) && 'scheduled under grant' === $content( $scheduled ) && 'future' === $status( $scheduled ), 'standing grant: editing a scheduled item runs at once, no acknowledge_live' );
 	}
 
 	// Sub-setting "refuse": the stricter, earlier behaviour.
@@ -848,15 +962,55 @@ try {
 	$check( false !== stripos( $r->get_error_message(), 'already published' ) && false === strpos( $r->get_error_message(), 'acknowledge_live' ), 'refuse: the refusal says the item is already published and offers no argument' );
 	$row = $last( 'updateItem' );
 	$check( $row && 'denied' === $row['outcome'] && Drafts_Only_Mode::CODE === $row['error_code'] && 403 === (int) $row['http_status'], 'refuse: row denied, drafts_only, 403' );
+	foreach ( $hows as $how ) {
+		$live = $person( 'publish' );
+		$r    = $call(
+			$how,
+			'updateItem',
+			array(
+				'id'     => $live,
+				'status' => 'draft',
+			)
+		);
+		$check( is_array( $r ) && 'draft' === $status( $live ) && isset( $r['drafts_only']['unpublished'] ), "refuse [$how]: unpublishing is still allowed (it only reduces what visitors see)" );
+	}
+	$soon = $person( 'future', $sched );
+	$r    = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'      => $soon,
+			'content' => 'scheduled while refuse',
+		)
+	);
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && 'by a person' === $content( $soon ) && false !== stripos( $r->get_error_message(), 'scheduled' ), 'refuse: changing a scheduled item is refused (its text would go public with no person looking)' );
 	$r = $call(
 		'rest',
 		'updateItem',
 		array(
-			'id'     => $pub,
+			'id'     => $soon,
 			'status' => 'draft',
 		)
 	);
-	$check( is_wp_error( $r ) && 'publish' === $status( $pub ), 'refuse: unpublishing a published item is refused too' );
+	$check( is_array( $r ) && 'draft' === $status( $soon ), 'refuse: cancelling a scheduled publication is allowed' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'      => $private,
+			'content' => 'private while refuse',
+		)
+	);
+	$check( is_array( $r ) && 'private while refuse' === $content( $private ), 'refuse: a private item (never public) can still be edited' );
+	$r = $call(
+		'rest',
+		'updateItem',
+		array(
+			'id'     => $draft_id,
+			'status' => 'publish',
+		)
+	);
+	$check( is_wp_error( $r ) && 'draft' === $status( $draft_id ), 'refuse: publishing a draft is refused as always' );
 	$mcp = \GoldtWebMCP\MCP\Mcp_Server::tool_definition( 'qadraft.updateItem', $defs['qadraft.updateItem'] );
 	$check( ! isset( $mcp['inputSchema']['properties']['acknowledge_live'] ), 'refuse: acknowledge_live is not listed' );
 	$r = $call(

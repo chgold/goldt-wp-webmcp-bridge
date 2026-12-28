@@ -18,10 +18,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   - a new post / page / public content type (WooCommerce products included) that a tool
  *     asks to publish, schedule or publish privately is saved as a DRAFT, and the tool result
  *     says so plainly and gives the edit link;
- *   - publishing or scheduling an existing draft is refused;
- *   - changing an item that is ALREADY PUBLISHED (WordPress has no "save as a pending
- *     revision" for a published item: an update goes live at once) depends on the sub-setting
- *     "Published items":
+ *   - publishing or scheduling an existing draft is refused (a refusal, not a warning), and so
+ *     is every other status change that puts an item in front of readers or (re-)schedules it
+ *     (private → published, scheduled → published, a new date for a scheduled item);
+ *   - UNPUBLISHING runs at once, with no warning step: published → draft / pending / private,
+ *     scheduled → draft / pending / private. Taking something off the public site is the safe
+ *     direction and what the mode is for. The result says the item is no longer public and the
+ *     activity-log row is marked;
+ *   - editing an item visitors do NOT see (draft, pending, private, scheduled) runs at once;
+ *   - ONE case waits for the agent's acknowledgement: changing an item that is publicly live
+ *     right now and stays live (WordPress has no "save as a pending revision" for a published
+ *     item: an update shows at once). It depends on the sub-setting "Published items":
  *       · "allow with acknowledgement" (default): the first call is not executed and answers
  *         409 `published_item_live` — the item is live, the change will show immediately, and
  *         the same call must be sent again with `"acknowledge_live": true`. With that argument
@@ -31,10 +38,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  *         agent can never give it) and NOT `force` (permanent delete / overwrite in many tools).
  *         A tool that needs the user's confirmation still needs it: the acknowledgement is in
  *         addition (it is part of the arguments the user confirms), never instead.
- *       · "refuse": the change is refused (403 drafts_only) — the stricter, earlier behaviour.
- *     Either way a status change that would put an item in front of more readers (private →
- *     published, scheduled → published) or re-schedule it stays a person's job, and moving an
- *     item to the trash is not touched — deleting already waits for the user's confirmation.
+ *       · "refuse": the change is refused (403 drafts_only). The stricter setting also refuses
+ *         a change to a SCHEDULED item (its text would go public at its date with no person
+ *         looking). Unpublishing stays allowed there too: it only reduces what visitors see,
+ *         it can be put back by a person in one click, and the trash — a stronger removal —
+ *         was never blocked by this mode.
+ *     Moving an item to the trash is not touched — deleting already waits for the user's
+ *     confirmation.
  *
  * Enforced in ONE place for every entrance (REST tool endpoint, MCP endpoint, WordPress
  * Abilities, in-process gateway, confirmed actions): Module_Base::run_tool() opens a guard
@@ -79,7 +89,8 @@ class Drafts_Only_Mode {
 	/**
 	 * Open guards, innermost last. Each: forced (items saved as draft), pending (creations whose
 	 * post id is not known yet), refusal (WP_Error or null), ack (the call carries
-	 * acknowledge_live), live (published items changed with the acknowledgement).
+	 * acknowledge_live), live (published items changed with the acknowledgement), unpublished
+	 * (items taken off the public site / whose scheduled publication was cancelled).
 	 *
 	 * @var array<int,array>
 	 */
@@ -207,7 +218,7 @@ class Drafts_Only_Mode {
 		if ( ! isset( $props[ self::ACK_PARAM ] ) ) {
 			$props[ self::ACK_PARAM ] = array(
 				'type'        => 'boolean',
-				'description' => 'Drafts-only mode: send true only after this call answered published_item_live and the user wants the already published item changed now (the change shows on the site immediately). Never send it on a first call.',
+				'description' => 'Drafts-only mode: needed only to change an item that is publicly live right now. Send true only after this call answered published_item_live and the user wants the live item changed now (the change shows on the site immediately). Never send it on a first call; unpublishing and editing drafts, scheduled or private items do not need it.',
 			);
 			$schema['properties']     = $props;
 		}
@@ -255,9 +266,27 @@ class Drafts_Only_Mode {
 	}
 
 	/**
+	 * Does a visitor see an item in this status right now (published, a custom public status —
+	 * and a status WordPress does not know, fail closed)? Scheduled and private items are not
+	 * public: the first is not out yet, the second is for the site's own people.
+	 *
+	 * @since 1.8.0
+	 * @param string $status Post status.
+	 * @return bool
+	 */
+	public static function is_public_status( $status ) {
+		$status = (string) $status;
+		if ( 'future' === $status || 'private' === $status || ! self::is_live_status( $status ) ) {
+			return false;
+		}
+		$object = \get_post_status_object( $status );
+		return ! $object || empty( $object->private );
+	}
+
+	/**
 	 * The message of a refusal.
 	 *
-	 * @param string $reason publish | published_item | published_item_live.
+	 * @param string $reason publish | published_item | scheduled_item | published_item_live.
 	 * @return string
 	 */
 	public static function refusal_message( $reason ) {
@@ -268,10 +297,13 @@ class Drafts_Only_Mode {
 				'"' . self::ACK_PARAM . '": true'
 			);
 		}
-		if ( 'published_item' === $reason ) {
-			return __( 'Not done: this site is in drafts-only mode for AI, and this item is already published. An AI agent cannot change published content here; a person on the site makes the change. Nothing was changed. You can prepare the new text as a new draft instead.', 'goldt-webmcp-bridge' );
+		if ( 'scheduled_item' === $reason ) {
+			return __( 'Not done: this site is in drafts-only mode for AI, and this item is scheduled for publication. An AI agent cannot change it here; a person on the site makes the change. Nothing was changed. You can move it back to draft, or prepare the new text as a new draft.', 'goldt-webmcp-bridge' );
 		}
-		return __( 'Not done: this site is in drafts-only mode for AI. An AI agent can save drafts; a person on the site publishes or schedules them. Nothing was changed.', 'goldt-webmcp-bridge' );
+		if ( 'published_item' === $reason ) {
+			return __( 'Not done: this site is in drafts-only mode for AI, and this item is already published. An AI agent cannot change published content here; a person on the site makes the change. Nothing was changed. You can prepare the new text as a new draft instead, or unpublish the item.', 'goldt-webmcp-bridge' );
+		}
+		return __( 'Not done: this site is in drafts-only mode for AI. A person on the site publishes or schedules; an AI agent saves drafts. Nothing was changed.', 'goldt-webmcp-bridge' );
 	}
 
 	/**
@@ -294,10 +326,21 @@ class Drafts_Only_Mode {
 	}
 
 	/**
+	 * The note added to the result of a tool that took an item off the public site (or cancelled
+	 * its scheduled publication). Not a warning — the call ran.
+	 *
+	 * @since 1.8.0
+	 * @return string
+	 */
+	public static function unpublished_message() {
+		return __( 'Done: this item is no longer public — visitors do not see it now, and it will not be published until a person on the site publishes it. Tell the user it was unpublished and give them the edit link.', 'goldt-webmcp-bridge' );
+	}
+
+	/**
 	 * A refusal as a WP_Error: 403 drafts_only, or 409 published_item_live (a published item,
 	 * no acknowledgement yet — the data names the argument to send).
 	 *
-	 * @param string $reason publish | published_item | published_item_live.
+	 * @param string $reason publish | published_item | scheduled_item | published_item_live.
 	 * @param array  $item   id / type of the item, when known.
 	 * @return \WP_Error
 	 */
@@ -344,11 +387,11 @@ class Drafts_Only_Mode {
 	 * @return string
 	 */
 	public static function agent_summary() {
-		$text = 'Drafts-only for AI is on: new content is saved as a draft whatever status you ask for, and publishing or scheduling is refused (403 drafts_only) — a person on the site publishes. Always tell the user the item is a draft and give the edit link.';
+		$text = 'Drafts-only for AI is on: new content is saved as a draft whatever status you ask for, and publishing or scheduling is refused (403 drafts_only) — a person on the site publishes. Always tell the user the item is a draft and give the edit link. Unpublishing (published or scheduled → draft, pending or private) and editing drafts work as usual, with no extra step.';
 		if ( self::PUBLISHED_ACK === self::published_policy() ) {
-			return $text . ' A change to an item that is ALREADY published is not held as a draft, it shows on the site at once: the first call is not executed and answers published_item_live; only if the user wants the live item changed now, send the same call again with "' . self::ACK_PARAM . '": true (any write tool accepts this argument). Never send it on a first call.';
+			return $text . ' Only one case needs an extra step: changing an item that is publicly live right now shows on the site at once, so the first call is not executed and answers published_item_live; only if the user wants the live item changed now, send the same call again with "' . self::ACK_PARAM . '": true. Never send it on a first call.';
 		}
-		return $text . ' Changes to items that are already published are refused too.';
+		return $text . ' Changes to items that are publicly live or scheduled are refused too.';
 	}
 
 	/**
@@ -368,11 +411,12 @@ class Drafts_Only_Mode {
 			\add_action( 'wp_insert_post', array( __CLASS__, 'on_post_saved' ), 1, 2 );
 		}
 		self::$frames[] = array(
-			'forced'  => array(),
-			'pending' => array(),
-			'refusal' => null,
-			'ack'     => (bool) $acknowledged,
-			'live'    => array(),
+			'forced'      => array(),
+			'pending'     => array(),
+			'refusal'     => null,
+			'ack'         => (bool) $acknowledged,
+			'live'        => array(),
+			'unpublished' => array(),
 		);
 		return true;
 	}
@@ -420,6 +464,28 @@ class Drafts_Only_Mode {
 				);
 			}
 		}
+		if ( ! empty( $frame['unpublished'] ) ) {
+			// Not a warning: the call ran. The result and the activity-log row say what happened.
+			Audit_Log::mark_drafts_only( 'unpublished' );
+			if ( is_array( $result ) ) {
+				$gone = array();
+				foreach ( $frame['unpublished'] as $item ) {
+					$gone[ (int) $item['id'] ] = array(
+						'id'          => (int) $item['id'],
+						'type'        => (string) $item['type'],
+						'from_status' => (string) $item['from'],
+						'status'      => (string) $item['to'],
+						'edit_link'   => self::edit_link( (int) $item['id'] ),
+					);
+				}
+				$note                  = isset( $result['drafts_only'] ) && is_array( $result['drafts_only'] ) ? $result['drafts_only'] : array( 'applied' => false );
+				$note['unpublished']   = array(
+					'message' => self::unpublished_message(),
+					'items'   => array_values( $gone ),
+				);
+				$result['drafts_only'] = $note;
+			}
+		}
 		if ( empty( $frame['forced'] ) ) {
 			return $result;
 		}
@@ -428,6 +494,7 @@ class Drafts_Only_Mode {
 			return $result;
 		}
 		$live  = isset( $result['drafts_only']['live_changed'] ) ? $result['drafts_only']['live_changed'] : null;
+		$gone  = isset( $result['drafts_only']['unpublished'] ) ? $result['drafts_only']['unpublished'] : null;
 		$items = array();
 		foreach ( $frame['forced'] as $item ) {
 			$items[] = array(
@@ -446,6 +513,9 @@ class Drafts_Only_Mode {
 		if ( null !== $live ) {
 			$result['drafts_only']['live_changed'] = $live;
 		}
+		if ( null !== $gone ) {
+			$result['drafts_only']['unpublished'] = $gone;
+		}
 		return $result;
 	}
 
@@ -455,7 +525,7 @@ class Drafts_Only_Mode {
 	 * @param array $data    Slashed, sanitized post data about to be saved.
 	 * @param array $postarr The array passed to wp_insert_post().
 	 * @return array
-	 * @throws Drafts_Only_Refusal When the save would publish, schedule or change a published item.
+	 * @throws Drafts_Only_Refusal When the save would publish or schedule, or change a publicly live item without the acknowledgement.
 	 */
 	public static function filter_post_data( $data, $postarr ) {
 		$i = count( self::$frames ) - 1;
@@ -496,23 +566,53 @@ class Drafts_Only_Mode {
 			return $data;
 		}
 
-		// An item that readers already see (the trash keeps its own gate).
-		if ( self::is_live_status( $old ) ) {
-			if ( 'trash' === $new ) {
-				return $data;
+		// The trash keeps its own gate (deleting waits for the user's confirmation).
+		if ( 'trash' === $new ) {
+			return $data;
+		}
+		$old_live = self::is_live_status( $old );
+
+		// 1. A status change that publishes, schedules or widens the audience (draft → published
+		// / scheduled / private, private → published, scheduled → published, published →
+		// scheduled): a person's job — refused, acknowledged or not. Narrowing to "private" from
+		// a published or scheduled item is not publishing.
+		if ( $new !== $old && self::is_live_status( $new ) && ! ( 'private' === $new && $old_live ) ) {
+			if ( ! $old_live ) {
+				// The item this very call created (already turned into a draft above) and saves
+				// again with the status it asked for: it stays a draft.
+				foreach ( self::$frames as $frame ) {
+					foreach ( $frame['forced'] as $item ) {
+						if ( (int) $item['id'] === $post_id ) {
+							$data['post_status'] = 'draft';
+							return $data;
+						}
+					}
+				}
 			}
+			self::refuse( $i, 'publish', $post_id, $type );
+		}
+		// A scheduled item keeps the date a person gave it.
+		if ( 'future' === $old && 'future' === $new && isset( $data['post_date'] ) && (string) $data['post_date'] !== (string) $before->post_date ) {
+			self::refuse( $i, 'publish', $post_id, $type );
+		}
+
+		// 2. Unpublishing (published → draft / pending / private, scheduled → the same): fewer
+		// readers, never more — it runs at once under both sub-settings, with no warning step.
+		// The result and the activity-log row say the item is no longer public.
+		if ( $new !== $old && ( self::is_public_status( $old ) || 'future' === $old ) ) {
+			self::$frames[ $i ]['unpublished'][] = array(
+				'id'   => $post_id,
+				'type' => $type,
+				'from' => $old,
+				'to'   => $new,
+			);
+			return $data;
+		}
+
+		// 3. The one critical case: an item that is publicly live right now and stays live.
+		if ( self::is_public_status( $old ) ) {
 			if ( self::PUBLISHED_REFUSE === self::published_policy() ) {
 				self::refuse( $i, 'published_item', $post_id, $type );
-			}
-			// A status change that puts it in front of more readers (private → published,
-			// scheduled → published) or schedules it: a person's job, acknowledged or not.
-			// Narrowing (published → private / draft) is a change like any other.
-			if ( $new !== $old && 'private' !== $new && self::is_live_status( $new ) ) {
-				self::refuse( $i, 'publish', $post_id, $type );
-			}
-			// A scheduled item keeps the date a person gave it.
-			if ( 'future' === $old && 'future' === $new && isset( $data['post_date'] ) && (string) $data['post_date'] !== (string) $before->post_date ) {
-				self::refuse( $i, 'publish', $post_id, $type );
 			}
 			if ( empty( self::$frames[ $i ]['ack'] ) ) {
 				self::refuse( $i, self::CODE_LIVE, $post_id, $type );
@@ -525,20 +625,14 @@ class Drafts_Only_Mode {
 			return $data;
 		}
 
-		// A draft / pending item: it may be edited, not published or scheduled.
-		if ( self::is_live_status( $new ) ) {
-			// The item this very call created (already turned into a draft above) and saves
-			// again with the status it asked for: it stays a draft.
-			foreach ( self::$frames as $frame ) {
-				foreach ( $frame['forced'] as $item ) {
-					if ( (int) $item['id'] === $post_id ) {
-						$data['post_status'] = 'draft';
-						return $data;
-					}
-				}
-			}
-			self::refuse( $i, 'publish', $post_id, $type );
+		// 4. The stricter sub-setting also keeps agents off a scheduled item: its text would go
+		// public at its date with no person looking.
+		if ( 'future' === $old && self::PUBLISHED_REFUSE === self::published_policy() ) {
+			self::refuse( $i, 'scheduled_item', $post_id, $type );
 		}
+
+		// Everything else — a draft, pending, private or scheduled item that stays out of the
+		// visitors' sight — is edited like any draft.
 		return $data;
 	}
 
@@ -546,7 +640,7 @@ class Drafts_Only_Mode {
 	 * Record the refusal on the open guard and stop the save.
 	 *
 	 * @param int    $i       Frame index.
-	 * @param string $reason  publish | published_item | published_item_live.
+	 * @param string $reason  publish | published_item | scheduled_item | published_item_live.
 	 * @param int    $post_id Post id.
 	 * @param string $type    Post type.
 	 * @return void

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goldt-webmcp-"
 "bridge\n"
-"POT-Creation-Date: 2026-12-28T15:04:42+00:00\n"
+"POT-Creation-Date: 2026-12-28T19:54:08+00:00\n"
 "Language: he_IL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -15,7 +15,7 @@ msgstr ""
 #: includes/admin/class-read-only-notice.php:189
 #: includes/class-goldtwmcp.php:702 includes/class-goldtwmcp.php:703
 #: includes/core/class-abilities-bridge.php:330
-#: includes/core/class-audit-log.php:1359
+#: includes/core/class-audit-log.php:1368
 msgid "Goldnat AI Connect"
 msgstr "Goldnat AI Connect"
 
@@ -467,7 +467,7 @@ msgstr "שם משתמש"
 #: includes/admin/class-audit-admin-pages.php:226
 #: includes/admin/class-audit-admin-pages.php:275
 #: includes/admin/class-audit-admin-pages.php:398
-#: includes/core/class-audit-log.php:1311
+#: includes/core/class-audit-log.php:1320
 msgid "AI app"
 msgstr "אפליקציית AI"
 
@@ -505,7 +505,7 @@ msgstr "מִשׁתַמֵשׁ"
 
 #: includes/admin/class-audit-admin-pages.php:275
 #: includes/admin/class-audit-admin-pages.php:400
-#: includes/core/class-audit-log.php:1303
+#: includes/core/class-audit-log.php:1312
 #: includes/user/class-confirmation-page.php:736
 msgid "Tool"
 msgstr "כלי"
@@ -517,7 +517,7 @@ msgstr "פריט"
 
 #: includes/admin/class-audit-admin-pages.php:275
 #: includes/admin/class-audit-admin-pages.php:401
-#: includes/core/class-audit-log.php:1307
+#: includes/core/class-audit-log.php:1316
 #: includes/user/class-confirmation-page.php:567
 msgid "Result"
 msgstr "תוצאה"
@@ -584,7 +584,7 @@ msgid "Duration"
 msgstr "משך"
 
 #: includes/admin/class-audit-admin-pages.php:407
-#: includes/core/class-audit-log.php:1315
+#: includes/core/class-audit-log.php:1324
 msgid "IP address"
 msgstr "כתובת IP"
 
@@ -769,7 +769,7 @@ msgstr ""
 "מאשרים רק באתר הזה."
 
 #: includes/admin/class-grant-settings.php:128
-#: includes/class-goldtwmcp.php:1074
+#: includes/class-goldtwmcp.php:1075
 msgid "Save Settings"
 msgstr "שמור הגדרות"
 
@@ -820,7 +820,7 @@ msgstr ""
 msgid "AI apps may connect directly through the MCP address."
 msgstr "אפליקציות AI יכולות להתחבר ישירות דרך כתובת ה-MCP."
 
-#: includes/admin/class-mcp-settings.php:113 includes/class-goldtwmcp.php:1067
+#: includes/admin/class-mcp-settings.php:113 includes/class-goldtwmcp.php:1068
 msgid "Note:"
 msgstr "פֶּתֶק:"
 
@@ -1342,79 +1342,90 @@ msgstr ""
 "יודע שהפריט באוויר. הדבר נרשם ביומן פעולות ה-AI. בשימוש רק כש\"טיוטות בלבד\" "
 "פועל."
 
-#: includes/class-goldtwmcp.php:1004
+#: includes/class-goldtwmcp.php:1002
+msgid ""
+"The warning is only for a change to an item visitors see right now. Taking "
+"an item off the site (back to draft, pending or private) needs no warning "
+"under either choice, and neither does editing a draft. With \"Refuse\", "
+"scheduled items cannot be changed either."
+msgstr ""
+"האזהרה היא רק לשינוי בפריט שהגולשים רואים עכשיו. הורדת פריט מהאתר (חזרה "
+"לטיוטה, להמתנה לאישור או לפרטי) לא דורשת אזהרה בשתי האפשרויות, וגם לא עריכת "
+"טיוטה. באפשרות \"לסרב\" אי אפשר לשנות גם פריטים מתוזמנים."
+
+#: includes/class-goldtwmcp.php:1005
 msgid ""
 "This setting is fixed by the GOLDTWMCP_DRAFTS_ONLY constant in wp-config.php."
 msgstr ""
 "ההגדרה הזו קבועה על ידי הקבוע GOLDTWMCP_DRAFTS_ONLY בקובץ wp-config.php."
 
-#: includes/class-goldtwmcp.php:1010
+#: includes/class-goldtwmcp.php:1011
 msgid "API Rate Limiting"
 msgstr "הגבלת קצב API"
 
-#: includes/class-goldtwmcp.php:1013
+#: includes/class-goldtwmcp.php:1014
 msgid "Rate Limit (per minute)"
 msgstr "מגבלת קצב (לדקה)"
 
-#: includes/class-goldtwmcp.php:1016
+#: includes/class-goldtwmcp.php:1017
 msgid "Maximum API requests per minute per user"
 msgstr "מקסימום בקשות API לדקה למשתמש"
 
-#: includes/class-goldtwmcp.php:1020
+#: includes/class-goldtwmcp.php:1021
 msgid "Rate Limit (per hour)"
 msgstr "מגבלת תעריף (לשעה)"
 
-#: includes/class-goldtwmcp.php:1023
+#: includes/class-goldtwmcp.php:1024
 msgid "Maximum API requests per hour per user"
 msgstr "מקסימום בקשות API לשעה למשתמש"
 
-#: includes/class-goldtwmcp.php:1028
+#: includes/class-goldtwmcp.php:1029
 msgid "Translation"
 msgstr "תרגום"
 
-#: includes/class-goldtwmcp.php:1031
+#: includes/class-goldtwmcp.php:1032
 msgid "Translation Provider"
 msgstr "ספק התרגום"
 
-#: includes/class-goldtwmcp.php:1036
+#: includes/class-goldtwmcp.php:1037
 msgid "AI Self-Translate"
 msgstr "תרגום עצמי של ה-AI"
 
-#: includes/class-goldtwmcp.php:1037
+#: includes/class-goldtwmcp.php:1038
 msgid ""
 "AI agent translates using its own built-in language abilities (no external "
 "API, no limits)"
 msgstr "סוכן ה-AI מתרגם בעזרת יכולות השפה שלו (בלי שירות חיצוני ובלי מגבלות)"
 
-#: includes/class-goldtwmcp.php:1041
+#: includes/class-goldtwmcp.php:1042
 msgid "MyMemory API"
 msgstr "MyMemory API"
 
-#: includes/class-goldtwmcp.php:1042
+#: includes/class-goldtwmcp.php:1043
 msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
 msgstr "משתמש בשירות התרגום החינמי MyMemory (מגבלה של כ-5,000 תווים ביום)"
 
-#: includes/class-goldtwmcp.php:1046
+#: includes/class-goldtwmcp.php:1047
 msgid "Disabled"
 msgstr "מושבת"
 
-#: includes/class-goldtwmcp.php:1047
+#: includes/class-goldtwmcp.php:1048
 msgid "No translation capability exposed to AI agents"
 msgstr "לא מוצעת לסוכני AI אפשרות תרגום"
 
-#: includes/class-goldtwmcp.php:1054
+#: includes/class-goldtwmcp.php:1055
 msgid "Data Management"
 msgstr "ניהול נתונים"
 
-#: includes/class-goldtwmcp.php:1057
+#: includes/class-goldtwmcp.php:1058
 msgid "Uninstall Cleanup"
 msgstr "ניקוי ההתקנה"
 
-#: includes/class-goldtwmcp.php:1062
+#: includes/class-goldtwmcp.php:1063
 msgid "Delete all plugin data when uninstalling"
 msgstr "מחיקת כל נתוני התוסף בעת הסרת ההתקנה"
 
-#: includes/class-goldtwmcp.php:1065
+#: includes/class-goldtwmcp.php:1066
 msgid ""
 "When enabled, all OAuth clients, tokens, and settings will be permanently "
 "deleted when you uninstall this plugin. Leave unchecked to preserve data for "
@@ -1423,7 +1434,7 @@ msgstr ""
 "כאשר אפשרות זו מופעלת, כל לקוחות, טוקנים והגדרות OAuth יימחקו לצמיתות לאחר "
 "הסרת התוסף. השאר את האפשרות לא מסומנת כדי לשמור נתונים להתקנה מחדש."
 
-#: includes/class-goldtwmcp.php:1067
+#: includes/class-goldtwmcp.php:1068
 msgid ""
 "Sensitive security data (OAuth tokens, refresh tokens) will always be "
 "deleted regardless of this setting."
@@ -1431,20 +1442,20 @@ msgstr ""
 "נתוני אבטחה רגישים (אסימוני OAuth ואסימוני רענון) יימחקו תמיד, בלי קשר "
 "להגדרה הזו."
 
-#: includes/class-goldtwmcp.php:1079
+#: includes/class-goldtwmcp.php:1080
 msgid "Security"
 msgstr "בִּטָחוֹן"
 
-#: includes/class-goldtwmcp.php:1081
+#: includes/class-goldtwmcp.php:1082
 msgid "Revoke All Active Tokens"
 msgstr "ביטול כל האסימונים הפעילים"
 
-#: includes/class-goldtwmcp.php:1082
+#: includes/class-goldtwmcp.php:1083
 msgid ""
 "This will immediately revoke all active access tokens and refresh tokens."
 msgstr "הפעולה תבטל מיד את כל אסימוני הגישה ואסימוני הרענון הפעילים."
 
-#: includes/class-goldtwmcp.php:1083
+#: includes/class-goldtwmcp.php:1084
 msgid ""
 "All AI agents currently connected will be disconnected. Users will need to "
 "authorize again to get new tokens."
@@ -1452,30 +1463,30 @@ msgstr ""
 "כל סוכני ה-AI המחוברים כעת ינותקו. המשתמשים יצטרכו לאשר גישה מחדש כדי לקבל "
 "אסימונים חדשים."
 
-#: includes/class-goldtwmcp.php:1086
+#: includes/class-goldtwmcp.php:1087
 msgid "Warning:"
 msgstr "אַזהָרָה:"
 
-#: includes/class-goldtwmcp.php:1086 includes/core/class-undo-registry.php:233
+#: includes/class-goldtwmcp.php:1087 includes/core/class-undo-registry.php:233
 msgid "This action cannot be undone."
 msgstr "אי אפשר לבטל את הפעולה הזו."
 
-#: includes/class-goldtwmcp.php:1089
+#: includes/class-goldtwmcp.php:1090
 msgid ""
 "Are you sure you want to revoke all active tokens? All connected AI agents "
 "will be disconnected."
 msgstr "לבטל בוודאות את כל האסימונים הפעילים? כל סוכני ה-AI המחוברים ינותקו."
 
-#: includes/class-goldtwmcp.php:1091
+#: includes/class-goldtwmcp.php:1092
 #: includes/user/views/my-tokens-revoke-all.php:30
 msgid "Revoke All Tokens"
 msgstr "ביטול כל האסימונים"
 
-#: includes/class-goldtwmcp.php:1096
+#: includes/class-goldtwmcp.php:1097
 msgid "Manage User Access"
 msgstr "ניהול גישת משתמש"
 
-#: includes/class-goldtwmcp.php:1097
+#: includes/class-goldtwmcp.php:1098
 msgid ""
 "Block specific users from accessing Goldnat AI Connect. Blocked users cannot "
 "authenticate or use existing tokens."
@@ -1483,48 +1494,48 @@ msgstr ""
 "חסום משתמשים ספציפיים מגישה ל-Goldnat AI Connect. משתמשים חסומים אינם יכולים "
 "לאמת או להשתמש באסימונים קיימים."
 
-#: includes/class-goldtwmcp.php:1102
+#: includes/class-goldtwmcp.php:1103
 msgid "Blocked Users"
 msgstr "משתמשים חסומים"
 
-#: includes/class-goldtwmcp.php:1104
+#: includes/class-goldtwmcp.php:1105
 msgid "User ID"
 msgstr "מזהה משתמש"
 
-#: includes/class-goldtwmcp.php:1104
+#: includes/class-goldtwmcp.php:1105
 msgid "Username"
 msgstr "שם משתמש"
 
-#: includes/class-goldtwmcp.php:1104
+#: includes/class-goldtwmcp.php:1105
 msgid "Email"
 msgstr "אֶלֶקטרוֹנִי"
 
-#: includes/class-goldtwmcp.php:1104
+#: includes/class-goldtwmcp.php:1105
 #: includes/user/class-confirmation-page.php:407
 msgid "Action"
 msgstr "פְּעוּלָה"
 
-#: includes/class-goldtwmcp.php:1117
+#: includes/class-goldtwmcp.php:1118
 msgid "Restore Access"
 msgstr "שחזור גישה"
 
-#: includes/class-goldtwmcp.php:1125
+#: includes/class-goldtwmcp.php:1126
 msgid "No users are currently blocked."
 msgstr "אין משתמשים חסומים כרגע."
 
-#: includes/class-goldtwmcp.php:1131
+#: includes/class-goldtwmcp.php:1132
 msgid "Block a User"
 msgstr "חסימת משתמש"
 
-#: includes/class-goldtwmcp.php:1135
+#: includes/class-goldtwmcp.php:1136
 msgid "User ID:"
 msgstr "מזהה משתמש:"
 
-#: includes/class-goldtwmcp.php:1137
+#: includes/class-goldtwmcp.php:1138
 msgid "Enter the WordPress user ID to block"
 msgstr "הזן את שם המשתמש של WordPress כדי לחסום"
 
-#: includes/class-goldtwmcp.php:1139
+#: includes/class-goldtwmcp.php:1140
 msgid "Block User"
 msgstr "חסימת משתמש"
 
@@ -1563,25 +1574,25 @@ msgstr "מנהל האתר כיבה את כלי Goldnat עבור WordPress Abilit
 msgid "Sign in to use this tool."
 msgstr "יש להתחבר כדי להשתמש בכלי הזה."
 
-#: includes/core/class-audit-log.php:1254
-#: includes/core/class-audit-log.php:1268
+#: includes/core/class-audit-log.php:1263
+#: includes/core/class-audit-log.php:1277
 msgid "Goldnat AI Connect — AI activity"
 msgstr "Goldnat AI Connect — פעילות AI"
 
-#: includes/core/class-audit-log.php:1295
+#: includes/core/class-audit-log.php:1304
 msgid "AI activity"
 msgstr "פעילות AI"
 
-#: includes/core/class-audit-log.php:1299
+#: includes/core/class-audit-log.php:1308
 msgid "Date"
 msgstr "תאריך"
 
-#: includes/core/class-audit-log.php:1319
+#: includes/core/class-audit-log.php:1328
 msgid "Arguments"
 msgstr "פרמטרים"
 
 #. translators: 1: retention days, 2: undo days
-#: includes/core/class-audit-log.php:1363
+#: includes/core/class-audit-log.php:1372
 #, php-format
 msgid ""
 "When you connect an AI assistant to this site, every action it takes on your "
@@ -1636,7 +1647,7 @@ msgid "%1$s may now run %2$s without asking you."
 msgstr "%1$s יכולה עכשיו לבצע את %2$s בלי לשאול אותך."
 
 #. translators: %s: the name of a tool argument, e.g. "acknowledge_live": true (not translated).
-#: includes/core/class-drafts-only-mode.php:267
+#: includes/core/class-drafts-only-mode.php:296
 #, php-format
 msgid ""
 "Not done yet: this item is already published, so a change to it shows on the "
@@ -1650,27 +1661,37 @@ msgstr ""
 "דבר לא שונה. אם המשתמש רוצה שהפריט שפורסם ישתנה עכשיו, יש לשלוח את אותה "
 "קריאה שוב עם %s. אחרת אפשר להכין את הטקסט החדש כטיוטה חדשה."
 
-#: includes/core/class-drafts-only-mode.php:272
+#: includes/core/class-drafts-only-mode.php:301
+msgid ""
+"Not done: this site is in drafts-only mode for AI, and this item is "
+"scheduled for publication. An AI agent cannot change it here; a person on "
+"the site makes the change. Nothing was changed. You can move it back to "
+"draft, or prepare the new text as a new draft."
+msgstr ""
+"לא בוצע: האתר במצב \"טיוטות בלבד\" ל-AI, והפריט הזה מתוזמן לפרסום. סוכן AI "
+"לא יכול לשנות אותו כאן; אדם באתר עושה את השינוי. שום דבר לא השתנה. אפשר "
+"להחזיר אותו לטיוטה, או להכין את הטקסט החדש כטיוטה חדשה."
+
+#: includes/core/class-drafts-only-mode.php:304
 msgid ""
 "Not done: this site is in drafts-only mode for AI, and this item is already "
 "published. An AI agent cannot change published content here; a person on the "
 "site makes the change. Nothing was changed. You can prepare the new text as "
-"a new draft instead."
+"a new draft instead, or unpublish the item."
 msgstr ""
 "לא בוצע: האתר במצב \"טיוטות בלבד\" ל-AI, והפריט הזה כבר פורסם. סוכן AI לא "
 "יכול לשנות כאן תוכן שפורסם; אדם באתר עושה את השינוי. שום דבר לא השתנה. אפשר "
-"להכין את הטקסט החדש כטיוטה חדשה."
+"להכין את הטקסט החדש כטיוטה חדשה, או להוריד את הפריט מהפרסום."
 
-#: includes/core/class-drafts-only-mode.php:274
+#: includes/core/class-drafts-only-mode.php:306
 msgid ""
-"Not done: this site is in drafts-only mode for AI. An AI agent can save "
-"drafts; a person on the site publishes or schedules them. Nothing was "
-"changed."
+"Not done: this site is in drafts-only mode for AI. A person on the site "
+"publishes or schedules; an AI agent saves drafts. Nothing was changed."
 msgstr ""
-"לא בוצע: האתר במצב \"טיוטות בלבד\" ל-AI. סוכן AI יכול לשמור טיוטות; אדם באתר "
-"מפרסם או מתזמן אותן. שום דבר לא השתנה."
+"לא בוצע: האתר במצב \"טיוטות בלבד\" ל-AI. אדם באתר מפרסם או מתזמן; סוכן AI "
+"שומר טיוטות. שום דבר לא השתנה."
 
-#: includes/core/class-drafts-only-mode.php:283
+#: includes/core/class-drafts-only-mode.php:315
 msgid ""
 "Saved as a DRAFT, not published: this site is in drafts-only mode for AI, so "
 "a person on the site reviews and publishes it. Tell the user it is a draft "
@@ -1681,7 +1702,7 @@ msgstr ""
 "ומפרסם. יש לומר למשתמש שזו טיוטה ולתת לו את קישור העריכה. אין לומר שזה "
 "פורסם, גם אם מופיע סטטוס אחר במקום אחר בתשובה."
 
-#: includes/core/class-drafts-only-mode.php:293
+#: includes/core/class-drafts-only-mode.php:325
 msgid ""
 "Changed on the live site: this item is published, and the change is visible "
 "to visitors now (drafts-only mode for AI; you sent the acknowledgement). "
@@ -1689,6 +1710,16 @@ msgid ""
 msgstr ""
 "שונה באתר החי: הפריט הזה מפורסם, והשינוי גלוי למבקרים כבר עכשיו (מצב "
 "\"טיוטות בלבד\" ל-AI; שלחת את האישור). יש לומר למשתמש שהפריט שפורסם שונה."
+
+#: includes/core/class-drafts-only-mode.php:336
+msgid ""
+"Done: this item is no longer public — visitors do not see it now, and it "
+"will not be published until a person on the site publishes it. Tell the user "
+"it was unpublished and give them the edit link."
+msgstr ""
+"בוצע: הפריט הזה כבר לא ציבורי — הגולשים לא רואים אותו עכשיו, והוא לא יפורסם "
+"עד שאדם באתר יפרסם אותו. יש לומר למשתמש שהפריט הורד מהפרסום ולתת לו את קישור "
+"העריכה."
 
 #: includes/core/class-undo-registry.php:221
 msgid "An e-mail or message already reached people."
