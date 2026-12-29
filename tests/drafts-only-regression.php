@@ -16,9 +16,11 @@
  * changing a publicly live item: default sub-setting = first call not executed (409
  * published_item_live, names acknowledge_live), second call with acknowledge_live = true is
  * executed and the activity-log row says so — also with the user's confirmation and under a
- * standing grant; UNPUBLISHING (published / scheduled → draft, pending, private) and editing
- * a scheduled or private item run at once with no acknowledgement, on every entrance, with
- * the user's confirmation and under a standing grant; publishing / scheduling / re-scheduling
+ * standing grant; changing the content of a SCHEDULED item needs the same acknowledgement
+ * (409 published_item_live, reason scheduled_item_live) on every entrance, with the user's
+ * confirmation and under a standing grant; UNPUBLISHING (published / scheduled → draft,
+ * pending, private) and editing a private item run at once with no acknowledgement, on every
+ * entrance, with the user's confirmation and under a standing grant; publishing / scheduling / re-scheduling
  * stays refused with the acknowledgement; sub-setting "refuse" = a live or scheduled item
  * cannot be changed, unpublishing still runs; also when the tool swallows the
  * refusal; the trash is not touched; editing a draft works; menu items are not content; read tools are not guarded;
@@ -654,16 +656,52 @@ try {
 	);
 	clean_post_cache( $scheduled );
 	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE === $r->get_error_code() && get_post( $scheduled )->post_date_gmt === $future, 'acknowledge_live does not move the date of a scheduled item' );
+	// A scheduled item goes public by itself at its date: a change to its content waits for
+	// the same acknowledgement as a change to a live item, on every entrance.
+	$sched_expect = $content( $scheduled );
+	foreach ( $hows as $how ) {
+		$r = $call(
+			$how,
+			'updateItem',
+			array(
+				'id'      => $scheduled,
+				'content' => 'scheduled edited ' . $how,
+			)
+		);
+		$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE_LIVE === $r->get_error_code() && $sched_expect === $content( $scheduled ) && 'future' === $status( $scheduled ), "scheduled [$how]: first call on a scheduled item is NOT executed (409 published_item_live), content untouched" );
+		$data = is_wp_error( $r ) ? (array) $r->get_error_data() : array();
+		$check( ! in_array( $how, array( 'rest', 'mcp' ), true ) || ( 409 === (int) ( $data['status'] ?? 0 ) && Drafts_Only_Mode::REASON_SCHEDULED_LIVE === ( $data['reason'] ?? '' ) && 'acknowledge_live' === ( $data['acknowledge']['parameter'] ?? '' ) && (int) ( $data['item']['id'] ?? 0 ) === $scheduled ), "scheduled [$how]: machine-readable: 409, reason scheduled_item_live, acknowledge.parameter, the item" );
+		$check( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), '"acknowledge_live": true' ) && false !== stripos( $r->get_error_message(), 'scheduled' ) && false !== stripos( $r->get_error_message(), 'by itself' ) && false === stripos( $r->get_error_message(), 'already published' ), "scheduled [$how]: the notice says the item is scheduled and goes public by itself, and names \"acknowledge_live\": true" );
+		$row = $last( 'updateItem' );
+		$check( $row && 'denied' === $row['outcome'] && Drafts_Only_Mode::LAYER === $row['denied_layer'] && Drafts_Only_Mode::CODE_LIVE === $row['error_code'] && 409 === (int) $row['http_status'] && 'drafts_only' === $row['via'], "scheduled [$how]: first-call row: denied, layer drafts_only, 409" );
+		$r            = $call(
+			$how,
+			'updateItem',
+			array(
+				'id'               => $scheduled,
+				'content'          => 'scheduled edited ' . $how,
+				'acknowledge_live' => true,
+			)
+		);
+		$sched_expect = 'scheduled edited ' . $how;
+		clean_post_cache( $scheduled );
+		$check( is_array( $r ) && $sched_expect === $content( $scheduled ) && 'future' === $status( $scheduled ) && get_post( $scheduled )->post_date_gmt === $future, "scheduled [$how]: second call with acknowledge_live = true is executed; still scheduled, same date" );
+		$l = is_array( $r ) ? ( $r['drafts_only']['live_changed'] ?? null ) : null;
+		$check( is_array( $l ) && true === $l['acknowledged'] && (int) ( $l['items'][0]['id'] ?? 0 ) === $scheduled && 'future' === ( $l['items'][0]['status'] ?? '' ) && false !== stripos( $l['message'], 'scheduled' ) && false === stripos( $l['message'], 'visible to visitors now' ) && false === $r['drafts_only']['applied'], "scheduled [$how]: the result says a scheduled item was changed (not 'live now')" );
+		$row = $last( 'updateItem' );
+		$check( $row && 'success' === $row['outcome'] && 'drafts_live_ack' === $row['via'] && false !== strpos( (string) $row['args_summary'], 'acknowledge_live' ), "scheduled [$how]: the row records that the agent proceeded with the acknowledgement" );
+	}
 	$r = $call(
 		'rest',
 		'updateItem',
 		array(
 			'id'      => $scheduled,
-			'content' => 'scheduled edited',
+			'content' => 'x',
+			'confirm' => true,
+			'force'   => true,
 		)
 	);
-	clean_post_cache( $scheduled );
-	$check( is_array( $r ) && 'scheduled edited' === $content( $scheduled ) && 'future' === $status( $scheduled ) && get_post( $scheduled )->post_date_gmt === $future && ! isset( $r['drafts_only'] ), 'a scheduled item (not public yet): its text is changed at once, NO acknowledgement, same date' );
+	$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE_LIVE === $r->get_error_code() && $sched_expect === $content( $scheduled ), 'scheduled: confirm: true / force: true are NOT the acknowledgement' );
 	$r = $call(
 		'rest',
 		'updateItem',
@@ -852,6 +890,23 @@ try {
 	Audit_Log::flush();
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Audit_Log::table() . " WHERE user_id = %d AND tool = 'qadraft.updateGated' AND outcome = 'success' ORDER BY log_id DESC LIMIT 1", $editor ), ARRAY_A );
 	$check( $row && 'confirmed+unpub' === $row['via'], 'row of the confirmed unpublishing: via confirmed+unpub (' . ( $row['via'] ?? '?' ) . ')' );
+	// The same for a scheduled item.
+	list( $r, $c, $waiting ) = $gated(
+		array(
+			'id'      => $scheduled,
+			'content' => 'scheduled gated no ack',
+		)
+	);
+	$res                     = is_array( $c ) ? ( $c['result'] ?? null ) : null;
+	$check( is_array( $r ) && 'pending_confirmation' === ( $r['status'] ?? '' ) && is_array( $c ) && empty( $c['ok'] ) && $sched_expect === $content( $scheduled ) && false !== strpos( wp_json_encode( $res ), Drafts_Only_Mode::CODE_LIVE ), 'scheduled: the user confirmed, no acknowledgement: still NOT executed — the user\'s confirmation does not replace it' );
+	list( $r, $c, $waiting ) = $gated(
+		array(
+			'id'               => $scheduled,
+			'content'          => 'scheduled gated with ack',
+			'acknowledge_live' => true,
+		)
+	);
+	$check( is_array( $r ) && 'pending_confirmation' === ( $r['status'] ?? '' ) && $sched_expect === $waiting && is_array( $c ) && ! empty( $c['ok'] ) && 'scheduled gated with ack' === $content( $scheduled ) && 'future' === $status( $scheduled ), 'scheduled: gated tool WITH acknowledge_live waits for the user, then runs; still scheduled' );
 
 	// A standing grant (the user let this app run the tool without asking): the call runs
 	// inside the confirmation gate — the drafts-only guard is there too.
@@ -940,7 +995,17 @@ try {
 				'content' => 'scheduled under grant',
 			)
 		);
-		$check( is_array( $r ) && 'scheduled under grant' === $content( $scheduled ) && 'future' === $status( $scheduled ), 'standing grant: editing a scheduled item runs at once, no acknowledge_live' );
+		$check( is_wp_error( $r ) && Drafts_Only_Mode::CODE_LIVE === $r->get_error_code() && 'scheduled under grant' !== $content( $scheduled ) && 'future' === $status( $scheduled ), 'standing grant, no acknowledgement: editing a scheduled item is NOT executed (published_item_live) — the guard covers a granted call' );
+		$r = $call(
+			'rest',
+			'updateGated',
+			array(
+				'id'               => $scheduled,
+				'content'          => 'scheduled under grant',
+				'acknowledge_live' => true,
+			)
+		);
+		$check( is_array( $r ) && 'scheduled under grant' === $content( $scheduled ) && 'future' === $status( $scheduled ), 'standing grant + acknowledge_live: the scheduled item is changed, still scheduled' );
 	}
 
 	// Sub-setting "refuse": the stricter, earlier behaviour.

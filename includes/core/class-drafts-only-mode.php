@@ -25,14 +25,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     scheduled → draft / pending / private. Taking something off the public site is the safe
  *     direction and what the mode is for. The result says the item is no longer public and the
  *     activity-log row is marked;
- *   - editing an item visitors do NOT see (draft, pending, private, scheduled) runs at once;
- *   - ONE case waits for the agent's acknowledgement: changing an item that is publicly live
+ *   - editing an item visitors do NOT see and that will not go public by itself (draft,
+ *     pending, private) runs at once;
+ *   - TWO cases wait for the agent's acknowledgement: changing an item that is publicly live
  *     right now and stays live (WordPress has no "save as a pending revision" for a published
- *     item: an update shows at once). It depends on the sub-setting "Published items":
+ *     item: an update shows at once), and changing an item that is SCHEDULED and stays
+ *     scheduled (it goes public by itself at its date, with no person looking — the very thing
+ *     this mode exists to prevent). It depends on the sub-setting "Published items":
  *       · "allow with acknowledgement" (default): the first call is not executed and answers
- *         409 `published_item_live` — the item is live, the change will show immediately, and
- *         the same call must be sent again with `"acknowledge_live": true`. With that argument
- *         the change is made and the activity-log row says the agent proceeded on a live item.
+ *         409 `published_item_live` (data.reason `published_item_live` or
+ *         `scheduled_item_live`) — the item is live / scheduled, the change will show
+ *         immediately / at its date, and the same call must be sent again with
+ *         `"acknowledge_live": true`. With that argument the change is made and the
+ *         activity-log row says the agent proceeded on a live or scheduled item.
  *         The name follows the `acknowledge_*` arguments of our other tools (acknowledge_risk,
  *         acknowledge_submission_data); it is NOT `confirm` (the user's own confirmation — an
  *         agent can never give it) and NOT `force` (permanent delete / overwrite in many tools).
@@ -79,9 +84,15 @@ class Drafts_Only_Mode {
 	/** The agent's "I know it is live, change it anyway" argument (accepted by every write tool). */
 	const ACK_PARAM = 'acknowledge_live';
 
-	/** Answer to a change of a published item sent without the acknowledgement. */
+	/** Answer to a change of a published or scheduled item sent without the acknowledgement. */
 	const CODE_LIVE   = 'published_item_live';
 	const STATUS_LIVE = 409;
+
+	/**
+	 * The `reason` of the same answer when the item is scheduled (not public yet, but it goes
+	 * public by itself at its date). The error code stays CODE_LIVE: one code, one rule for agents.
+	 */
+	const REASON_SCHEDULED_LIVE = 'scheduled_item_live';
 
 	/** Priority of the guard on wp_insert_post_data: after every other plugin had its say. */
 	const PRIORITY = 99999;
@@ -89,7 +100,7 @@ class Drafts_Only_Mode {
 	/**
 	 * Open guards, innermost last. Each: forced (items saved as draft), pending (creations whose
 	 * post id is not known yet), refusal (WP_Error or null), ack (the call carries
-	 * acknowledge_live), live (published items changed with the acknowledgement), unpublished
+	 * acknowledge_live), live (published or scheduled items changed with the acknowledgement), unpublished
 	 * (items taken off the public site / whose scheduled publication was cancelled).
 	 *
 	 * @var array<int,array>
@@ -218,7 +229,7 @@ class Drafts_Only_Mode {
 		if ( ! isset( $props[ self::ACK_PARAM ] ) ) {
 			$props[ self::ACK_PARAM ] = array(
 				'type'        => 'boolean',
-				'description' => 'Drafts-only mode: needed only to change an item that is publicly live right now. Send true only after this call answered published_item_live and the user wants the live item changed now (the change shows on the site immediately). Never send it on a first call; unpublishing and editing drafts, scheduled or private items do not need it.',
+				'description' => 'Drafts-only mode: needed only to change an item that is publicly live right now, or one that is scheduled for publication. Send true only after this call answered published_item_live and the user wants that item changed (a live item changes on the site immediately; a scheduled item goes public with the change at its date, by itself). Never send it on a first call; unpublishing, cancelling a schedule and editing drafts or private items do not need it.',
 			);
 			$schema['properties']     = $props;
 		}
@@ -286,10 +297,17 @@ class Drafts_Only_Mode {
 	/**
 	 * The message of a refusal.
 	 *
-	 * @param string $reason publish | published_item | scheduled_item | published_item_live.
+	 * @param string $reason publish | published_item | scheduled_item | published_item_live | scheduled_item_live.
 	 * @return string
 	 */
 	public static function refusal_message( $reason ) {
+		if ( self::REASON_SCHEDULED_LIVE === $reason ) {
+			return sprintf(
+				/* translators: %s: the name of a tool argument, e.g. "acknowledge_live": true (not translated). */
+				__( 'Not done yet: this item is scheduled for publication, so a change to it goes public by itself at its date, with no person looking — this site is in drafts-only mode for AI. Nothing was changed. If the user wants the scheduled item changed, send the same call again with %s. Otherwise move it back to draft, or prepare the new text as a new draft.', 'goldt-webmcp-bridge' ),
+				'"' . self::ACK_PARAM . '": true'
+			);
+		}
 		if ( self::CODE_LIVE === $reason ) {
 			return sprintf(
 				/* translators: %s: the name of a tool argument, e.g. "acknowledge_live": true (not translated). */
@@ -326,6 +344,17 @@ class Drafts_Only_Mode {
 	}
 
 	/**
+	 * The note added to the result of a tool that changed a scheduled item with the
+	 * acknowledgement.
+	 *
+	 * @since 1.8.0
+	 * @return string
+	 */
+	public static function scheduled_message() {
+		return __( 'Changed a scheduled item: it is not public yet, but it will be published with this change at its date, by itself (drafts-only mode for AI; you sent the acknowledgement). Tell the user the scheduled item was changed and give them the edit link.', 'goldt-webmcp-bridge' );
+	}
+
+	/**
 	 * The note added to the result of a tool that took an item off the public site (or cancelled
 	 * its scheduled publication). Not a warning — the call ran.
 	 *
@@ -337,15 +366,16 @@ class Drafts_Only_Mode {
 	}
 
 	/**
-	 * A refusal as a WP_Error: 403 drafts_only, or 409 published_item_live (a published item,
-	 * no acknowledgement yet — the data names the argument to send).
+	 * A refusal as a WP_Error: 403 drafts_only, or 409 published_item_live (a published or a
+	 * scheduled item, no acknowledgement yet — the data names the argument to send, and
+	 * `reason` says which of the two: published_item_live / scheduled_item_live).
 	 *
-	 * @param string $reason publish | published_item | scheduled_item | published_item_live.
+	 * @param string $reason publish | published_item | scheduled_item | published_item_live | scheduled_item_live.
 	 * @param array  $item   id / type of the item, when known.
 	 * @return \WP_Error
 	 */
 	public static function error( $reason, array $item = array() ) {
-		$live = self::CODE_LIVE === $reason;
+		$live = self::CODE_LIVE === $reason || self::REASON_SCHEDULED_LIVE === $reason;
 		$data = array(
 			'status' => $live ? self::STATUS_LIVE : self::STATUS,
 			'layer'  => self::LAYER,
@@ -389,7 +419,7 @@ class Drafts_Only_Mode {
 	public static function agent_summary() {
 		$text = 'Drafts-only for AI is on: new content is saved as a draft whatever status you ask for, and publishing or scheduling is refused (403 drafts_only) — a person on the site publishes. Always tell the user the item is a draft and give the edit link. Unpublishing (published or scheduled → draft, pending or private) and editing drafts work as usual, with no extra step.';
 		if ( self::PUBLISHED_ACK === self::published_policy() ) {
-			return $text . ' Only one case needs an extra step: changing an item that is publicly live right now shows on the site at once, so the first call is not executed and answers published_item_live; only if the user wants the live item changed now, send the same call again with "' . self::ACK_PARAM . '": true. Never send it on a first call.';
+			return $text . ' Two cases need an extra step: changing an item that is publicly live right now (the change shows on the site at once) and changing an item that is scheduled for publication (it goes public with the change at its date, by itself). There the first call is not executed and answers published_item_live; only if the user wants that item changed, send the same call again with "' . self::ACK_PARAM . '": true. Never send it on a first call.';
 		}
 		return $text . ' Changes to items that are publicly live or scheduled are refused too.';
 	}
@@ -442,11 +472,18 @@ class Drafts_Only_Mode {
 			return $frame['refusal'];
 		}
 		if ( ! empty( $frame['live'] ) ) {
-			// The agent went ahead on a published item: the activity-log row says so.
+			// The agent went ahead on a published or scheduled item: the activity-log row says so.
 			Audit_Log::mark_drafts_only( true );
 			if ( is_array( $result ) ) {
-				$changed = array();
+				$changed   = array();
+				$public    = false;
+				$scheduled = false;
 				foreach ( $frame['live'] as $item ) {
+					if ( 'future' === (string) $item['status'] ) {
+						$scheduled = true;
+					} else {
+						$public = true;
+					}
 					$changed[ (int) $item['id'] ] = array(
 						'id'        => (int) $item['id'],
 						'type'      => (string) $item['type'],
@@ -458,7 +495,7 @@ class Drafts_Only_Mode {
 					'applied'      => false,
 					'live_changed' => array(
 						'acknowledged' => true,
-						'message'      => self::live_message(),
+						'message'      => trim( ( $public ? self::live_message() : '' ) . ' ' . ( $scheduled ? self::scheduled_message() : '' ) ),
 						'items'        => array_values( $changed ),
 					),
 				);
@@ -525,7 +562,7 @@ class Drafts_Only_Mode {
 	 * @param array $data    Slashed, sanitized post data about to be saved.
 	 * @param array $postarr The array passed to wp_insert_post().
 	 * @return array
-	 * @throws Drafts_Only_Refusal When the save would publish or schedule, or change a publicly live item without the acknowledgement.
+	 * @throws Drafts_Only_Refusal When the save would publish or schedule, or change a publicly live or a scheduled item without the acknowledgement.
 	 */
 	public static function filter_post_data( $data, $postarr ) {
 		$i = count( self::$frames ) - 1;
@@ -625,14 +662,26 @@ class Drafts_Only_Mode {
 			return $data;
 		}
 
-		// 4. The stricter sub-setting also keeps agents off a scheduled item: its text would go
-		// public at its date with no person looking.
-		if ( 'future' === $old && self::PUBLISHED_REFUSE === self::published_policy() ) {
-			self::refuse( $i, 'scheduled_item', $post_id, $type );
+		// 4. A scheduled item that stays scheduled: its text would go public at its date with no
+		// person looking — the same gate as a live item. The stricter sub-setting refuses; the
+		// default waits for the acknowledgement.
+		if ( 'future' === $old ) {
+			if ( self::PUBLISHED_REFUSE === self::published_policy() ) {
+				self::refuse( $i, 'scheduled_item', $post_id, $type );
+			}
+			if ( empty( self::$frames[ $i ]['ack'] ) ) {
+				self::refuse( $i, self::REASON_SCHEDULED_LIVE, $post_id, $type );
+			}
+			self::$frames[ $i ]['live'][] = array(
+				'id'     => $post_id,
+				'type'   => $type,
+				'status' => $old,
+			);
+			return $data;
 		}
 
-		// Everything else — a draft, pending, private or scheduled item that stays out of the
-		// visitors' sight — is edited like any draft.
+		// Everything else — a draft, pending or private item that stays out of the visitors'
+		// sight and does not go public by itself — is edited like any draft.
 		return $data;
 	}
 
@@ -640,7 +689,7 @@ class Drafts_Only_Mode {
 	 * Record the refusal on the open guard and stop the save.
 	 *
 	 * @param int    $i       Frame index.
-	 * @param string $reason  publish | published_item | scheduled_item | published_item_live.
+	 * @param string $reason  publish | published_item | scheduled_item | published_item_live | scheduled_item_live.
 	 * @param int    $post_id Post id.
 	 * @param string $type    Post type.
 	 * @return void

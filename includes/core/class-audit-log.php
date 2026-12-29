@@ -390,12 +390,12 @@ class Audit_Log {
 	 * Drafts-only for AI changed the outcome of the open call (an item saved as a draft, or a
 	 * save refused): recorded in the row's `via` ("drafts_only", or "{how}+drafts" next to how
 	 * a confirmed call ran). When the agent took an item off the public site, the mark is
-	 * "drafts_unpub" (or "{how}+unpub"). When the agent changed a publicly live item with its
+	 * "drafts_unpub" (or "{how}+unpub"). When the agent changed a publicly live or a scheduled item with its
 	 * acknowledgement (acknowledge_live), the mark is "drafts_live_ack" (or "{how}+live_ack").
 	 * The stronger mark wins: live_ack, then unpub, then the plain mark.
 	 *
 	 * @since 1.8.0
-	 * @param bool|string $mark true = the agent proceeded on a live item; 'unpublished' = the
+	 * @param bool|string $mark true = the agent proceeded on a live or scheduled item; 'unpublished' = the
 	 *                          agent unpublished an item; false = the plain mark.
 	 * @return void
 	 */

@@ -298,7 +298,7 @@ abstract class Module_Base {
 		// guard sits on WordPress's own save path while a tool that is not `read` runs; it is
 		// opened before the confirmation gate, because a call covered by a standing grant runs
 		// inside the gate.
-		// The agent's acknowledgement for a change to an already published item
+		// The agent's acknowledgement for a change to an already published or scheduled item
 		// (acknowledge_live) becomes part of the arguments, so a pending action the user
 		// confirms is bound to it; the tool itself never receives it.
 		$ack_param    = \GoldtWebMCP\Core\Drafts_Only_Mode::ACK_PARAM;

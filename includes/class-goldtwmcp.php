@@ -995,17 +995,17 @@ class GoldtWebMCP_Plugin {
 							<p class="description"><?php esc_html_e( 'Everything an AI agent writes (posts, pages, products and other content) is saved as a draft, whatever it asks for.', 'goldt-webmcp-bridge' ); ?><br><?php esc_html_e( 'An agent cannot publish or schedule; a person on the site does that.', 'goldt-webmcp-bridge' ); ?></p>
 							<?php $goldtwmcp_published = \GoldtWebMCP\Core\Drafts_Only_Mode::published_policy(); ?>
 							<fieldset style="margin-top: 10px;">
-								<legend><strong><?php esc_html_e( 'Items that are already published', 'goldt-webmcp-bridge' ); ?></strong></legend>
+								<legend><strong><?php esc_html_e( 'Items that are already published or scheduled', 'goldt-webmcp-bridge' ); ?></strong></legend>
 								<label>
 									<input type="radio" name="ai_drafts_only_published" value="acknowledge" <?php checked( 'acknowledge', $goldtwmcp_published ); ?>>
 									<?php esc_html_e( 'Allow changes after a warning (default)', 'goldt-webmcp-bridge' ); ?>
 								</label><br>
 								<label>
 									<input type="radio" name="ai_drafts_only_published" value="refuse" <?php checked( 'refuse', $goldtwmcp_published ); ?>>
-									<?php esc_html_e( 'Refuse: an agent cannot change published content', 'goldt-webmcp-bridge' ); ?>
+									<?php esc_html_e( 'Refuse: an agent cannot change published or scheduled content', 'goldt-webmcp-bridge' ); ?>
 								</label>
-								<p class="description"><?php esc_html_e( 'WordPress cannot hold a change to a published item as a draft: it shows on the site at once. With "Allow changes after a warning" the agent is first told that the item is live and nothing is changed; the change is made only when the agent sends the same request again and states that it knows the item is live. This is written to the AI activity log. Used only while "Drafts only" is on.', 'goldt-webmcp-bridge' ); ?></p>
-								<p class="description"><?php esc_html_e( 'The warning is only for a change to an item visitors see right now. Taking an item off the site (back to draft, pending or private) needs no warning under either choice, and neither does editing a draft. With "Refuse", scheduled items cannot be changed either.', 'goldt-webmcp-bridge' ); ?></p>
+								<p class="description"><?php esc_html_e( 'WordPress cannot hold a change to a published item as a draft: it shows on the site at once. A scheduled item is not public yet, but it is published by itself at its date, so a change to it reaches visitors with no person looking. With "Allow changes after a warning" the agent is first told that the item is live or scheduled and nothing is changed; the change is made only when the agent sends the same request again and states that it knows. This is written to the AI activity log. Used only while "Drafts only" is on.', 'goldt-webmcp-bridge' ); ?></p>
+								<p class="description"><?php esc_html_e( 'The warning is only for a change to an item visitors see right now, or to an item scheduled for publication. Taking an item off the site or cancelling its schedule (back to draft, pending or private) needs no warning under either choice, and neither does editing a draft. An agent can never publish a scheduled item or move its date.', 'goldt-webmcp-bridge' ); ?></p>
 							</fieldset>
 							<?php if ( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ) : ?>
 								<p class="description"><em><?php esc_html_e( 'This setting is fixed by the GOLDTWMCP_DRAFTS_ONLY constant in wp-config.php.', 'goldt-webmcp-bridge' ); ?></em></p>
