@@ -1484,7 +1484,7 @@ msgid ""
 "deleted when you uninstall this plugin. Leave unchecked to preserve data for "
 "reinstallation."
 msgstr ""
-"כאשר אפשרות זו מופעלת, כל הלקוחות, הטוקנים והגדרות ה-OAuth יימחקו לצמיתות "
+"כאשר אפשרות זו מופעלת, כל הלקוחות, האסימונים והגדרות ה-OAuth יימחקו לצמיתות "
 "לאחר הסרת התוסף. השאירו את האפשרות לא מסומנת כדי לשמור נתונים להתקנה מחדש."
 
 #: includes/class-goldtwmcp.php:1091
