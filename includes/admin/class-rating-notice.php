@@ -285,19 +285,6 @@ class Rating_Notice {
 	}
 
 	/**
-	 * The current screen's id + parent base ('' when there is no screen).
-	 *
-	 * @return array{0:string,1:string}
-	 */
-	private static function current_screen_parts() {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen ) {
-			return array( '', '' );
-		}
-		return array( (string) $screen->id, (string) $screen->parent_base );
-	}
-
-	/**
 	 * Is the request shown on the current page (decided once per page load)?
 	 *
 	 * @return bool
@@ -305,7 +292,7 @@ class Rating_Notice {
 	private static function shows_now() {
 		static $shows = null;
 		if ( null === $shows ) {
-			list( $id, $parent ) = self::current_screen_parts();
+			list( $id, $parent ) = Read_Only_Notice::current_screen_parts();
 			$shows               = self::should_show( get_current_user_id(), $id, $parent );
 		}
 		return $shows;
