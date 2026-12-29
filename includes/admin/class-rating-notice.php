@@ -156,7 +156,7 @@ class Rating_Notice {
 			return $out;
 		}
 		$table = Audit_Log::table();
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Read-only, the plugin's own table (name from Audit_Log::table()); shown-or-not decision on the plugin's own admin screens only.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Read-only, the plugin's own table (name from Audit_Log::table(): $wpdb->prefix + a constant, no request input); shown-or-not decision on the plugin's own admin screens only.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) AS calls, MAX(log_date) AS last_call FROM ( SELECT log_date FROM {$table} WHERE outcome = %s ORDER BY log_date DESC LIMIT %d ) recent", 'success', self::MIN_CALLS ), ARRAY_A );
 		if ( is_array( $row ) ) {
 			$out['calls']     = (int) $row['calls'];
@@ -166,7 +166,7 @@ class Rating_Notice {
 			// A site from before the activation time was stored: the oldest row of the log.
 			$out['installed'] = (int) $wpdb->get_var( "SELECT log_date FROM {$table} ORDER BY log_id ASC LIMIT 1" );
 		}
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		return $out;
 	}
 

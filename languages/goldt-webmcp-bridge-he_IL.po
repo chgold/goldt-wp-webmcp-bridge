@@ -1,9 +1,9 @@
 # Translation file
 msgid ""
 msgstr ""
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goldt-webmcp-"
-"bridge\n"
-"POT-Creation-Date: 2026-12-29T04:09:17+00:00\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/core-sector-"
+"merge-180\n"
+"POT-Creation-Date: 2026-12-29T08:48:22+00:00\n"
 "Language: he_IL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -1364,42 +1364,47 @@ msgid "An agent cannot publish or schedule; a person on the site does that."
 msgstr "סוכן לא יכול לפרסם או לתזמן; אדם באתר עושה את זה."
 
 #: includes/class-goldtwmcp.php:1003
-msgid "Items that are already published"
-msgstr "פריטים שכבר פורסמו"
+msgid "Items that are already published or scheduled"
+msgstr "פריטים שכבר פורסמו או מתוזמנים לפרסום"
 
 #: includes/class-goldtwmcp.php:1006
 msgid "Allow changes after a warning (default)"
 msgstr "לאפשר שינויים אחרי אזהרה (ברירת מחדל)"
 
 #: includes/class-goldtwmcp.php:1010
-msgid "Refuse: an agent cannot change published content"
-msgstr "לסרב: סוכן לא יכול לשנות תוכן שפורסם"
+msgid "Refuse: an agent cannot change published or scheduled content"
+msgstr "לסרב: סוכן לא יכול לשנות תוכן שפורסם או שמתוזמן לפרסום"
 
 #: includes/class-goldtwmcp.php:1012
 msgid ""
 "WordPress cannot hold a change to a published item as a draft: it shows on "
-"the site at once. With \"Allow changes after a warning\" the agent is first "
-"told that the item is live and nothing is changed; the change is made only "
-"when the agent sends the same request again and states that it knows the "
-"item is live. This is written to the AI activity log. Used only while "
-"\"Drafts only\" is on."
+"the site at once. A scheduled item is not public yet, but it is published by "
+"itself at its date, so a change to it reaches visitors with no person "
+"looking. With \"Allow changes after a warning\" the agent is first told that "
+"the item is live or scheduled and nothing is changed; the change is made "
+"only when the agent sends the same request again and states that it knows. "
+"This is written to the AI activity log. Used only while \"Drafts only\" is "
+"on."
 msgstr ""
-"וורדפרס לא יכול לשמור שינוי בפריט שפורסם כטיוטה: השינוי מופיע באתר מיד. "
-"באפשרות \"לאפשר שינויים אחרי אזהרה\" הסוכן מקבל קודם הודעה שהפריט כבר באוויר "
-"ושום דבר לא משתנה; השינוי מתבצע רק כשהסוכן שולח את אותה בקשה שוב ומצהיר שהוא "
-"יודע שהפריט באוויר. הדבר נרשם ביומן פעולות ה-AI. בשימוש רק כש\"טיוטות בלבד\" "
-"פועל."
+"וורדפרס לא יכול לשמור שינוי בפריט שפורסם כטיוטה: השינוי מופיע באתר מיד. פריט "
+"מתוזמן עוד לא גלוי, אבל הוא מתפרסם מעצמו בתאריך שנקבע לו, ולכן שינוי בו מגיע "
+"לגולשים בלי שאדם בדק אותו. באפשרות \"לאפשר שינויים אחרי אזהרה\" הסוכן מקבל "
+"קודם הודעה שהפריט כבר באוויר או מתוזמן ושום דבר לא משתנה; השינוי מתבצע רק "
+"כשהסוכן שולח את אותה בקשה שוב ומצהיר שהוא יודע זאת. הדבר נרשם ביומן פעולות "
+"ה-AI. בשימוש רק כש\"טיוטות בלבד\" פועל."
 
 #: includes/class-goldtwmcp.php:1013
 msgid ""
-"The warning is only for a change to an item visitors see right now. Taking "
-"an item off the site (back to draft, pending or private) needs no warning "
-"under either choice, and neither does editing a draft. With \"Refuse\", "
-"scheduled items cannot be changed either."
+"The warning is only for a change to an item visitors see right now, or to an "
+"item scheduled for publication. Taking an item off the site or cancelling "
+"its schedule (back to draft, pending or private) needs no warning under "
+"either choice, and neither does editing a draft. An agent can never publish "
+"a scheduled item or move its date."
 msgstr ""
-"האזהרה היא רק לשינוי בפריט שהגולשים רואים עכשיו. הורדת פריט מהאתר (חזרה "
-"לטיוטה, להמתנה לאישור או לפרטי) לא דורשת אזהרה בשתי האפשרויות, וגם לא עריכת "
-"טיוטה. באפשרות \"לסרב\" אי אפשר לשנות גם פריטים מתוזמנים."
+"האזהרה היא רק לשינוי בפריט שהגולשים רואים עכשיו, או בפריט שמתוזמן לפרסום. "
+"הורדת פריט מהאתר או ביטול התזמון שלו (חזרה לטיוטה, להמתנה לאישור או לפרטי) "
+"לא דורשים אזהרה בשתי האפשרויות, וגם לא עריכת טיוטה. סוכן לעולם לא יכול לפרסם "
+"פריט מתוזמן או להזיז את התאריך שלו."
 
 #: includes/class-goldtwmcp.php:1016
 msgid ""
@@ -1723,7 +1728,22 @@ msgid "%1$s may now run %2$s without asking you."
 msgstr "%1$s יכולה עכשיו לבצע את %2$s בלי לשאול אותך."
 
 #. translators: %s: the name of a tool argument, e.g. "acknowledge_live": true (not translated).
-#: includes/core/class-drafts-only-mode.php:296
+#: includes/core/class-drafts-only-mode.php:307
+#, php-format
+msgid ""
+"Not done yet: this item is scheduled for publication, so a change to it goes "
+"public by itself at its date, with no person looking — this site is in "
+"drafts-only mode for AI. Nothing was changed. If the user wants the "
+"scheduled item changed, send the same call again with %s. Otherwise move it "
+"back to draft, or prepare the new text as a new draft."
+msgstr ""
+"עדיין לא בוצע: הפריט הזה מתוזמן לפרסום, ולכן שינוי בו יתפרסם מעצמו בתאריך "
+"שנקבע, בלי שאדם בדק אותו — האתר במצב \"טיוטות בלבד\" ל-AI. שום דבר לא שונה. "
+"אם המשתמש רוצה שהפריט המתוזמן ישתנה, יש לשלוח את אותה קריאה שוב עם %s. אחרת "
+"אפשר להחזיר אותו לטיוטה, או להכין את הטקסט החדש כטיוטה חדשה."
+
+#. translators: %s: the name of a tool argument, e.g. "acknowledge_live": true (not translated).
+#: includes/core/class-drafts-only-mode.php:314
 #, php-format
 msgid ""
 "Not done yet: this item is already published, so a change to it shows on the "
@@ -1737,7 +1757,7 @@ msgstr ""
 "דבר לא שונה. אם המשתמש רוצה שהפריט שפורסם ישתנה עכשיו, יש לשלוח את אותה "
 "קריאה שוב עם %s. אחרת אפשר להכין את הטקסט החדש כטיוטה חדשה."
 
-#: includes/core/class-drafts-only-mode.php:301
+#: includes/core/class-drafts-only-mode.php:319
 msgid ""
 "Not done: this site is in drafts-only mode for AI, and this item is "
 "scheduled for publication. An AI agent cannot change it here; a person on "
@@ -1748,7 +1768,7 @@ msgstr ""
 "לא יכול לשנות אותו כאן; אדם באתר עושה את השינוי. שום דבר לא השתנה. אפשר "
 "להחזיר אותו לטיוטה, או להכין את הטקסט החדש כטיוטה חדשה."
 
-#: includes/core/class-drafts-only-mode.php:304
+#: includes/core/class-drafts-only-mode.php:322
 msgid ""
 "Not done: this site is in drafts-only mode for AI, and this item is already "
 "published. An AI agent cannot change published content here; a person on the "
@@ -1759,7 +1779,7 @@ msgstr ""
 "יכול לשנות כאן תוכן שפורסם; אדם באתר עושה את השינוי. שום דבר לא השתנה. אפשר "
 "להכין את הטקסט החדש כטיוטה חדשה, או להוריד את הפריט מהפרסום."
 
-#: includes/core/class-drafts-only-mode.php:306
+#: includes/core/class-drafts-only-mode.php:324
 msgid ""
 "Not done: this site is in drafts-only mode for AI. A person on the site "
 "publishes or schedules; an AI agent saves drafts. Nothing was changed."
@@ -1767,7 +1787,7 @@ msgstr ""
 "לא בוצע: האתר במצב \"טיוטות בלבד\" ל-AI. אדם באתר מפרסם או מתזמן; סוכן AI "
 "שומר טיוטות. שום דבר לא השתנה."
 
-#: includes/core/class-drafts-only-mode.php:315
+#: includes/core/class-drafts-only-mode.php:333
 msgid ""
 "Saved as a DRAFT, not published: this site is in drafts-only mode for AI, so "
 "a person on the site reviews and publishes it. Tell the user it is a draft "
@@ -1778,7 +1798,7 @@ msgstr ""
 "ומפרסם. יש לומר למשתמש שזו טיוטה ולתת לו את קישור העריכה. אין לומר שזה "
 "פורסם, גם אם מופיע סטטוס אחר במקום אחר בתשובה."
 
-#: includes/core/class-drafts-only-mode.php:325
+#: includes/core/class-drafts-only-mode.php:343
 msgid ""
 "Changed on the live site: this item is published, and the change is visible "
 "to visitors now (drafts-only mode for AI; you sent the acknowledgement). "
@@ -1787,7 +1807,18 @@ msgstr ""
 "שונה באתר החי: הפריט הזה מפורסם, והשינוי גלוי למבקרים כבר עכשיו (מצב "
 "\"טיוטות בלבד\" ל-AI; שלחת את האישור). יש לומר למשתמש שהפריט שפורסם שונה."
 
-#: includes/core/class-drafts-only-mode.php:336
+#: includes/core/class-drafts-only-mode.php:354
+msgid ""
+"Changed a scheduled item: it is not public yet, but it will be published "
+"with this change at its date, by itself (drafts-only mode for AI; you sent "
+"the acknowledgement). Tell the user the scheduled item was changed and give "
+"them the edit link."
+msgstr ""
+"פריט מתוזמן שונה: הוא עוד לא גלוי לגולשים, אבל יתפרסם מעצמו עם השינוי הזה "
+"בתאריך שנקבע לו (מצב \"טיוטות בלבד\" ל-AI; שלחת את האישור). יש לומר למשתמש "
+"שהפריט המתוזמן שונה ולתת לו את קישור העריכה."
+
+#: includes/core/class-drafts-only-mode.php:365
 msgid ""
 "Done: this item is no longer public — visitors do not see it now, and it "
 "will not be published until a person on the site publishes it. Tell the user "
@@ -2697,44 +2728,3 @@ msgstr "סוכן ה-AI שמשתמש בו ינותק מיד ויצטרך לאשר
 #: includes/user/views/my-tokens-revoke.php:71
 msgid "Yes, revoke this token"
 msgstr "כן, לבטל את האסימון"
-
-#~ msgid "WordPress Abilities"
-#~ msgstr "WordPress Abilities"
-
-#~ msgid ""
-#~ "Offer these tools as WordPress Abilities (group \"Goldnat AI Connect\"), "
-#~ "so the WordPress MCP Adapter and other AI features of WordPress can use "
-#~ "them."
-#~ msgstr ""
-#~ "להציע את הכלים האלה כ-WordPress Abilities (קבוצה \"Goldnat AI Connect\"), "
-#~ "כדי ש-WordPress MCP Adapter ויכולות AI אחרות של WordPress יוכלו להשתמש "
-#~ "בהם."
-
-#~ msgid ""
-#~ "Each tool runs as the signed-in user, with the same permissions, limits "
-#~ "and activity log as above. Actions that delete things or move money still "
-#~ "wait for the user's own approval on this site."
-#~ msgstr ""
-#~ "כל כלי פועל בשם המשתמש המחובר, עם אותן הרשאות, מגבלות ויומן פעילות כמו "
-#~ "למעלה. פעולות שמוחקות דברים או מעבירות כסף עדיין מחכות לאישור של המשתמש "
-#~ "עצמו באתר הזה."
-
-#~ msgid "Your site's MCP address"
-#~ msgstr "כתובת ה-MCP של האתר"
-
-#~ msgid ""
-#~ "In Claude: Settings › Connectors › Add custom connector (in ChatGPT or "
-#~ "another MCP app: add an MCP server / connector)."
-#~ msgstr ""
-#~ "ב-Claude: Settings › Connectors › Add custom connector (ב-ChatGPT או "
-#~ "באפליקציית MCP אחרת: להוסיף שרת MCP / מחבר)."
-
-#~ msgid "Paste the address above and save."
-#~ msgstr "להדביק את הכתובת שלמעלה ולשמור."
-
-#~ msgid ""
-#~ "Click Connect: this site opens, you sign in and approve. The app then "
-#~ "works with your own account's permissions."
-#~ msgstr ""
-#~ "ללחוץ על Connect: האתר הזה נפתח, מתחברים ומאשרים. מעכשיו האפליקציה עובדת "
-#~ "עם ההרשאות של החשבון שלכם."
