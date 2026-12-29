@@ -884,7 +884,8 @@ class Confirmation {
 		 * cannot open wp-admin (a shop customer): its own page on this site, which must do
 		 * what the confirm page does — the user's own signed-in browser session (never a
 		 * Bearer token), a nonce, POST, the action's owner only — and then call
-		 * Confirmation::confirm() / reject(). An address on another host is ignored.
+		 * Confirmation::confirm() / reject() (which refuse anything but that session). An
+		 * address that is not on this site's own scheme, host and port is ignored.
 		 *
 		 * @since 1.7.0 (unreleased, after 1.7.0)
 		 * @param string $url     The confirm page in wp-admin.
@@ -892,10 +893,41 @@ class Confirmation {
 		 * @param int    $user_id Owner of the action.
 		 * @param string $tool    Full tool name.
 		 */
-		$own  = (string) apply_filters( 'goldtwmcp_confirm_url', $url, (string) $id, (int) $user_id, (string) $tool );
-		$host = strtolower( (string) \wp_parse_url( $own, PHP_URL_HOST ) );
-		$ok   = '' !== $host && in_array( $host, array( strtolower( (string) \wp_parse_url( \home_url(), PHP_URL_HOST ) ), strtolower( (string) \wp_parse_url( \admin_url(), PHP_URL_HOST ) ) ), true ) && in_array( strtolower( (string) \wp_parse_url( $own, PHP_URL_SCHEME ) ), array( 'http', 'https' ), true );
-		return $ok ? \esc_url_raw( $own ) : $url;
+		$own = apply_filters( 'goldtwmcp_confirm_url', $url, (string) $id, (int) $user_id, (string) $tool );
+		return is_string( $own ) && self::same_origin_as_home( $own ) ? \esc_url_raw( $own ) : $url;
+	}
+
+	/**
+	 * Is this address on this site — the same scheme, host AND port as the site's home URL?
+	 *
+	 * The comparison is made on normalised values (lower case, the scheme's default port
+	 * filled in). An address with a user name, a backslash, white space or a control
+	 * character is refused: browsers and PHP do not read those the same way.
+	 *
+	 * @since 1.7.1
+	 * @param string $url Address to check.
+	 * @return bool
+	 */
+	public static function same_origin_as_home( $url ) {
+		$url = (string) $url;
+		if ( '' === $url || preg_match( '/[\\\\\s\x00-\x1f\x7f]/', $url ) ) {
+			return false;
+		}
+		$origin = static function ( $address ) {
+			$p = \wp_parse_url( $address );
+			if ( ! is_array( $p ) || empty( $p['scheme'] ) || empty( $p['host'] ) || isset( $p['user'] ) || isset( $p['pass'] ) ) {
+				return null;
+			}
+			$scheme = strtolower( (string) $p['scheme'] );
+			if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
+				return null;
+			}
+			$port = isset( $p['port'] ) ? (int) $p['port'] : ( 'https' === $scheme ? 443 : 80 );
+			return $scheme . '://' . rtrim( strtolower( (string) $p['host'] ), '.' ) . ':' . $port;
+		};
+		$home   = $origin( \home_url( '/' ) );
+		$own    = $origin( $url );
+		return null !== $home && null !== $own && $home === $own;
 	}
 
 	// --------------------------------------------------------- user decisions.
