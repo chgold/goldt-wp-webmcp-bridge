@@ -27,6 +27,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  *                  user_{id}@inprocess[:{bucket}]
  *   read_only      (1.6.0) the site is in read-only mode for AI and the tool is not `read`:
  *                  status 403, error.code ai_read_only (Read_Only_Mode). Nothing was executed.
+ *   abilities_read_only  the call came through the WordPress Abilities registry (context
+ *                  channel "abilities" — another plugin's MCP server or AI feature, no token
+ *                  of ours), the site offers only read tools there (Abilities_Bridge::read_only(),
+ *                  the default) and the tool is not `read`: status 403, error.code
+ *                  abilities_read_only. Nothing was executed.
  *   confirmation   (1.2.13) the tool needs the user's own confirmation: status 202,
  *                  error.code confirmation_required, `confirmation` = confirm_url,
  *                  confirmation_id, preview, expires_at. Nothing was executed.
@@ -150,7 +155,7 @@ class Tool_Gateway {
 		if ( null !== $layer ) {
 			$status = 'not_found' === $layer ? 404 : 403;
 			$out    = $this->deny( $tool, $layer, $status );
-			Audit_Log::record_denied( $tool, $args, (string) $out['error']['code'], $status, $layer );
+			Audit_Log::record_denied( $tool, $args, (string) $out['error']['code'], (int) $out['status'], $layer );
 			return $this->finish( $tool, $context, $user_id, $out );
 		}
 
@@ -272,6 +277,14 @@ class Tool_Gateway {
 		if ( Read_Only_Mode::blocks( array( 'required_scope' => $def['required_scope'] ) ) ) {
 			return Read_Only_Mode::LAYER;
 		}
+		// A call through the WordPress Abilities registry carries no token of ours (no scopes, no
+		// approved-apps list, no consent screen): by default only read tools run there. The same
+		// read / write classification as the scopes and Read-only for AI (Read_Only_Mode::is_write).
+		if ( Abilities_Bridge::CHANNEL === (string) ( $context['channel'] ?? '' )
+			&& Abilities_Bridge::read_only()
+			&& Read_Only_Mode::is_write( array( 'required_scope' => $def['required_scope'] ) ) ) {
+			return Abilities_Bridge::LAYER;
+		}
 		return null;
 	}
 
@@ -336,6 +349,18 @@ class Tool_Gateway {
 				'error'        => array(
 					'code'    => Read_Only_Mode::CODE,
 					'message' => Read_Only_Mode::message(),
+				),
+				'denied_layer' => $layer,
+			);
+		}
+		if ( Abilities_Bridge::LAYER === $layer ) {
+			return array(
+				'success'      => false,
+				'status'       => Abilities_Bridge::STATUS,
+				'tool'         => $tool,
+				'error'        => array(
+					'code'    => Abilities_Bridge::CODE,
+					'message' => Abilities_Bridge::read_only_message(),
 				),
 				'denied_layer' => $layer,
 			);

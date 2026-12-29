@@ -38,6 +38,7 @@ namespace {
 			$this->data    = $data;
 		}
 	}
+	require dirname( __DIR__, 2 ) . '/includes/core/class-read-only-mode.php';
 	require dirname( __DIR__, 2 ) . '/includes/core/class-tool-gateway.php';
 	require dirname( __DIR__, 2 ) . '/includes/core/class-abilities-bridge.php';
 }
@@ -65,6 +66,15 @@ namespace GoldtWebMCPTests {
 	$check( false === Abilities_Bridge::enabled(), 'switch off is read' );
 	unset( $GLOBALS['stub_options'][ Abilities_Bridge::OPT_ENABLED ] );
 	$check( true === Abilities_Bridge::enabled(), 'default on' );
+
+	// Read tools only by default (no stored setting), "all" only when stored exactly so.
+	$check( Abilities_Bridge::MODE_READ === Abilities_Bridge::mode() && Abilities_Bridge::read_only(), 'mode: read_only when nothing is stored' );
+	$check( Abilities_Bridge::offers( array( 'required_scope' => 'read' ) ) && ! Abilities_Bridge::offers( array( 'required_scope' => 'write' ) ) && ! Abilities_Bridge::offers( array() ), 'read_only: only a read tool is offered (undeclared scope = write)' );
+	$GLOBALS['stub_options'][ Abilities_Bridge::OPT_MODE ] = 'ALL';
+	$check( Abilities_Bridge::MODE_READ === Abilities_Bridge::mode(), 'mode: an unknown stored value is read_only' );
+	$GLOBALS['stub_options'][ Abilities_Bridge::OPT_MODE ] = 'all';
+	$check( Abilities_Bridge::MODE_ALL === Abilities_Bridge::mode() && Abilities_Bridge::offers( array( 'required_scope' => 'delete' ) ), 'mode: "all" offers every tool' );
+	unset( $GLOBALS['stub_options'][ Abilities_Bridge::OPT_MODE ] );
 
 	$check( 'goldnat/wordpress-get-post' === Abilities_Bridge::ability_name( 'wordpress.getPost' ), 'name: wordpress.getPost' );
 	$check( 'goldnat/wordpress-admin-list-plugins' === Abilities_Bridge::ability_name( 'wordpress_admin.listPlugins' ), 'name: wordpress_admin.listPlugins' );

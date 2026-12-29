@@ -387,6 +387,46 @@ class Audit_Log {
 	}
 
 	/**
+	 * Drafts-only for AI changed the outcome of the open call (an item saved as a draft, or a
+	 * save refused): recorded in the row's `via` ("drafts_only", or "{how}+drafts" next to how
+	 * a confirmed call ran). When the agent took an item off the public site, the mark is
+	 * "drafts_unpub" (or "{how}+unpub"). When the agent changed a publicly live item with its
+	 * acknowledgement (acknowledge_live), the mark is "drafts_live_ack" (or "{how}+live_ack").
+	 * The stronger mark wins: live_ack, then unpub, then the plain mark.
+	 *
+	 * @since 1.8.0
+	 * @param bool|string $mark true = the agent proceeded on a live item; 'unpublished' = the
+	 *                          agent unpublished an item; false = the plain mark.
+	 * @return void
+	 */
+	public static function mark_drafts_only( $mark = false ) {
+		if ( empty( self::$stack ) ) {
+			return;
+		}
+		$k   = count( self::$stack ) - 1;
+		$via = (string) ( self::$stack[ $k ]['via'] ?? '' );
+		if ( false !== strpos( $via, 'live_ack' ) ) {
+			return;
+		}
+		$how = in_array( $via, array( 'drafts_only', 'drafts_unpub' ), true ) ? '' : (string) preg_replace( '/\+(drafts|unpub)$/', '', $via );
+		if ( true === $mark ) {
+			self::$stack[ $k ]['via'] = '' === $how ? 'drafts_live_ack' : substr( $how, 0, 11 ) . '+live_ack';
+			return;
+		}
+		if ( false !== strpos( $via, 'unpub' ) ) {
+			return;
+		}
+		if ( 'unpublished' === $mark ) {
+			self::$stack[ $k ]['via'] = '' === $how ? 'drafts_unpub' : substr( $how, 0, 14 ) . '+unpub';
+			return;
+		}
+		if ( false !== strpos( $via, 'drafts' ) ) {
+			return;
+		}
+		self::$stack[ $k ]['via'] = '' === $via ? 'drafts_only' : substr( $via, 0, 13 ) . '+drafts';
+	}
+
+	/**
 	 * Confirmation-flow events → how a gated call ran.
 	 *
 	 * @param string $event   Event.
@@ -630,6 +670,9 @@ class Audit_Log {
 			$code   = (string) $result->get_error_code();
 			if ( 'confirmation_rejected' === $code ) {
 				return array( 'rejected', $status, $code, 'confirmation' );
+			}
+			if ( Drafts_Only_Mode::CODE === $code || Drafts_Only_Mode::CODE_LIVE === $code ) {
+				return array( 'denied', $status, $code, Drafts_Only_Mode::LAYER );
 			}
 			if ( in_array( $status, array( 401, 403 ), true ) || in_array( $code, array( 'insufficient_scope', 'insufficient_capability', 'forbidden', 'access_denied', 'rest_forbidden' ), true ) ) {
 				return array( 'denied', $status, $code, 'content:' . $status );

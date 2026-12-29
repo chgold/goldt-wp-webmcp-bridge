@@ -38,6 +38,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  * so older WordPress versions load the plugin as before. Admin switch on
  * "Connect AI apps" (option goldtwmcp_abilities_enabled, default on).
  *
+ * Read tools only, by default (option goldtwmcp_abilities_mode: read_only | all):
+ * whoever runs an Ability — the MCP server of another plugin, an AI feature of WordPress, the
+ * Abilities REST route — comes WITHOUT a token of ours, so the connection's scopes, the
+ * approved-apps list and our consent screen never saw that caller. Our own entrances (the REST
+ * tool endpoint and the MCP endpoint) do not pass through here: they call
+ * Tools_Endpoint::dispatch() with a Bearer token, and the token's scopes decide. So every
+ * execution that reaches this class "came through another plugin", and in read_only mode
+ *   - a tool that is not `read` (Read_Only_Mode::is_write — the classification the scopes use)
+ *     is not registered as an Ability at all (absent from every listing), and
+ *   - the gateway refuses it anyway (layer abilities_read_only, 403) if it is reached —
+ *     a direct call of the execute callback, or the mode changed during the request.
+ * Refusals at the permission step are written to the AI activity log (channel "abilities")
+ * when they belong to an execution attempt, never when a consumer only lists abilities.
+ *
  * @since 1.4.0
  */
 class Abilities_Bridge {
@@ -51,6 +65,46 @@ class Abilities_Bridge {
 	/** Audit channel + in-process caller name of an Ability call. */
 	const CHANNEL = 'abilities';
 	const CALLER  = 'wp-abilities';
+
+	/** Option: which tools other plugins get through WordPress Abilities ('read_only', default | 'all'). */
+	const OPT_MODE      = 'goldtwmcp_abilities_mode';
+	const MODE_READ     = 'read_only';
+	const MODE_ALL      = 'all';
+	const OPT_CHOSEN    = 'goldtwmcp_abilities_mode_chosen';
+	const OPT_ORIGIN    = 'goldtwmcp_abilities_guard_origin';
+	const ORIGIN_FRESH  = 'fresh';
+	const ORIGIN_UPDATE = 'upgrade';
+
+	/** Refusal of a write tool in read_only mode. */
+	const CODE   = 'abilities_read_only';
+	const LAYER  = 'abilities_read_only';
+	const STATUS = 403;
+
+	/** Route of the Abilities REST "run" controller (group 1 = ability name). */
+	const REST_RUN_PATTERN = '#^/wp-abilities/v1/abilities/([a-zA-Z0-9\-/]+?)/run$#';
+
+	/**
+	 * Abilities WordPress reported as invoked (wp_ability_invoked, WordPress 7.1+) and whose
+	 * permission callback has not run yet: ability name => true.
+	 *
+	 * @var array<string,bool>
+	 */
+	private static $invoked = array();
+
+	/**
+	 * Ability the current REST request asks to run ('' = none).
+	 *
+	 * @var string
+	 */
+	private static $rest_run = '';
+
+	/**
+	 * Refusals already written in this request (tool + arguments + user), so one attempt is one row
+	 * although WordPress may ask the permission callback again (the REST "Allow" header).
+	 *
+	 * @var array<string,bool>
+	 */
+	private static $logged = array();
 
 	/** JSON Schema types the WordPress validator accepts. */
 	const WP_TYPES = array( 'array', 'object', 'string', 'number', 'integer', 'boolean', 'null' );
@@ -146,6 +200,108 @@ class Abilities_Bridge {
 	}
 
 	/**
+	 * Which tools do other plugins get through WordPress Abilities: 'read_only' (default — also
+	 * for a site that never saved the setting, so an update is read-only too) or 'all'.
+	 *
+	 * @since 1.8.0
+	 * @return string
+	 */
+	public static function mode() {
+		$mode = self::MODE_ALL === (string) \get_option( self::OPT_MODE, self::MODE_READ ) ? self::MODE_ALL : self::MODE_READ;
+		/**
+		 * Filter: the tools other plugins get through WordPress Abilities ('read_only' | 'all').
+		 * Any other value means 'read_only'.
+		 *
+		 * @since 1.8.0
+		 * @param string $mode Option value.
+		 */
+		$mode = \apply_filters( 'goldtwmcp_abilities_mode', $mode );
+		return self::MODE_ALL === $mode ? self::MODE_ALL : self::MODE_READ;
+	}
+
+	/**
+	 * Are only read tools offered through WordPress Abilities?
+	 *
+	 * @since 1.8.0
+	 * @return bool
+	 */
+	public static function read_only() {
+		return self::MODE_READ === self::mode();
+	}
+
+	/**
+	 * Is the mode decided by code (the filter), so the admin screen cannot change it?
+	 *
+	 * @since 1.8.0
+	 * @return bool
+	 */
+	public static function mode_decided_elsewhere() {
+		return (bool) \has_filter( 'goldtwmcp_abilities_mode' );
+	}
+
+	/**
+	 * Save the administrator's own choice (the "Connect AI apps (MCP)" page only — never reachable
+	 * from a tool).
+	 *
+	 * @since 1.8.0
+	 * @param string $choice 'off' | 'read_only' | 'all'.
+	 * @return void
+	 */
+	public static function save_admin_choice( $choice ) {
+		$choice = (string) $choice;
+		\update_option( self::OPT_ENABLED, 'off' === $choice ? '0' : '1' );
+		if ( 'off' !== $choice ) {
+			\update_option( self::OPT_MODE, self::MODE_ALL === $choice ? self::MODE_ALL : self::MODE_READ );
+		}
+		\update_option( self::OPT_CHOSEN, '1' );
+	}
+
+	/**
+	 * Activation: remember whether this site starts with the read-only default (a new install)
+	 * or had the plugin before it (an update — the administrator gets a one-time notice).
+	 *
+	 * @since 1.8.0
+	 * @param bool $fresh True when the site never had the plugin.
+	 * @return void
+	 */
+	public static function on_activate( $fresh ) {
+		\add_option( self::OPT_ORIGIN, $fresh ? self::ORIGIN_FRESH : self::ORIGIN_UPDATE );
+	}
+
+	/**
+	 * Update from a version that offered every tool as an Ability: the mode is not stored, so it
+	 * is read_only from now on (the safer default); the origin marker lets the notice explain it.
+	 *
+	 * @since 1.8.0
+	 * @return void
+	 */
+	public static function on_upgrade() {
+		\add_option( self::OPT_ORIGIN, self::ORIGIN_UPDATE );
+	}
+
+	/**
+	 * Did this site have the plugin before the read-only default (so the default changed what
+	 * other plugins can run)? A site without the marker never went through an activation of a
+	 * version that has it: it is an updated site.
+	 *
+	 * @since 1.8.0
+	 * @return bool
+	 */
+	public static function changed_by_update() {
+		return self::ORIGIN_FRESH !== (string) \get_option( self::OPT_ORIGIN, self::ORIGIN_UPDATE );
+	}
+
+	/**
+	 * The refusal an agent — and through it the site owner — reads.
+	 *
+	 * @since 1.8.0
+	 * @return string
+	 */
+	public static function read_only_message() {
+		return __( 'Not executed: this site offers only tools that read to other plugins through WordPress Abilities, and this tool changes something. Nothing was changed. To allow it, a site administrator can open Goldnat AI Connect > Connect AI apps (MCP) > "Tools through other plugins (WordPress Abilities)" and choose "All tools". Connections made through Goldnat AI Connect itself are not affected by this setting.', 'goldt-webmcp-bridge' );
+	}
+
+	/**
 	 * Hooks (nothing at all without the Abilities API or with the switch off).
 	 *
 	 * @return void
@@ -161,6 +317,21 @@ class Abilities_Bridge {
 		add_action( 'goldtwmcp_module_registered', array( $this, 'sync' ), 10, 0 );
 		add_action( 'init', array( $this, 'sync' ), PHP_INT_MAX, 0 );
 		add_action( 'wp_loaded', array( $this, 'sync' ), 21, 0 );
+		// Telling an execution attempt from a listing probe (see is_execution_attempt()).
+		add_action( 'wp_ability_invoked', array( __CLASS__, 'on_ability_invoked' ), 10, 1 );
+		add_filter( 'rest_request_before_callbacks', array( $this, 'on_rest_request' ), 10, 3 );
+	}
+
+	/**
+	 * Should this tool be registered as an Ability? In read_only mode a tool that changes
+	 * something is left out, so no consumer lists it as something it could run.
+	 *
+	 * @since 1.8.0
+	 * @param array $def Registry entry (required_scope).
+	 * @return bool
+	 */
+	public static function offers( array $def ) {
+		return ! ( self::read_only() && Read_Only_Mode::is_write( array( 'required_scope' => $def['required_scope'] ?? 'write' ) ) );
 	}
 
 	/**
@@ -207,19 +378,23 @@ class Abilities_Bridge {
 	}
 
 	/**
-	 * Register the Abilities that are missing for these tools (never one twice).
+	 * Register the Abilities that are missing for these tools (never one twice, never one the
+	 * read-only default hides).
 	 *
 	 * Every Ability gets the same arguments (ability_args()): the permission callback and the
 	 * execute callback of the shared gateway — a tool added late is gated exactly like one
 	 * added at the start.
 	 *
-	 * @since 1.7.0 (unreleased, after 1.7.0)
+	 * @since 1.8.0
 	 * @param array<string,array> $tools Full tool name => get_all_tools() entry.
 	 * @return int How many were added.
 	 */
 	private function add_missing( array $tools ) {
 		$added = 0;
 		foreach ( $tools as $tool => $def ) {
+			if ( ! self::offers( (array) $def ) ) {
+				continue; // Read tools only (the default): a write tool is no Ability at all.
+			}
 			$name = self::ability_name( (string) $tool );
 			if ( '' === $name || isset( $this->map[ $name ] ) ) {
 				continue; // Not representable, or two tools map to one name: the first one wins (as in the registry).
@@ -241,7 +416,7 @@ class Abilities_Bridge {
 	 * wp_abilities_api_init action runs; afterwards the same registry is used directly
 	 * (wp_register_ability() itself only checks the moment and calls this method).
 	 *
-	 * @since 1.7.0 (unreleased, after 1.7.0)
+	 * @since 1.8.0
 	 * @param string $name Ability name.
 	 * @param array  $args wp_register_ability() arguments.
 	 * @return object|null The Ability, or null.
@@ -269,7 +444,7 @@ class Abilities_Bridge {
 	 * a late tool is an Ability from the moment it exists. Does nothing until the registry
 	 * was opened (register_abilities() then takes everything), and never opens it itself.
 	 *
-	 * @since 1.7.0 (unreleased, after 1.7.0)
+	 * @since 1.8.0
 	 * @param string $only Full name of the one tool that was just registered ('' = look at all).
 	 * @return int How many Abilities were added.
 	 */
@@ -395,7 +570,8 @@ class Abilities_Bridge {
 			'label'               => Mcp_Server::title_of( $tool ),
 			'description'         => $description,
 			'category'            => self::CATEGORY,
-			'input_schema'        => self::input_schema( isset( $def['input_schema'] ) && is_array( $def['input_schema'] ) ? $def['input_schema'] : array(), null !== $conf ),
+			// Drafts-only for AI: the optional acknowledge_live argument, while it is in use.
+			'input_schema'        => self::input_schema( Drafts_Only_Mode::listed_schema( isset( $def['input_schema'] ) && is_array( $def['input_schema'] ) ? $def['input_schema'] : array(), $def ), null !== $conf ),
 			'output_schema'       => array(
 				'type'        => 'object',
 				'description' => 'The tool result: the same JSON the Goldnat tool endpoint returns for this tool.',
@@ -403,9 +579,10 @@ class Abilities_Bridge {
 			'execute_callback'    => function ( $input = null ) use ( $tool ) {
 				return $this->execute( $tool, $input );
 			},
-			'permission_callback' => function () use ( $tool ) {
-				// The Abilities API passes the prepared input; the access decision does not depend on it.
-				return $this->permission( $tool );
+			'permission_callback' => function ( $input = null ) use ( $tool ) {
+				// The Abilities API passes the prepared input; the access decision does not depend
+				// on it — it only goes into the activity-log row of a refused attempt.
+				return $this->permission( $tool, $input );
 			},
 			'meta'                => $meta,
 		);
@@ -501,32 +678,232 @@ class Abilities_Bridge {
 
 	/**
 	 * Permission callback: a signed-in user (as our REST tool endpoint requires) + the
-	 * gateway's access layers for this tool. No rate count, no audit row (the Abilities API
-	 * also asks this when it only lists abilities).
+	 * gateway's access layers for this tool. No rate count.
 	 *
-	 * @param string $tool Full tool name.
+	 * The Abilities API also asks this when a consumer only lists abilities, so a refusal is
+	 * written to the activity log only when it belongs to an execution attempt
+	 * (is_execution_attempt()); a refusal for a visitor who is not signed in is never stored
+	 * (anyone could fill the table — the same rule as our own endpoints).
+	 *
+	 * @param string $tool  Full tool name.
+	 * @param mixed  $input Prepared input (only for the activity-log row of a refusal).
 	 * @return bool|\WP_Error
 	 */
-	public function permission( $tool ) {
+	public function permission( $tool, $input = null ) {
+		$tool   = (string) $tool;
+		$denial = $this->denial( $tool );
+		if ( null === $denial ) {
+			unset( self::$invoked[ self::ability_name( $tool ) ] );
+			return true;
+		}
+		if ( \is_user_logged_in() && self::is_execution_attempt( self::ability_name( $tool ) ) ) {
+			$this->log_refusal( $tool, $input, $denial['error'], $denial['layer'] );
+		}
+		return $denial['error'];
+	}
+
+	/**
+	 * Why the current user may not run $tool as an Ability, or null.
+	 *
+	 * @since 1.8.0
+	 * @param string $tool Full tool name.
+	 * @return array{error: \WP_Error, layer: string}|null
+	 */
+	private function denial( $tool ) {
 		if ( ! self::enabled() ) {
-			return new \WP_Error( 'goldtwmcp_abilities_disabled', __( 'The site administrator has turned off Goldnat tools for WordPress Abilities.', 'goldt-webmcp-bridge' ), array( 'status' => 403 ) );
-		}
-		if ( ! \is_user_logged_in() ) {
-			return new \WP_Error( 'no_user', __( 'Sign in to use this tool.', 'goldt-webmcp-bridge' ), array( 'status' => 401 ) );
-		}
-		$access = $this->gateway->check_access( $tool );
-		if ( ! $access['allowed'] && Read_Only_Mode::LAYER === $access['layer'] ) {
-			// 1.6.0: the same clear refusal as the tool and MCP endpoints.
-			return Read_Only_Mode::error();
-		}
-		if ( ! $access['allowed'] ) {
-			return new \WP_Error(
-				'not_found' === $access['layer'] ? 'tool_not_found' : 'access_denied',
-				'not_found' === $access['layer'] ? 'Tool not found' : 'Access denied (' . $access['layer'] . ')',
-				array( 'status' => 'not_found' === $access['layer'] ? 404 : 403 )
+			return array(
+				'error' => new \WP_Error( 'goldtwmcp_abilities_disabled', __( 'The site administrator has turned off Goldnat tools for WordPress Abilities.', 'goldt-webmcp-bridge' ), array( 'status' => 403 ) ),
+				'layer' => 'abilities_disabled',
 			);
 		}
-		return true;
+		if ( ! \is_user_logged_in() ) {
+			return array(
+				'error' => new \WP_Error( 'no_user', __( 'Sign in to use this tool.', 'goldt-webmcp-bridge' ), array( 'status' => 401 ) ),
+				'layer' => 'guest',
+			);
+		}
+		$access = $this->gateway->check_access( $tool, array( 'channel' => self::CHANNEL ) );
+		if ( $access['allowed'] ) {
+			return null;
+		}
+		$layer = (string) $access['layer'];
+		if ( Read_Only_Mode::LAYER === $layer ) {
+			// 1.6.0: the same clear refusal as the tool and MCP endpoints.
+			return array(
+				'error' => Read_Only_Mode::error(),
+				'layer' => $layer,
+			);
+		}
+		if ( self::LAYER === $layer ) {
+			return array(
+				'error' => new \WP_Error(
+					self::CODE,
+					self::read_only_message(),
+					array(
+						'status' => self::STATUS,
+						'layer'  => self::LAYER,
+					)
+				),
+				'layer' => $layer,
+			);
+		}
+		return array(
+			'error' => new \WP_Error(
+				'not_found' === $layer ? 'tool_not_found' : 'access_denied',
+				'not_found' === $layer ? 'Tool not found' : 'Access denied (' . $layer . ')',
+				array( 'status' => 'not_found' === $layer ? 404 : 403 )
+			),
+			'layer' => $layer,
+		);
+	}
+
+	/**
+	 * One activity-log row for a refused execution attempt (channel "abilities", the same fields
+	 * as a refusal on our own endpoints). Once per tool + arguments + user in a request.
+	 *
+	 * @since 1.8.0
+	 * @param string    $tool  Full tool name.
+	 * @param mixed     $input Input of the attempt.
+	 * @param \WP_Error $error The refusal.
+	 * @param string    $layer Refusing layer.
+	 * @return string Audit id ('' when not stored).
+	 */
+	private function log_refusal( $tool, $input, \WP_Error $error, $layer ) {
+		if ( is_object( $input ) ) {
+			$input = json_decode( (string) \wp_json_encode( $input ), true );
+		}
+		$args = is_array( $input ) ? $input : array();
+		$key  = md5( $tool . '|' . (int) \get_current_user_id() . '|' . (string) \wp_json_encode( $args ) . '|' . $layer );
+		if ( isset( self::$logged[ $key ] ) ) {
+			return '';
+		}
+		self::$logged[ $key ] = true;
+		$data                 = $error->get_error_data();
+		$status               = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 403;
+		$before               = Confirmation::get_context();
+		Audit_Log::set_channel( self::CHANNEL );
+		Confirmation::set_context( 'inprocess', self::CALLER );
+		try {
+			$id = Audit_Log::record_denied( $tool, $args, (string) $error->get_error_code(), $status, (string) $layer );
+			Audit_Log::take_last_audit_id();
+		} finally {
+			Audit_Log::set_channel( '' );
+			Confirmation::set_context( (string) ( $before['channel'] ?? '' ), (string) ( $before['client_id'] ?? '' ), is_array( $before ) ? $before : array() );
+		}
+		return (string) $id;
+	}
+
+	/**
+	 * WordPress 7.1+: an ability's execute() started (fires before the permission check).
+	 *
+	 * @since 1.8.0
+	 * @param string $name Ability name.
+	 * @return void
+	 */
+	public static function on_ability_invoked( $name ) {
+		$name = (string) $name;
+		if ( 0 === strpos( $name, self::CATEGORY . '/' ) ) {
+			self::$invoked[ $name ] = true;
+		}
+	}
+
+	/**
+	 * The Abilities REST route "…/abilities/{name}/run": the request IS an execution attempt.
+	 * When it names a tool that is no Ability only because of the read-only mode, the user gets
+	 * our clear refusal (and one activity-log row) instead of WordPress's bare "not found".
+	 *
+	 * @since 1.8.0
+	 * @param mixed            $response Result so far.
+	 * @param array            $handler  Route handler.
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed
+	 */
+	public function on_rest_request( $response, $handler, $request ) {
+		if ( ! $request instanceof \WP_REST_Request || ! preg_match( self::REST_RUN_PATTERN, (string) $request->get_route(), $m ) ) {
+			return $response;
+		}
+		self::$rest_run = (string) $m[1];
+		if ( \is_wp_error( $response ) || 0 !== strpos( self::$rest_run, self::CATEGORY . '/' ) || ! \is_user_logged_in() ) {
+			return $response;
+		}
+		if ( ! self::read_only() || ( function_exists( 'wp_has_ability' ) && \wp_has_ability( self::$rest_run ) ) ) {
+			return $response;
+		}
+		foreach ( $this->tools() as $tool => $def ) {
+			if ( self::ability_name( (string) $tool ) !== self::$rest_run ) {
+				continue;
+			}
+			// Only when the read-only mode is the ONE thing in the way (it is the gateway's last
+			// layer): a user who could not use the tool anyway keeps WordPress's "not found".
+			$denial = $this->denial( (string) $tool );
+			if ( null !== $denial && self::LAYER === $denial['layer'] ) {
+				$input = $request->get_json_params();
+				$this->log_refusal( (string) $tool, is_array( $input ) && isset( $input['input'] ) ? $input['input'] : $request->get_param( 'input' ), $denial['error'], self::LAYER );
+				return $denial['error'];
+			}
+			break;
+		}
+		return $response;
+	}
+
+	/**
+	 * Is the permission callback running for an EXECUTION attempt of this ability (not for a
+	 * consumer that only lists abilities and asks which ones the user may run)?
+	 *
+	 *   1. WordPress 7.1+ fired wp_ability_invoked for it (WP_Ability::execute() started);
+	 *   2. the request is the Abilities REST "run" route of this ability;
+	 *   3. the call stack contains WP_Ability::execute() (WordPress 6.9 / 7.0, no action yet) or
+	 *      the WordPress MCP Adapter's tools/call path, which checks the permission itself
+	 *      before it executes.
+	 * Anything else is treated as a listing probe and not logged. Limit: a consumer that checks
+	 * the permission on its own before calling execute(), and is not one of the above, is seen
+	 * as a probe — the filter goldtwmcp_abilities_execution_attempt lets it be recognised.
+	 *
+	 * @since 1.8.0
+	 * @param string $ability Ability name.
+	 * @return bool
+	 */
+	public static function is_execution_attempt( $ability ) {
+		$ability = (string) $ability;
+		$attempt = false;
+		if ( isset( self::$invoked[ $ability ] ) ) {
+			unset( self::$invoked[ $ability ] );
+			$attempt = true;
+		} elseif ( '' !== self::$rest_run && self::$rest_run === $ability ) {
+			$attempt = true;
+		} else {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- Reads class / function names of the call stack only (no arguments), and only when a call is refused.
+			foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 40 ) as $frame ) {
+				$class = isset( $frame['class'] ) ? ltrim( (string) $frame['class'], '\\' ) : '';
+				if ( ( 'WP_Ability' === $class && 'execute' === $frame['function'] )
+					|| 'WP\\MCP\\Handlers\\Tools\\ToolsHandler' === $class
+					|| 'WP\\MCP\\Abilities\\ExecuteAbilityAbility' === $class ) {
+					$attempt = true;
+					break;
+				}
+			}
+		}
+		/**
+		 * Filter: is this permission check part of an execution attempt (true) or a listing probe?
+		 * Only attempts are written to the AI activity log.
+		 *
+		 * @since 1.8.0
+		 * @param bool   $attempt Detected value.
+		 * @param string $ability Ability name.
+		 */
+		return (bool) \apply_filters( 'goldtwmcp_abilities_execution_attempt', $attempt, $ability );
+	}
+
+	/**
+	 * Tests only: forget what this request recorded about invocations and logged refusals.
+	 *
+	 * @since 1.8.0
+	 * @return void
+	 */
+	public static function reset_request_state() {
+		self::$invoked  = array();
+		self::$rest_run = '';
+		self::$logged   = array();
 	}
 
 	/**

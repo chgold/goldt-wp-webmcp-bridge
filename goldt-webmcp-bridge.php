@@ -58,6 +58,11 @@ function goldtwmcp_activate() {
 	require_once GOLDTWMCP_PATH . 'includes/core/class-read-only-mode.php';
 	\GoldtWebMCP\Core\Read_Only_Mode::on_activate( false === get_option( 'goldtwmcp_version' ) && false === get_option( 'goldtwmcp_installed' ) );
 
+	// WordPress Abilities, read tools only by default: remember whether the site starts with
+	// that default (new install) or had the plugin before (the administrator gets a notice).
+	require_once GOLDTWMCP_PATH . 'includes/core/class-abilities-bridge.php';
+	\GoldtWebMCP\Core\Abilities_Bridge::on_activate( false === get_option( 'goldtwmcp_version' ) && false === get_option( 'goldtwmcp_installed' ) );
+
 	add_option( 'goldtwmcp_version', GOLDTWMCP_VERSION );
 	add_option( 'goldtwmcp_installed', time() );
 
@@ -109,6 +114,10 @@ function goldtwmcp_maybe_flush_on_upgrade() {
 		// Read-only for AI (1.6.0): an upgrade keeps today's behaviour (writes allowed).
 		require_once GOLDTWMCP_PATH . 'includes/core/class-read-only-mode.php';
 		\GoldtWebMCP\Core\Read_Only_Mode::on_upgrade();
+		// WordPress Abilities: an updated site is read tools only too (the mode is not stored, the
+		// default applies); the marker lets the one-time admin notice explain the change.
+		require_once GOLDTWMCP_PATH . 'includes/core/class-abilities-bridge.php';
+		\GoldtWebMCP\Core\Abilities_Bridge::on_upgrade();
 		update_option( 'goldtwmcp_version', GOLDTWMCP_VERSION );
 		// Run at wp_loaded so all init-time rules (ours + third-party) are in place.
 		add_action(

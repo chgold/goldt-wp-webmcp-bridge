@@ -127,6 +127,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/core/class-audit-log.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-read-only-mode.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-content-fields.php';
+		require_once GOLDTWMCP_PATH . 'includes/core/class-drafts-only-mode.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-undo-registry.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-wp-undo-handlers.php';
 		require_once GOLDTWMCP_PATH . 'includes/modules/class-module-base.php';
@@ -162,6 +163,8 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-connect-links.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-approved-apps-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-read-only-notice.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-abilities-notice.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-rating-notice.php';
 		require_once GOLDTWMCP_PATH . 'includes/core/class-info-page.php';
 	}
 
@@ -352,6 +355,14 @@ class GoldtWebMCP_Plugin {
 		if ( is_admin() ) {
 			$read_only_notice = new \GoldtWebMCP\Admin\Read_Only_Notice();
 			$read_only_notice->init();
+			// WordPress Abilities are read tools only by default: a one-time notice for
+			// administrators of sites that were updated (every tool was offered there before).
+			$abilities_notice = new \GoldtWebMCP\Admin\Abilities_Notice();
+			$abilities_notice->init();
+			// A gentle request to rate the plugin on WordPress.org: administrators only, on our
+			// own screens only, after real use, three answers (rate / later / never).
+			$rating_notice = new \GoldtWebMCP\Admin\Rating_Notice();
+			$rating_notice->init();
 		}
 
 		// WordPress Abilities API (1.4.0, WordPress 6.9+ only — feature-detected inside): every
@@ -937,6 +948,14 @@ class GoldtWebMCP_Plugin {
 			if ( ! \GoldtWebMCP\Core\Read_Only_Mode::forced() ) {
 				\GoldtWebMCP\Core\Read_Only_Mode::save_admin_choice( isset( $_POST['ai_read_only'] ) );
 			}
+			// Drafts-only for AI (ignored when the constant forces it).
+			if ( ! \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ) {
+				\GoldtWebMCP\Core\Drafts_Only_Mode::set( isset( $_POST['ai_drafts_only'] ) );
+			}
+			// Drafts only > published items: allow with the agent's acknowledgement (default) or refuse.
+			if ( isset( $_POST['ai_drafts_only_published'] ) ) {
+				\GoldtWebMCP\Core\Drafts_Only_Mode::set_published_policy( sanitize_key( wp_unslash( $_POST['ai_drafts_only_published'] ) ) );
+			}
 
 			// Sector tools: the fields the administrator opens for the post tools (allow-list, empty by default).
 			$content_fields = isset( $_POST['goldtwmcp_content_fields'] ) ? sanitize_textarea_field( wp_unslash( $_POST['goldtwmcp_content_fields'] ) ) : '';
@@ -968,6 +987,33 @@ class GoldtWebMCP_Plugin {
 							<p class="description"><?php esc_html_e( 'When this is on, every AI action that changes something (create, edit, delete, settings) is refused for every user and every add-on, with a clear message. Reading keeps working. Turn it off when you want agents to make changes; risky actions still ask the user to confirm.', 'goldt-webmcp-bridge' ); ?></p>
 							<?php if ( \GoldtWebMCP\Core\Read_Only_Mode::forced() ) : ?>
 								<p class="description"><em><?php esc_html_e( 'This setting is fixed by the GOLDTWMCP_AI_READ_ONLY constant in wp-config.php.', 'goldt-webmcp-bridge' ); ?></em></p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th><?php esc_html_e( 'Drafts only', 'goldt-webmcp-bridge' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="ai_drafts_only" value="1" <?php checked( \GoldtWebMCP\Core\Drafts_Only_Mode::enabled() ); ?> <?php disabled( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ); ?>>
+								<?php esc_html_e( 'AI agents save drafts only; a person publishes', 'goldt-webmcp-bridge' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Everything an AI agent writes (posts, pages, products and other content) is saved as a draft, whatever it asks for.', 'goldt-webmcp-bridge' ); ?><br><?php esc_html_e( 'An agent cannot publish or schedule; a person on the site does that.', 'goldt-webmcp-bridge' ); ?></p>
+							<?php $goldtwmcp_published = \GoldtWebMCP\Core\Drafts_Only_Mode::published_policy(); ?>
+							<fieldset style="margin-top: 10px;">
+								<legend><strong><?php esc_html_e( 'Items that are already published', 'goldt-webmcp-bridge' ); ?></strong></legend>
+								<label>
+									<input type="radio" name="ai_drafts_only_published" value="acknowledge" <?php checked( 'acknowledge', $goldtwmcp_published ); ?>>
+									<?php esc_html_e( 'Allow changes after a warning (default)', 'goldt-webmcp-bridge' ); ?>
+								</label><br>
+								<label>
+									<input type="radio" name="ai_drafts_only_published" value="refuse" <?php checked( 'refuse', $goldtwmcp_published ); ?>>
+									<?php esc_html_e( 'Refuse: an agent cannot change published content', 'goldt-webmcp-bridge' ); ?>
+								</label>
+								<p class="description"><?php esc_html_e( 'WordPress cannot hold a change to a published item as a draft: it shows on the site at once. With "Allow changes after a warning" the agent is first told that the item is live and nothing is changed; the change is made only when the agent sends the same request again and states that it knows the item is live. This is written to the AI activity log. Used only while "Drafts only" is on.', 'goldt-webmcp-bridge' ); ?></p>
+								<p class="description"><?php esc_html_e( 'The warning is only for a change to an item visitors see right now. Taking an item off the site (back to draft, pending or private) needs no warning under either choice, and neither does editing a draft. With "Refuse", scheduled items cannot be changed either.', 'goldt-webmcp-bridge' ); ?></p>
+							</fieldset>
+							<?php if ( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ) : ?>
+								<p class="description"><em><?php esc_html_e( 'This setting is fixed by the GOLDTWMCP_DRAFTS_ONLY constant in wp-config.php.', 'goldt-webmcp-bridge' ); ?></em></p>
 							<?php endif; ?>
 						</td>
 					</tr>

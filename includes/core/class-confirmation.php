@@ -439,6 +439,10 @@ class Confirmation {
 		if ( ! is_callable( $tool['callback'] ) ) {
 			return new \WP_Error( 'tool_not_callable', 'Tool is not callable' );
 		}
+		// Drafts-only for AI: the agent's acknowledge_live is read by the guard, not by the tool.
+		if ( ! Drafts_Only_Mode::tool_owns_argument( $tool ) ) {
+			unset( $args[ Drafts_Only_Mode::ACK_PARAM ] );
+		}
 		try {
 			return call_user_func( $tool['callback'], $args );
 		} catch ( \Throwable $e ) {

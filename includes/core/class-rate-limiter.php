@@ -14,23 +14,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Handles API rate limiting using Redis or WordPress transients.
  *
+ * Counters are kept per identifier (per user) in a minute window and an hour window. Redis is
+ * optional: when a server answers it holds the counters; otherwise WordPress transients do
+ * (the options table, or the site's persistent object cache when it has one) — the same keys,
+ * the same limits, the same answers.
+ *
+ * Looking for Redis is quiet and cheap (1.8.0):
+ *   - nothing is tried until a rate check is actually needed (a page view that calls no tool
+ *     opens no connection);
+ *   - the answer is found once per request and shared by every instance;
+ *   - "no server" is remembered across requests for RETRY_AFTER seconds in one autoloaded
+ *     option (no extra query), so a missing server does not cost a connection attempt on
+ *     every request;
+ *   - a failure is written to the PHP error log at most once per LOG_INTERVAL, and only when
+ *     the site owner explicitly configured a Redis host (REDIS_HOST) and WP_DEBUG is on. A
+ *     site that never configured Redis logs nothing.
+ *
  * @package GoldtWebMCP
  */
 class Rate_Limiter {
 
-	/**
-	 * Redis client instance.
-	 *
-	 * @var \Predis\Client|null
-	 */
-	private $redis = null;
+	/** Autoloaded option: array( 'down_until' => time, 'logged_at' => time ). */
+	const STATE_OPTION = 'goldtwmcp_redis_state';
+
+	/** Seconds "no Redis server" is remembered before one new attempt. */
+	const RETRY_AFTER = 300;
+
+	/** At most one log line about an unreachable, configured Redis host per this many seconds. */
+	const LOG_INTERVAL = 86400;
 
 	/**
-	 * Whether Redis is available.
+	 * The Redis client of this request, shared by every instance: null = not looked for yet,
+	 * false = not available, \Predis\Client = connected.
 	 *
-	 * @var bool
+	 * @var \Predis\Client|false|null
 	 */
-	private $use_redis = false;
+	private static $client = null;
 
 	/**
 	 * Requests allowed per minute.
@@ -47,41 +66,59 @@ class Rate_Limiter {
 	private $requests_per_hour = 1000;
 
 	/**
-	 * Constructor.
+	 * Constructor. Does not connect to anything: Redis is looked for on the first rate check.
 	 */
 	public function __construct() {
-		$this->init_redis();
 		$this->requests_per_minute = apply_filters( 'goldtwmcp_rate_limit_per_minute', 50 );
 		$this->requests_per_hour   = apply_filters( 'goldtwmcp_rate_limit_per_hour', 1000 );
 	}
 
 	/**
-	 * Log error message only in debug mode.
+	 * Did the site owner explicitly configure a Redis host (the REDIS_HOST environment
+	 * variable)? Without it the limiter only tries the default local server, silently.
 	 *
-	 * @param string $message Error message.
-	 * @param string $context Context identifier.
-	 * @return void
+	 * @since 1.8.0
+	 * @return bool
 	 */
-	private function log_error( $message, $context = 'general' ) {
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( 'Goldnat AI Connect: ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-		}
-
-		do_action( 'goldtwmcp_rate_limiter_error', $message, $context );
+	public static function redis_configured() {
+		return '' !== trim( (string) getenv( 'REDIS_HOST' ) );
 	}
 
 	/**
-	 * Initialize Redis connection if available.
+	 * Forget what this request found out about Redis (a new request starts like this).
+	 * For tests; the stored "no server" memory is not touched.
 	 *
+	 * @since 1.8.0
 	 * @return void
 	 */
-	private function init_redis() {
-		if ( ! class_exists( 'Predis\Client' ) ) {
-			return;
-		}
+	public static function forget_redis() {
+		self::$client = null;
+	}
 
-		if ( ! extension_loaded( 'redis' ) && ! class_exists( 'Predis\Client' ) ) {
-			return;
+	/**
+	 * The Redis client, or null when there is no usable server — found once per request.
+	 *
+	 * @return \Predis\Client|null
+	 */
+	private function redis() {
+		if ( null === self::$client ) {
+			self::$client = self::connect();
+		}
+		return false === self::$client ? null : self::$client;
+	}
+
+	/**
+	 * One attempt to reach Redis, unless a recent attempt already failed.
+	 *
+	 * @return \Predis\Client|false
+	 */
+	private static function connect() {
+		if ( ! class_exists( 'Predis\Client' ) ) {
+			return false;
+		}
+		$state = \get_option( self::STATE_OPTION, array() );
+		if ( is_array( $state ) && (int) ( $state['down_until'] ?? 0 ) > time() ) {
+			return false;
 		}
 
 		try {
@@ -99,13 +136,54 @@ class Rate_Limiter {
 				$redis_config['password'] = $password;
 			}
 
-			$this->redis = new \Predis\Client( $redis_config );
-			$this->redis->ping();
-			$this->use_redis = true;
+			$client = new \Predis\Client( $redis_config );
+			$client->ping();
+			return $client;
 		} catch ( \Exception $e ) {
-			$this->log_error( 'Redis connection failed - ' . $e->getMessage(), 'redis_init' );
-			$this->use_redis = false;
+			self::redis_down( 'Redis connection failed - ' . $e->getMessage(), 'redis_init' );
+			return false;
 		}
+	}
+
+	/**
+	 * Redis did not answer: use transients for the rest of this request, remember it for
+	 * RETRY_AFTER seconds, and tell the site owner at most once per LOG_INTERVAL — only when a
+	 * Redis host was explicitly configured.
+	 *
+	 * @param string $message Error message.
+	 * @param string $context Context identifier.
+	 * @return void
+	 */
+	private static function redis_down( $message, $context ) {
+		self::$client = false;
+		$now          = time();
+		$state        = \get_option( self::STATE_OPTION, array() );
+		$logged_at    = is_array( $state ) ? (int) ( $state['logged_at'] ?? 0 ) : 0;
+
+		if ( self::redis_configured() && $now - $logged_at >= self::LOG_INTERVAL ) {
+			$logged_at = $now;
+			/**
+			 * Filter: write the (at most daily) line about an unreachable configured Redis
+			 * host to the PHP error log? Default: only in debug mode.
+			 *
+			 * @since 1.8.0
+			 * @param bool $log Default WP_DEBUG.
+			 */
+			if ( \apply_filters( 'goldtwmcp_redis_log_failure', defined( 'WP_DEBUG' ) && WP_DEBUG ) ) {
+				error_log( 'Goldnat AI Connect: ' . $message . ' Rate limits are kept in WordPress transients meanwhile; next attempt in ' . (int) ( self::RETRY_AFTER / 60 ) . ' minutes, next log line in 24 hours at the earliest.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			}
+		}
+		// For monitoring: fired once per failed attempt (not per request), never logged by us.
+		\do_action( 'goldtwmcp_rate_limiter_error', $message, $context );
+
+		\update_option(
+			self::STATE_OPTION,
+			array(
+				'down_until' => $now + self::RETRY_AFTER,
+				'logged_at'  => $logged_at,
+			),
+			true
+		);
 	}
 
 	/**
@@ -119,11 +197,10 @@ class Rate_Limiter {
 		$key_minute = $this->get_key( $identifier, $action, 'minute' );
 		$key_hour   = $this->get_key( $identifier, $action, 'hour' );
 
-		if ( $this->use_redis ) {
+		if ( $this->redis() ) {
 			return $this->check_rate_redis( $key_minute, $key_hour );
-		} else {
-			return $this->check_rate_transients( $key_minute, $key_hour );
 		}
+		return $this->check_rate_transients( $key_minute, $key_hour );
 	}
 
 	/**
@@ -137,7 +214,7 @@ class Rate_Limiter {
 		$key_minute = $this->get_key( $identifier, $action, 'minute' );
 		$key_hour   = $this->get_key( $identifier, $action, 'hour' );
 
-		if ( $this->use_redis ) {
+		if ( $this->redis() ) {
 			$this->increment_redis( $key_minute, 60 );
 			$this->increment_redis( $key_hour, 3600 );
 		} else {
@@ -155,8 +232,8 @@ class Rate_Limiter {
 	 */
 	private function check_rate_redis( $key_minute, $key_hour ) {
 		try {
-			$count_minute = (int) $this->redis->get( $key_minute );
-			$count_hour   = (int) $this->redis->get( $key_hour );
+			$count_minute = (int) $this->redis()->get( $key_minute );
+			$count_hour   = (int) $this->redis()->get( $key_hour );
 
 			if ( $count_minute >= $this->requests_per_minute ) {
 				return array(
@@ -180,7 +257,7 @@ class Rate_Limiter {
 
 			return array( 'limited' => false );
 		} catch ( \Exception $e ) {
-			$this->log_error( 'Redis rate check failed - ' . $e->getMessage(), 'rate_check' );
+			self::redis_down( 'Redis rate check failed - ' . $e->getMessage(), 'rate_check' );
 			return $this->check_rate_transients( $key_minute, $key_hour );
 		}
 	}
@@ -227,14 +304,20 @@ class Rate_Limiter {
 	 * @return void
 	 */
 	private function increment_redis( $key, $expiry ) {
+		$redis = $this->redis();
+		if ( ! $redis ) {
+			// Redis went away earlier in this request.
+			$this->increment_transient( $key, $expiry );
+			return;
+		}
 		try {
-			$current = $this->redis->incr( $key );
+			$current = $redis->incr( $key );
 
 			if ( 1 === $current ) {
-				$this->redis->expire( $key, $expiry );
+				$redis->expire( $key, $expiry );
 			}
 		} catch ( \Exception $e ) {
-			$this->log_error( 'Redis increment failed - ' . $e->getMessage(), 'increment' );
+			self::redis_down( 'Redis increment failed - ' . $e->getMessage(), 'increment' );
 			$this->increment_transient( $key, $expiry );
 		}
 	}
@@ -285,20 +368,25 @@ class Rate_Limiter {
 		$key_minute = $this->get_key( $identifier, $action, 'minute' );
 		$key_hour   = $this->get_key( $identifier, $action, 'hour' );
 
-		if ( $this->use_redis ) {
-			$count_minute = (int) $this->redis->get( $key_minute );
-			$count_hour   = (int) $this->redis->get( $key_hour );
-		} else {
-			$count_minute = (int) \get_transient( $key_minute );
-			$count_hour   = (int) \get_transient( $key_hour );
+		$counts = null;
+		if ( $this->redis() ) {
+			try {
+				$counts = array( (int) $this->redis()->get( $key_minute ), (int) $this->redis()->get( $key_hour ) );
+			} catch ( \Exception $e ) {
+				self::redis_down( 'Redis read failed - ' . $e->getMessage(), 'remaining' );
+			}
 		}
+		if ( null === $counts ) {
+			$counts = array( (int) \get_transient( $key_minute ), (int) \get_transient( $key_hour ) );
+		}
+		list( $count_minute, $count_hour ) = $counts;
 
 		return array(
 			'remaining_per_minute' => max( 0, $this->requests_per_minute - $count_minute ),
 			'remaining_per_hour'   => max( 0, $this->requests_per_hour - $count_hour ),
 			'limit_per_minute'     => $this->requests_per_minute,
 			'limit_per_hour'       => $this->requests_per_hour,
-			'using_redis'          => $this->use_redis,
+			'using_redis'          => null !== $this->redis(),
 		);
 	}
 
@@ -308,7 +396,7 @@ class Rate_Limiter {
 	 * @return bool
 	 */
 	public function is_using_redis() {
-		return $this->use_redis;
+		return null !== $this->redis();
 	}
 
 	/**
@@ -322,12 +410,16 @@ class Rate_Limiter {
 		$key_minute = $this->get_key( $identifier, $action, 'minute' );
 		$key_hour   = $this->get_key( $identifier, $action, 'hour' );
 
-		if ( $this->use_redis ) {
-			$this->redis->del( $key_minute );
-			$this->redis->del( $key_hour );
-		} else {
-			\delete_transient( $key_minute );
-			\delete_transient( $key_hour );
+		if ( $this->redis() ) {
+			try {
+				$this->redis()->del( $key_minute );
+				$this->redis()->del( $key_hour );
+				return;
+			} catch ( \Exception $e ) {
+				self::redis_down( 'Redis delete failed - ' . $e->getMessage(), 'reset' );
+			}
 		}
+		\delete_transient( $key_minute );
+		\delete_transient( $key_hour );
 	}
 }
