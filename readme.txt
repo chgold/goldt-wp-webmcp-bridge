@@ -4,7 +4,7 @@ Tags: ai, servio, rest-api, oauth, ai-agent
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.1
+Stable tag: 1.7.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -370,6 +370,12 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 
 == Changelog ==
 
+= 1.7.0 - 2026-12-22 =
+* New: one-click connect. A "Connect to Claude" button on Goldnat AI Connect > Connect AI apps (MCP), and in a new "Connect an AI app" section on every signed-in user's own profile page. It opens Claude's "Add custom connector" window with this site's name and MCP address already filled in (Claude's documented install link); you click Add, then Connect, sign in on this site and approve. Nothing to copy. Administrators also get the same link for a Claude Team or Enterprise organization.
+* New: a "Copy address" button for ChatGPT and other MCP apps (they have no documented link that fills in the address).
+* Security: sign-in is unchanged - PKCE S256 only, the app's callback address must match exactly, and no automatic app registration. The link carries no secret, token or user id, only the public MCP address, and is built from this site's own settings. The buttons show only when the MCP address is on (filter `goldtwmcp_connect_links_enabled` hides them), and show when "Read-only for AI" is on.
+* Translations: Hebrew for the new texts.
+
 = 1.6.1 - 2026-12-20 =
 * New: on a site that was updated from an earlier version, "Read-only for AI" stays off (as in 1.6.0). Administrators now see a short notice that AI agents can currently change content, with a "Turn on read-only for AI" button (it turns on the same switch as Settings > AI changes) and a "Keep changes allowed" link. The notice is shown only to administrators, only on the Dashboard, the Plugins screen and the Goldnat AI Connect screens, never on the site itself. Once dismissed (the link or the X) it does not come back for that administrator. It is not shown when the switch is on, when an administrator already changed the switch, or when the switch is fixed by `GOLDTWMCP_AI_READ_ONLY` or the `goldtwmcp_ai_read_only` filter.
 * Translations: Hebrew for the notice and for the 1.6.0 "Read-only for AI" setting.
@@ -411,6 +417,9 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 * The changelog of version 1.2.18 and earlier is in changelog.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+One-click connect: a "Connect to Claude" button for administrators and for every member on their own profile. Sign-in and permissions are unchanged.
 
 = 1.6.1 =
 Updated sites: administrators see a dismissible notice offering to turn on "Read-only for AI". Nothing changes until you choose.
