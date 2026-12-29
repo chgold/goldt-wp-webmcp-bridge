@@ -51,6 +51,8 @@ $uid     = wp_insert_user(
 );
 $post_id = 0;
 $tag_id  = 0;
+// The site's own choice for the Abilities channel (read tools only by default): restored at the end.
+$mode_before = get_option( 'goldtwmcp_abilities_mode', null );
 try {
 	if ( is_wp_error( $uid ) ) {
 		throw new \RuntimeException( 'fixture user: ' . $uid->get_error_code() );
@@ -187,6 +189,27 @@ try {
 	$rtext = (string) wp_json_encode( $read['json'] );
 	$check( 200 === $read['http'] && false !== strpos( $rtext, 'QA abilities via MCP Adapter' ) && empty( $read['json']['result']['isError'] ), 'read ability through the adapter returns the post' );
 
+	// Default mode (read tools only): a write ability is not offered at all through the adapter.
+	delete_option( 'goldtwmcp_abilities_mode' );
+	$hidden = $rpc(
+		'tools/call',
+		array(
+			'name'      => $exec_tool,
+			'arguments' => array(
+				'ability_name' => 'goldnat/wordpress-delete-tag',
+				'parameters'   => array( 'term_id' => $tag_id ),
+			),
+		),
+		6
+	);
+	$htext  = (string) wp_json_encode( $hidden['json'], JSON_UNESCAPED_SLASHES );
+	$check( false !== strpos( $htext, 'not found' ) && false === strpos( $htext, 'confirmation_id=conf_' ), 'read-only default: the write ability is not offered through the adapter' );
+	clean_term_cache( $tag_id, 'post_tag' );
+	$check( get_term( $tag_id, 'post_tag' ) instanceof WP_Term, 'read-only default: tag NOT deleted' );
+
+	// The site owner chose "all tools" for this channel: the write ability exists and asks the user to confirm.
+	update_option( 'goldtwmcp_abilities_mode', 'all' );
+
 	// Write (destructive) ability: confirmation, nothing runs.
 	$write = $rpc(
 		'tools/call',
@@ -222,6 +245,11 @@ try {
 } catch ( \Throwable $e ) {
 	$check( false, 'exception: ' . $e->getMessage() );
 } finally {
+	if ( null === $mode_before ) {
+		delete_option( 'goldtwmcp_abilities_mode' );
+	} else {
+		update_option( 'goldtwmcp_abilities_mode', $mode_before );
+	}
 	if ( ! is_wp_error( $uid ) && $uid ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}goldtwmcp_pending_actions WHERE user_id = %d", $uid ) );
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . Audit_Log::table() . ' WHERE user_id = %d', $uid ) );
