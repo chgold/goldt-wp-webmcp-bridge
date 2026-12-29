@@ -933,8 +933,73 @@ class Confirmation {
 	// --------------------------------------------------------- user decisions.
 
 	/**
-	 * The user confirms: run the action once, as the user. Caller has verified the
-	 * session (cookie + nonce) and that the current user owns the action.
+	 * Is this request the user deciding in their own signed-in browser session?
+	 *
+	 * confirm() and reject() used to trust their caller ("the caller has verified the
+	 * session"). Since 1.7.1 they check it themselves, so no code path — an add-on's page,
+	 * a tool, a REST route — can decide for the user from a request that was signed in
+	 * with an access token:
+	 *   - a request that carries an Authorization header with a Bearer token is refused,
+	 *     whatever else it carries;
+	 *   - a web request must hold the WordPress login cookie of the current user (the
+	 *     token paths set the current user without one);
+	 *   - WP-CLI (a real command line, where no browser session can exist and whoever
+	 *     runs it already controls the site) is accepted — the test suites decide this
+	 *     way; the goldtwmcp_confirmation_cli_decisions filter turns it off.
+	 *
+	 * @since 1.7.1
+	 * @return bool
+	 */
+	public static function is_user_decision_context() {
+		$uid = (int) \get_current_user_id();
+		if ( $uid <= 0 || self::request_has_bearer_token() ) {
+			return false;
+		}
+		if ( 'cli' === PHP_SAPI && defined( 'WP_CLI' ) && WP_CLI ) {
+			/**
+			 * Filter whether confirm() / reject() may be called from WP-CLI.
+			 *
+			 * @since 1.7.1
+			 * @param bool $allowed Default true.
+			 */
+			if ( apply_filters( 'goldtwmcp_confirmation_cli_decisions', true ) ) {
+				return true;
+			}
+		}
+		return (int) \wp_validate_auth_cookie( '', 'logged_in' ) === $uid;
+	}
+
+	/**
+	 * Does the request carry a Bearer token (Authorization header, as PHP receives it)?
+	 *
+	 * @return bool
+	 */
+	private static function request_has_bearer_token() {
+		$headers = array();
+		foreach ( array( 'HTTP_AUTHORIZATION', 'REDIRECT_HTTP_AUTHORIZATION' ) as $key ) {
+			if ( isset( $_SERVER[ $key ] ) && is_string( $_SERVER[ $key ] ) ) {
+				$headers[] = \sanitize_text_field( \wp_unslash( $_SERVER[ $key ] ) );
+			}
+		}
+		if ( 'cli' !== PHP_SAPI && function_exists( 'apache_request_headers' ) ) {
+			foreach ( (array) apache_request_headers() as $name => $value ) {
+				if ( 'authorization' === strtolower( (string) $name ) ) {
+					$headers[] = \sanitize_text_field( (string) $value );
+				}
+			}
+		}
+		foreach ( $headers as $header ) {
+			if ( 0 === stripos( ltrim( $header ), 'bearer' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The user confirms: run the action once, as the user. The caller verifies the nonce
+	 * and that the current user owns the action; this method itself refuses anything but
+	 * the user's own signed-in browser session (is_user_decision_context()).
 	 *
 	 * @param string     $id    Action ID.
 	 * @param bool|array $grant False = this time only. True (1.2.13 form) = also let this client
@@ -945,7 +1010,15 @@ class Confirmation {
 	 */
 	public static function confirm( $id, $grant = false ) {
 		$user_id = (int) \get_current_user_id();
-		$action  = self::get_action( $id );
+		if ( ! self::is_user_decision_context() ) {
+			self::log( 'decision_refused', substr( (string) $id, 0, 40 ), $user_id, '', array( 'decision' => 'confirm' ) );
+			return array(
+				'ok'     => false,
+				'status' => 'not_allowed',
+				'error'  => 'An action is confirmed only by its owner, in their own signed-in browser session.',
+			);
+		}
+		$action = self::get_action( $id );
 		if ( ! $action || (int) $action['user_id'] !== $user_id ) {
 			return array(
 				'ok'     => false,
@@ -1114,6 +1187,10 @@ class Confirmation {
 	public static function reject( $id ) {
 		global $wpdb;
 		$user_id = (int) \get_current_user_id();
+		if ( ! self::is_user_decision_context() ) {
+			self::log( 'decision_refused', substr( (string) $id, 0, 40 ), $user_id, '', array( 'decision' => 'reject' ) );
+			return false;
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bridge's own table.
 		$moved = $wpdb->query(
 			$wpdb->prepare(
