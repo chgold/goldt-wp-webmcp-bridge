@@ -815,12 +815,17 @@ class Tools_Endpoint {
 	 * user chooses in a UI. A subscriber gets read-only; an editor adds
 	 * write; an admin adds delete + manage_users + admin.
 	 *
+	 * Only the built-in scopes. A scope an add-on brings (Scopes::get_addon_scopes()) is
+	 * NOT added here: it is granted only on the consent screen, where the user reads the
+	 * add-on's own words for it before agreeing. The personal token is made with one
+	 * click and shows no such text, so it never carries an add-on scope.
+	 *
 	 * @return array<int,string>
 	 */
 	private function derive_scopes_from_caps() {
 		// Same capability map as consent and every tool call (Scopes::get_scope_capabilities()).
 		return \GoldtWebMCP\OAuth\Scopes::filter_for_user(
-			array_merge( array( 'read', 'write', 'delete', 'manage_users', 'admin' ), array_keys( \GoldtWebMCP\OAuth\Scopes::get_addon_scopes() ) ),
+			\GoldtWebMCP\OAuth\Scopes::BUILT_IN,
 			\get_current_user_id()
 		);
 	}

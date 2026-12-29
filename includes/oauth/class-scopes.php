@@ -76,6 +76,8 @@ class Scopes {
 	 * app, shown on the consent screen with the add-on's own label, given only to a user
 	 * who holds one of its capabilities (default: `read`, i.e. any account with a role on
 	 * this site — never a guest), and checked again on every call like every other scope.
+	 * A scope whose capability list is empty or names `exist` (which every visitor holds)
+	 * is ignored; the personal token (connection prompt) never carries an add-on scope.
 	 * A token without it cannot call the add-on's tool: a read-only token stays read-only.
 	 *
 	 * @return array<string,array{label:string,description:string,capabilities:array<int,string>}>
@@ -190,6 +192,13 @@ class Scopes {
 	 * subscriber or shop customer gets a read-only token, as with the connection
 	 * prompt. Every write tool still checks its own WordPress capability on
 	 * each call; this is the second, token-level line.
+	 *
+	 * A scope an add-on brings is gated by the add-on's own capability list and is
+	 * granted in ONE place only: the consent screen, where the user reads the
+	 * add-on's words for it. The connection prompt (personal token) carries the
+	 * built-in scopes only — a shop customer's personal token stays read-only.
+	 * A scope that is neither built-in nor brought by an active add-on is refused
+	 * everywhere (user_can_use_scope()).
 	 *
 	 * @return array<string,array<int,string>> Scope => any-of capability list.
 	 */
