@@ -120,6 +120,16 @@ abstract class Module_Base {
 			$this->manifest->register_tool( $full_name, $manifest_config );
 		}
 
+		/**
+		 * Fires when a module registered a tool — also long after the modules were loaded (an
+		 * add-on that can only decide on `init` which tools it has). The WordPress Abilities
+		 * bridge listens, so a late tool is an Ability as well.
+		 *
+		 * @since 1.8.0
+		 * @param string $full_name Full tool name.
+		 */
+		\do_action( 'goldtwmcp_tool_registered', $full_name );
+
 		return true;
 	}
 
