@@ -99,14 +99,53 @@ class Scopes {
 			if ( '' === $label ) {
 				continue;
 			}
-			$caps        = array_values( array_filter( array_map( 'strval', (array) ( $def['capabilities'] ?? array() ) ) ) );
+			// The capability list (any-of). Not given at all → `read` (an account with a role).
+			// Given but unusable → the scope is refused, never silently widened: an empty
+			// list, an empty or non-string entry, or `exist` (WordPress grants `exist` to
+			// everyone, a signed-out visitor included).
+			if ( array_key_exists( 'capabilities', $def ) ) {
+				$caps = self::clean_capabilities( $def['capabilities'] );
+				if ( null === $caps ) {
+					continue;
+				}
+			} else {
+				$caps = array( 'read' );
+			}
 			$out[ $key ] = array(
 				'label'        => $label,
 				'description'  => trim( wp_strip_all_tags( (string) ( $def['description'] ?? '' ) ) ),
-				'capabilities' => $caps ? $caps : array( 'read' ),
+				'capabilities' => $caps,
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * A usable any-of capability list for an add-on scope, or null when it is not one.
+	 *
+	 * Every entry must be a real capability name: a non-empty string that is not `exist`
+	 * (held by everyone, guests included). One bad entry refuses the whole list — an
+	 * any-of list is as wide as its widest entry.
+	 *
+	 * @param mixed $caps What the add-on gave.
+	 * @return array<int,string>|null
+	 */
+	private static function clean_capabilities( $caps ) {
+		if ( ! is_array( $caps ) || ! $caps ) {
+			return null;
+		}
+		$out = array();
+		foreach ( $caps as $cap ) {
+			if ( ! is_string( $cap ) ) {
+				return null;
+			}
+			$cap = trim( $cap );
+			if ( '' === $cap || 'exist' === strtolower( $cap ) ) {
+				return null;
+			}
+			$out[] = $cap;
+		}
+		return array_values( array_unique( $out ) );
 	}
 
 	/**
