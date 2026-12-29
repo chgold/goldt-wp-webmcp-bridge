@@ -173,6 +173,13 @@ class Tools_Endpoint {
 			$this->modules[ $module_name ] = array();
 		}
 		$this->modules[ $module_name ][] = $module;
+		/**
+		 * Fires when a module was added to the tool registry (its tools can be called from now on).
+		 *
+		 * @since 1.7.0 (unreleased, after 1.7.0)
+		 * @param \GoldtWebMCP\Modules\Module_Base $module The module.
+		 */
+		\do_action( 'goldtwmcp_module_registered', $module );
 	}
 
 	/**

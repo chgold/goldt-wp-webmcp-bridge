@@ -85,6 +85,20 @@ class Abilities_Bridge {
 	private $map = array();
 
 	/**
+	 * Did WordPress open the Abilities registry (our register_abilities() ran)?
+	 *
+	 * @var bool
+	 */
+	private $opened = false;
+
+	/**
+	 * Guard: sync() is running.
+	 *
+	 * @var bool
+	 */
+	private $syncing = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param \GoldtWebMCP\API\Tools_Endpoint $endpoint Tool registry.
@@ -142,6 +156,11 @@ class Abilities_Bridge {
 		}
 		add_action( 'wp_abilities_api_categories_init', array( $this, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( $this, 'register_abilities' ) );
+		// Tools registered after the registry was opened become Abilities too (sync()).
+		add_action( 'goldtwmcp_tool_registered', array( $this, 'sync' ), 10, 1 );
+		add_action( 'goldtwmcp_module_registered', array( $this, 'sync' ), 10, 0 );
+		add_action( 'init', array( $this, 'sync' ), PHP_INT_MAX, 0 );
+		add_action( 'wp_loaded', array( $this, 'sync' ), 21, 0 );
 	}
 
 	/**
@@ -171,11 +190,35 @@ class Abilities_Bridge {
 	 * manifest does not publish are removed again on wp_loaded — so the final list equals
 	 * the manifest either way.
 	 *
+	 * WordPress fires this action once, the first time anybody asks for abilities. A tool
+	 * that is registered after that moment (an add-on that can only decide on `init` which
+	 * tools it has — the Elementor add-on's V4 tools on init 20, while the MCP Adapter opens
+	 * the registry on init 20 under WP-CLI) is added by sync(), see there.
+	 *
 	 * @return void
 	 */
 	public function register_abilities() {
-		$early = ! \did_action( 'wp_loaded' );
-		$tools = $early ? $this->endpoint->get_all_tools() : $this->tools();
+		$this->opened = true;
+		$early        = ! \did_action( 'wp_loaded' );
+		$this->add_missing( $early ? $this->endpoint->get_all_tools() : $this->tools() );
+		if ( $early ) {
+			add_action( 'wp_loaded', array( $this, 'prune_unpublished' ), 20 );
+		}
+	}
+
+	/**
+	 * Register the Abilities that are missing for these tools (never one twice).
+	 *
+	 * Every Ability gets the same arguments (ability_args()): the permission callback and the
+	 * execute callback of the shared gateway — a tool added late is gated exactly like one
+	 * added at the start.
+	 *
+	 * @since 1.7.0 (unreleased, after 1.7.0)
+	 * @param array<string,array> $tools Full tool name => get_all_tools() entry.
+	 * @return int How many were added.
+	 */
+	private function add_missing( array $tools ) {
+		$added = 0;
 		foreach ( $tools as $tool => $def ) {
 			$name = self::ability_name( (string) $tool );
 			if ( '' === $name || isset( $this->map[ $name ] ) ) {
@@ -184,23 +227,79 @@ class Abilities_Bridge {
 			if ( function_exists( 'wp_has_ability' ) && \wp_has_ability( $name ) ) {
 				continue;
 			}
-			$ability = \wp_register_ability( $name, $this->ability_args( (string) $tool, $def ) );
+			$ability = $this->register_one( $name, $this->ability_args( (string) $tool, (array) $def ) );
 			if ( $ability ) {
 				$this->map[ $name ] = (string) $tool;
+				++$added;
 			}
 		}
-		if ( $early ) {
-			add_action( 'wp_loaded', array( $this, 'prune_unpublished' ), 20 );
+		return $added;
+	}
+
+	/**
+	 * Register one Ability. WordPress accepts wp_register_ability() only while its
+	 * wp_abilities_api_init action runs; afterwards the same registry is used directly
+	 * (wp_register_ability() itself only checks the moment and calls this method).
+	 *
+	 * @since 1.7.0 (unreleased, after 1.7.0)
+	 * @param string $name Ability name.
+	 * @param array  $args wp_register_ability() arguments.
+	 * @return object|null The Ability, or null.
+	 */
+	private function register_one( $name, array $args ) {
+		if ( \doing_action( 'wp_abilities_api_init' ) ) {
+			return \wp_register_ability( $name, $args );
+		}
+		if ( ! class_exists( '\WP_Abilities_Registry' ) ) {
+			return null;
+		}
+		$registry = \WP_Abilities_Registry::get_instance();
+		return $registry && is_callable( array( $registry, 'register' ) ) ? $registry->register( $name, $args ) : null;
+	}
+
+	/**
+	 * Bring the Abilities in line with the tools once more: add the ones of tools that were
+	 * registered after WordPress opened the Abilities registry.
+	 *
+	 * WordPress opens the registry once, on the first request for abilities, and our tools
+	 * were taken at that moment only — a tool an add-on registered later in the same request
+	 * was in the tool list (manifest, our MCP endpoint) but was no Ability. Called whenever a
+	 * tool or a module is registered (Module_Base::register_tool(),
+	 * Tools_Endpoint::register_module()) and again at the end of `init` and on wp_loaded, so
+	 * a late tool is an Ability from the moment it exists. Does nothing until the registry
+	 * was opened (register_abilities() then takes everything), and never opens it itself.
+	 *
+	 * @since 1.7.0 (unreleased, after 1.7.0)
+	 * @param string $only Full name of the one tool that was just registered ('' = look at all).
+	 * @return int How many Abilities were added.
+	 */
+	public function sync( $only = '' ) {
+		if ( ! $this->opened || $this->syncing || ! self::enabled() ) {
+			return 0;
+		}
+		$this->syncing = true;
+		try {
+			// Before wp_loaded every registered tool is offered (the unpublished ones are removed
+			// on wp_loaded, as for the first round); from wp_loaded on only what the manifest publishes.
+			$tools = \did_action( 'wp_loaded' ) ? $this->tools() : $this->endpoint->get_all_tools();
+			if ( is_string( $only ) && '' !== $only ) {
+				// A tool of a module that is not in the registry yet is taken when the module is added.
+				$tools = isset( $tools[ $only ] ) ? array( $only => $tools[ $only ] ) : array();
+			}
+			return $this->add_missing( $tools );
+		} finally {
+			$this->syncing = false;
 		}
 	}
 
 	/**
-	 * On wp_loaded: remove the abilities of tools the manifest does not publish (a missing
-	 * optional dependency on this site).
+	 * On wp_loaded: add what was registered late, and remove the abilities of tools the
+	 * manifest does not publish (a missing optional dependency on this site).
 	 *
 	 * @return void
 	 */
 	public function prune_unpublished() {
+		$this->sync();
 		$published = $this->tools();
 		foreach ( $this->map as $name => $tool ) {
 			if ( ! isset( $published[ $tool ] ) ) {
