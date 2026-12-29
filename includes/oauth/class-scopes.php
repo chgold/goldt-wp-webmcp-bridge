@@ -24,7 +24,7 @@ class Scopes {
 	 * @return array
 	 */
 	public static function get_all_scopes() {
-		return array(
+		$scopes = array(
 			'read'         => array(
 				'label'       => __( 'Read content', 'goldt-webmcp-bridge' ),
 				'description' => __( 'Read posts, pages, and other content', 'goldt-webmcp-bridge' ),
@@ -46,6 +46,72 @@ class Scopes {
 				'description' => __( 'Use administrator-only tools: change site-wide settings, create users and change user roles. Only granted to users who can manage the site (manage_options), and every tool still checks the matching WordPress capability on each call.', 'goldt-webmcp-bridge' ),
 			),
 		);
+		foreach ( self::get_addon_scopes() as $key => $def ) {
+			$scopes[ $key ] = array(
+				'label'       => $def['label'],
+				'description' => $def['description'],
+				'addon'       => true,
+			);
+		}
+		return $scopes;
+	}
+
+	/**
+	 * The built-in scopes (an add-on cannot replace one) and names an add-on may not take.
+	 */
+	const RESERVED = array( 'read', 'write', 'delete', 'manage_users', 'admin', 'offline_access', 'openid', 'profile', 'email' );
+
+	/**
+	 * Scopes an add-on brings for its own tools (filter goldtwmcp_addon_scopes).
+	 *
+	 * An add-on scope is for tools that fit none of the built-in levels — for example a
+	 * shop customer's action on their OWN cart: not `read` (it changes something) and not
+	 * `write` (a customer account holds no editing capability). It is asked for by the
+	 * app, shown on the consent screen with the add-on's own label, given only to a user
+	 * who holds one of its capabilities (default: `read`, i.e. any account with a role on
+	 * this site — never a guest), and checked again on every call like every other scope.
+	 * A token without it cannot call the add-on's tool: a read-only token stays read-only.
+	 *
+	 * @return array<string,array{label:string,description:string,capabilities:array<int,string>}>
+	 */
+	public static function get_addon_scopes() {
+		/**
+		 * Filter the scopes add-ons bring.
+		 *
+		 * @param array $scopes key => array( 'label' => string, 'description' => string,
+		 *                      'capabilities' => string[] any-of, default array( 'read' ) ).
+		 *                      The key: lowercase letters, digits and underscores, 3–31 characters.
+		 */
+		$raw = apply_filters( 'goldtwmcp_addon_scopes', array() );
+		$out = array();
+		foreach ( is_array( $raw ) ? $raw : array() as $key => $def ) {
+			$key = (string) $key;
+			if ( ! preg_match( '/^[a-z][a-z0-9_]{2,30}$/', $key ) || in_array( $key, self::RESERVED, true ) || ! is_array( $def ) ) {
+				continue;
+			}
+			$label = trim( wp_strip_all_tags( (string) ( $def['label'] ?? '' ) ) );
+			if ( '' === $label ) {
+				continue;
+			}
+			$caps        = array_values( array_filter( array_map( 'strval', (array) ( $def['capabilities'] ?? array() ) ) ) );
+			$out[ $key ] = array(
+				'label'        => $label,
+				'description'  => trim( wp_strip_all_tags( (string) ( $def['description'] ?? '' ) ) ),
+				'capabilities' => $caps ? $caps : array( 'read' ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Is this a scope an add-on brought?
+	 *
+	 * @param string $scope Scope identifier.
+	 * @return bool
+	 */
+	public static function is_addon_scope( $scope ) {
+		$addon = self::get_addon_scopes();
+		return isset( $addon[ (string) $scope ] );
 	}
 
 	/**
@@ -113,6 +179,11 @@ class Scopes {
 		$map = is_array( $map ) ? $map : array();
 
 		$map['admin'] = array( self::get_admin_capability() );
+
+		// An add-on scope is always gated by its own capability list (never left "ungated").
+		foreach ( self::get_addon_scopes() as $key => $def ) {
+			$map[ $key ] = $def['capabilities'];
+		}
 
 		return $map;
 	}

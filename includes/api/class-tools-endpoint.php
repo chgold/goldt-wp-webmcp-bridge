@@ -820,7 +820,7 @@ class Tools_Endpoint {
 	private function derive_scopes_from_caps() {
 		// Same capability map as consent and every tool call (Scopes::get_scope_capabilities()).
 		return \GoldtWebMCP\OAuth\Scopes::filter_for_user(
-			array( 'read', 'write', 'delete', 'manage_users', 'admin' ),
+			array_merge( array( 'read', 'write', 'delete', 'manage_users', 'admin' ), array_keys( \GoldtWebMCP\OAuth\Scopes::get_addon_scopes() ) ),
 			\get_current_user_id()
 		);
 	}

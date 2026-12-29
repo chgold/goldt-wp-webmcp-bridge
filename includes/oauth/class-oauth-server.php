@@ -784,10 +784,20 @@ class OAuth_Server {
 			return false;
 		}
 
-		$allowed_scopes = json_decode( $client->allowed_scopes, true );
+		$allowed_scopes = (array) json_decode( (string) $client->allowed_scopes, true );
+		// A scope an add-on brings (Scopes::get_addon_scopes()) may be asked for by every app
+		// that was not given its own list of levels by the administrator: the rows of the
+		// built-in apps and of MCP apps were written before the add-on existed. An app the
+		// administrator approved by hand (Approved_Apps) keeps exactly the levels chosen for
+		// it. Whoever asks, the scope is still given only to a user entitled to it and the
+		// user sees it on the consent screen.
+		$own_list = 0 === strpos( (string) $client_id, Approved_Apps::PREFIX );
 
 		foreach ( $requested_scopes as $scope ) {
-			if ( ! in_array( $scope, $allowed_scopes, true ) ) {
+			if ( in_array( $scope, $allowed_scopes, true ) ) {
+				continue;
+			}
+			if ( $own_list || ! Scopes::is_addon_scope( $scope ) ) {
 				return false;
 			}
 		}

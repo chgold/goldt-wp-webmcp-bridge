@@ -834,7 +834,7 @@ class Confirmation {
 
 		$envelope = array(
 			'confirmation_id' => $action['id'],
-			'confirm_url'     => self::confirm_url( $action['id'], $user_id ),
+			'confirm_url'     => self::confirm_url( $action['id'], $user_id, (string) $action['tool'] ),
 			'status_url'      => \rest_url( 'goldt-webmcp-bridge/v1/confirmations/' . $action['id'] ),
 			'expires_at'      => gmdate( 'c', $expires ),
 			'expires_in'      => max( 0, $expires - time() ),
@@ -865,15 +865,37 @@ class Confirmation {
 	}
 
 	/**
-	 * Confirm page URL for an action (wp-admin, the user's own session).
+	 * Confirm page URL for an action (wp-admin, the user's own session; an add-on may name its
+	 * own page on this site for one of its tools — filter goldtwmcp_confirm_url).
 	 *
 	 * @param string $id      Action ID.
 	 * @param int    $user_id Owner.
+	 * @param string $tool    Full tool name ('' = the wp-admin page, unfiltered).
 	 * @return string
 	 */
-	public static function confirm_url( $id, $user_id ) {
+	public static function confirm_url( $id, $user_id, $tool = '' ) {
 		$parent = \user_can( (int) $user_id, 'list_users' ) ? 'users.php' : 'profile.php';
-		return \admin_url( $parent . '?page=' . self::PAGE_SLUG . '&confirmation_id=' . rawurlencode( (string) $id ) );
+		$url    = \admin_url( $parent . '?page=' . self::PAGE_SLUG . '&confirmation_id=' . rawurlencode( (string) $id ) );
+		if ( '' === (string) $tool ) {
+			return $url;
+		}
+		/**
+		 * Filter where the user confirms an action of one tool. For an add-on whose users
+		 * cannot open wp-admin (a shop customer): its own page on this site, which must do
+		 * what the confirm page does — the user's own signed-in browser session (never a
+		 * Bearer token), a nonce, POST, the action's owner only — and then call
+		 * Confirmation::confirm() / reject(). An address on another host is ignored.
+		 *
+		 * @since 1.7.0 (unreleased, after 1.7.0)
+		 * @param string $url     The confirm page in wp-admin.
+		 * @param string $id      Action ID.
+		 * @param int    $user_id Owner of the action.
+		 * @param string $tool    Full tool name.
+		 */
+		$own  = (string) apply_filters( 'goldtwmcp_confirm_url', $url, (string) $id, (int) $user_id, (string) $tool );
+		$host = strtolower( (string) \wp_parse_url( $own, PHP_URL_HOST ) );
+		$ok   = '' !== $host && in_array( $host, array( strtolower( (string) \wp_parse_url( \home_url(), PHP_URL_HOST ) ), strtolower( (string) \wp_parse_url( \admin_url(), PHP_URL_HOST ) ) ), true ) && in_array( strtolower( (string) \wp_parse_url( $own, PHP_URL_SCHEME ) ), array( 'http', 'https' ), true );
+		return $ok ? \esc_url_raw( $own ) : $url;
 	}
 
 	// --------------------------------------------------------- user decisions.
@@ -2038,7 +2060,7 @@ class Confirmation {
 			self::redact_delivered_secrets( $action );
 		}
 		if ( 'pending' === $action['status'] ) {
-			$out['confirm_url'] = self::confirm_url( $action['id'], (int) $action['user_id'] );
+			$out['confirm_url'] = self::confirm_url( $action['id'], (int) $action['user_id'], (string) $action['tool'] );
 		}
 		return $out;
 	}
