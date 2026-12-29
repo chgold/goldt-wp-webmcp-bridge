@@ -1124,10 +1124,12 @@ class GoldtWebMCP_Plugin {
 							submit_button( esc_html__( 'Restore Access', 'goldt-webmcp-bridge' ), 'small', 'goldtwmcp_unblacklist_user', false );
 							echo '</form>';
 							echo '</td>';
+					// A wide table on a narrow screen scrolls inside its own box, not the whole page.
+					echo '<div class="goldtwmcp-table-scroll" style="overflow-x: auto; max-width: 100%;" tabindex="0" role="region" aria-label="' . esc_attr__( 'Blocked Users', 'goldt-webmcp-bridge' ) . '">';
 							echo '</tr>';
 						}
 					}
-					echo '</tbody></table>';
+					echo '</tbody></table></div>';
 				} else {
 					echo '<p><em>' . esc_html__( 'No users are currently blocked.', 'goldt-webmcp-bridge' ) . '</em></p>';
 				}
