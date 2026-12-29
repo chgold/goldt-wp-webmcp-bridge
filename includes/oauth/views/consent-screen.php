@@ -128,6 +128,11 @@ function goldtwmcp_get_scope_label( $goldtwmcp_scope_name ) {
 		'manage_users' => __( 'View and manage user accounts', 'goldt-webmcp-bridge' ),
 		'admin'        => __( 'Site administration: change site settings, create users and change roles', 'goldt-webmcp-bridge' ),
 	);
-	return isset( $goldtwmcp_labels[ $goldtwmcp_scope_name ] ) ? $goldtwmcp_labels[ $goldtwmcp_scope_name ] : ucfirst( $goldtwmcp_scope_name );
+	if ( isset( $goldtwmcp_labels[ $goldtwmcp_scope_name ] ) ) {
+		return $goldtwmcp_labels[ $goldtwmcp_scope_name ];
+	}
+	// A permission level an add-on brings: the add-on's own words for it (Scopes::get_addon_scopes()).
+	$goldtwmcp_addon = \GoldtWebMCP\OAuth\Scopes::get_addon_scopes();
+	return isset( $goldtwmcp_addon[ $goldtwmcp_scope_name ] ) ? $goldtwmcp_addon[ $goldtwmcp_scope_name ]['label'] : ucfirst( $goldtwmcp_scope_name );
 }
 ?>
