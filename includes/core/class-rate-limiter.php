@@ -30,6 +30,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     the site owner explicitly configured a Redis host (REDIS_HOST) and WP_DEBUG is on. A
  *     site that never configured Redis logs nothing.
  *
+ * Fail safe (1.8.0): anything the Redis client throws — an \Exception (no server, a dropped
+ * connection) or an \Error (a class or interface of the bundled library that cannot be loaded) —
+ * is treated like "no server": the transient counters answer, the request goes on.
+ *
  * @package GoldtWebMCP
  */
 class Rate_Limiter {
@@ -139,7 +143,7 @@ class Rate_Limiter {
 			$client = new \Predis\Client( $redis_config );
 			$client->ping();
 			return $client;
-		} catch ( \Exception $e ) {
+		} catch ( \Throwable $e ) {
 			self::redis_down( 'Redis connection failed - ' . $e->getMessage(), 'redis_init' );
 			return false;
 		}
@@ -256,7 +260,7 @@ class Rate_Limiter {
 			}
 
 			return array( 'limited' => false );
-		} catch ( \Exception $e ) {
+		} catch ( \Throwable $e ) {
 			self::redis_down( 'Redis rate check failed - ' . $e->getMessage(), 'rate_check' );
 			return $this->check_rate_transients( $key_minute, $key_hour );
 		}
@@ -316,7 +320,7 @@ class Rate_Limiter {
 			if ( 1 === $current ) {
 				$redis->expire( $key, $expiry );
 			}
-		} catch ( \Exception $e ) {
+		} catch ( \Throwable $e ) {
 			self::redis_down( 'Redis increment failed - ' . $e->getMessage(), 'increment' );
 			$this->increment_transient( $key, $expiry );
 		}
@@ -372,7 +376,7 @@ class Rate_Limiter {
 		if ( $this->redis() ) {
 			try {
 				$counts = array( (int) $this->redis()->get( $key_minute ), (int) $this->redis()->get( $key_hour ) );
-			} catch ( \Exception $e ) {
+			} catch ( \Throwable $e ) {
 				self::redis_down( 'Redis read failed - ' . $e->getMessage(), 'remaining' );
 			}
 		}
@@ -415,7 +419,7 @@ class Rate_Limiter {
 				$this->redis()->del( $key_minute );
 				$this->redis()->del( $key_hour );
 				return;
-			} catch ( \Exception $e ) {
+			} catch ( \Throwable $e ) {
 				self::redis_down( 'Redis delete failed - ' . $e->getMessage(), 'reset' );
 			}
 		}
