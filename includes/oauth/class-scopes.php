@@ -246,7 +246,7 @@ class Scopes {
 	 * Whether a user currently holds the WordPress capability behind a scope.
 	 *
 	 * A built-in scope that is not gated (`read`) returns true. A scope that is neither
-	 * built-in nor brought by an add-on that is active right now is DENIED (since 1.7.1):
+	 * built-in nor brought by an add-on that is active right now is DENIED (after 1.7.0):
 	 * a name nobody defines gates nothing, so it must not open anything either — this is
 	 * what stops a token that still carries the scope of a deactivated or unlicensed
 	 * add-on, and a tool registered with a mistyped scope.

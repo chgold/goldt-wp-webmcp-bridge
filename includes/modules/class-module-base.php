@@ -154,7 +154,9 @@ abstract class Module_Base {
 	 * shipped without required_scope, relying on the pre-1.2.12 `read` default
 	 * (WooCommerce AI Connect <= 1.4.4: the shopper's own cart). They keep `read`
 	 * so shop customers — who no longer receive the write scope — can still use
-	 * them. Every other undeclared tool fails closed. Filter:
+	 * them. (The WooCommerce add-on itself lets an app's token reach the customer's
+	 * real cart only with its own `customer` scope; a read-only token gets a
+	 * throw-away cart.) Every other undeclared tool fails closed. Filter:
 	 * goldtwmcp_legacy_read_tools.
 	 *
 	 * @var string[]

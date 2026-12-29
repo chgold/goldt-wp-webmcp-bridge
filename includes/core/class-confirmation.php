@@ -904,7 +904,7 @@ class Confirmation {
 	 * filled in). An address with a user name, a backslash, white space or a control
 	 * character is refused: browsers and PHP do not read those the same way.
 	 *
-	 * @since 1.7.1
+	 * @since 1.7.0 (unreleased, after 1.7.0)
 	 * @param string $url Address to check.
 	 * @return bool
 	 */
@@ -936,7 +936,7 @@ class Confirmation {
 	 * Is this request the user deciding in their own signed-in browser session?
 	 *
 	 * confirm() and reject() used to trust their caller ("the caller has verified the
-	 * session"). Since 1.7.1 they check it themselves, so no code path — an add-on's page,
+	 * session"). After 1.7.0 they check it themselves, so no code path — an add-on's page,
 	 * a tool, a REST route — can decide for the user from a request that was signed in
 	 * with an access token:
 	 *   - a request that carries an Authorization header with a Bearer token is refused,
@@ -947,7 +947,7 @@ class Confirmation {
 	 *     runs it already controls the site) is accepted — the test suites decide this
 	 *     way; the goldtwmcp_confirmation_cli_decisions filter turns it off.
 	 *
-	 * @since 1.7.1
+	 * @since 1.7.0 (unreleased, after 1.7.0)
 	 * @return bool
 	 */
 	public static function is_user_decision_context() {
@@ -959,7 +959,7 @@ class Confirmation {
 			/**
 			 * Filter whether confirm() / reject() may be called from WP-CLI.
 			 *
-			 * @since 1.7.1
+			 * @since 1.7.0 (unreleased, after 1.7.0)
 			 * @param bool $allowed Default true.
 			 */
 			if ( apply_filters( 'goldtwmcp_confirmation_cli_decisions', true ) ) {

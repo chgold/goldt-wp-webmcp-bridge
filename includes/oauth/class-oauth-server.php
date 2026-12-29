@@ -796,7 +796,7 @@ class OAuth_Server {
 		foreach ( $requested_scopes as $scope ) {
 			// A scope nobody defines right now cannot be asked for, whatever the app's row
 			// says: an app approved by hand with an add-on's scope keeps the name in its
-			// row after the add-on is deactivated (since 1.7.1).
+			// row after the add-on is deactivated (after 1.7.0).
 			if ( ! is_string( $scope ) || ! Scopes::validate_scope( $scope ) ) {
 				return false;
 			}
