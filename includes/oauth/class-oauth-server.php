@@ -794,6 +794,12 @@ class OAuth_Server {
 		$own_list = 0 === strpos( (string) $client_id, Approved_Apps::PREFIX );
 
 		foreach ( $requested_scopes as $scope ) {
+			// A scope nobody defines right now cannot be asked for, whatever the app's row
+			// says: an app approved by hand with an add-on's scope keeps the name in its
+			// row after the add-on is deactivated (since 1.7.1).
+			if ( ! is_string( $scope ) || ! Scopes::validate_scope( $scope ) ) {
+				return false;
+			}
 			if ( in_array( $scope, $allowed_scopes, true ) ) {
 				continue;
 			}

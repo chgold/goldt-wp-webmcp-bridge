@@ -57,7 +57,13 @@ class Scopes {
 	}
 
 	/**
-	 * The built-in scopes (an add-on cannot replace one) and names an add-on may not take.
+	 * The built-in scopes (an add-on cannot replace one). Every other scope exists only
+	 * while an add-on brings it (get_addon_scopes()).
+	 */
+	const BUILT_IN = array( 'read', 'write', 'delete', 'manage_users', 'admin' );
+
+	/**
+	 * Names an add-on may not take: the built-in scopes and the OpenID / OAuth standard ones.
 	 */
 	const RESERVED = array( 'read', 'write', 'delete', 'manage_users', 'admin', 'offline_access', 'openid', 'profile', 'email' );
 
@@ -191,17 +197,24 @@ class Scopes {
 	/**
 	 * Whether a user currently holds the WordPress capability behind a scope.
 	 *
-	 * Ungated scopes (read, unknown) always return true.
+	 * A built-in scope that is not gated (`read`) returns true. A scope that is neither
+	 * built-in nor brought by an add-on that is active right now is DENIED (since 1.7.1):
+	 * a name nobody defines gates nothing, so it must not open anything either — this is
+	 * what stops a token that still carries the scope of a deactivated or unlicensed
+	 * add-on, and a tool registered with a mistyped scope.
 	 *
 	 * @param string $scope   Scope identifier.
 	 * @param int    $user_id WordPress user ID.
 	 * @return bool
 	 */
 	public static function user_can_use_scope( $scope, $user_id ) {
+		if ( ! is_string( $scope ) || '' === $scope ) {
+			return false;
+		}
 		$map = self::get_scope_capabilities();
 
 		if ( ! isset( $map[ $scope ] ) ) {
-			return true;
+			return in_array( $scope, self::BUILT_IN, true );
 		}
 
 		foreach ( (array) $map[ $scope ] as $cap ) {
