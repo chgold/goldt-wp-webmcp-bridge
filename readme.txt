@@ -4,7 +4,7 @@ Tags: ai, servio, rest-api, oauth, ai-agent
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -370,6 +370,17 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 
 == Changelog ==
 
+= 1.8.0 - 2026-12-29 =
+* Changed (security, also on updated sites): tools offered to other plugins as WordPress Abilities are now read-only by default. When the WordPress MCP Adapter, an AI feature of WordPress or another plugin on the site runs our tools as Abilities, it gets only the tools that read; tools that change things are not offered and a call to one is refused and written to the AI activity log. New setting under Goldnat AI Connect > Connect AI apps (MCP) > "Tools through other plugins (WordPress Abilities)": only tools that read (default) / all tools / off (filter `goldtwmcp_abilities_mode`). A site that updates from an earlier version moves to read-only on this path too; administrators see a one-time notice with a link to the setting. Our own connection - the prompt, the tool address and the MCP address, with the user's approval - is not changed.
+* New: "Drafts only" for AI (Goldnat AI Connect > Settings > AI changes; off by default). When it is on, everything an AI agent writes - posts, pages, products and other public content - is saved as a draft whatever status it asks for, and the answer tells the agent so and gives the edit link. An agent cannot publish or schedule; a person does. Taking an item off the site (back to draft, pending or private) and editing drafts work as usual. A change to an item that is already published, or scheduled for publication, is not made on the first call: the agent is told the item is live (or will go public by itself at its date) and nothing is changed; the change is made only when it sends the same call again with `"acknowledge_live": true`, and the AI activity log records it. Or choose "Refuse" and such items cannot be changed by an agent at all. An agent can never publish a scheduled item or move its date. Checked on every way in (tool address, MCP address, WordPress Abilities, an approval given later, a standing approval). The acknowledgement never replaces the user's own approval. Hosts can fix the switch with `define( 'GOLDTWMCP_DRAFTS_ONLY', true );` (filters `goldtwmcp_drafts_only`, `goldtwmcp_drafts_only_published`, `goldtwmcp_drafts_only_post_type`). Limit: changes that do not go through WordPress's post save (a product's price, SEO fields, terms, comments) are not held as drafts.
+* New: a small, dismissible request to rate the plugin. It is shown only to administrators, only on the Goldnat AI Connect screens, and only after real use (at least 25 successful AI actions, 14 days since installation, activity in the last 30 days). Three answers: rate / maybe later / do not ask again. Nothing is sent to us.
+* Fix: a site without a Redis server is quieter and faster - the plugin no longer tries to connect to Redis on every request and no longer fills the error log. A site with Redis works as before.
+* Fix (reliability): any failure of the Redis client now falls back to the built-in rate-limit counters instead of stopping the request. Before, on a site with a Redis server and a package that missed one library folder, the tool addresses answered with an error.
+* Fix (packaging): the `psr/http-message` library files are now part of the plugin's own source, so every package built from it contains them. The package on wordpress.org always had them; packages downloaded from our own store (1.2.17 to 1.7.0) did not.
+* Fix: a tool that an add-on registers late in the page load (for example the tools of the Elementor add-on) is now offered as a WordPress Ability too.
+* Translations: Hebrew for all new texts. Other languages show the new texts in English for now.
+* Tests: tests/abilities-guard-regression.php, tests/abilities-late-tools-regression.php, tests/abilities-mcp-adapter-proof.php, tests/drafts-only-regression.php, tests/rating-notice-regression.php, tests/redis-fallback-regression.php, tests/vendor-files-regression.php.
+
 = 1.7.0 - 2026-12-22 =
 * New: one-click connect. A "Connect to Claude" button on Goldnat AI Connect > Connect AI apps (MCP), and in a new "Connect an AI app" section on every signed-in user's own profile page. It opens Claude's "Add custom connector" window with this site's name and MCP address already filled in (Claude's documented install link); you click Add, then Connect, sign in on this site and approve. Nothing to copy. Administrators also get the same link for a Claude Team or Enterprise organization.
 * New: a "Copy address" button for ChatGPT and other MCP apps (they have no documented link that fills in the address).
@@ -417,6 +428,9 @@ n8n renews the sign-in by itself (refresh token), so the workflow keeps working 
 * The changelog of version 1.2.18 and earlier is in changelog.txt, included with the plugin.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+Tools used through other plugins (WordPress Abilities) become read-only by default, also on your site - one setting changes it. New optional "Drafts only" mode for AI. Your own AI connections are not changed.
 
 = 1.7.0 =
 One-click connect: a "Connect to Claude" button for administrators and for every member on their own profile. Sign-in and permissions are unchanged.

@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v3.
 msgid ""
 msgstr ""
-"Project-Id-Version: Goldnat AI Connect 1.7.0\n"
+"Project-Id-Version: Goldnat AI Connect 1.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goldt-webmcp-bridge\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T04:06:27+00:00\n"
+"POT-Creation-Date: 2026-12-29T08:34:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: goldt-webmcp-bridge\n"
@@ -1159,7 +1159,7 @@ msgid "An agent cannot publish or schedule; a person on the site does that."
 msgstr ""
 
 #: includes/class-goldtwmcp.php:998
-msgid "Items that are already published"
+msgid "Items that are already published or scheduled"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:1001
@@ -1167,15 +1167,15 @@ msgid "Allow changes after a warning (default)"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:1005
-msgid "Refuse: an agent cannot change published content"
+msgid "Refuse: an agent cannot change published or scheduled content"
 msgstr ""
 
 #: includes/class-goldtwmcp.php:1007
-msgid "WordPress cannot hold a change to a published item as a draft: it shows on the site at once. With \"Allow changes after a warning\" the agent is first told that the item is live and nothing is changed; the change is made only when the agent sends the same request again and states that it knows the item is live. This is written to the AI activity log. Used only while \"Drafts only\" is on."
+msgid "WordPress cannot hold a change to a published item as a draft: it shows on the site at once. A scheduled item is not public yet, but it is published by itself at its date, so a change to it reaches visitors with no person looking. With \"Allow changes after a warning\" the agent is first told that the item is live or scheduled and nothing is changed; the change is made only when the agent sends the same request again and states that it knows. This is written to the AI activity log. Used only while \"Drafts only\" is on."
 msgstr ""
 
 #: includes/class-goldtwmcp.php:1008
-msgid "The warning is only for a change to an item visitors see right now. Taking an item off the site (back to draft, pending or private) needs no warning under either choice, and neither does editing a draft. With \"Refuse\", scheduled items cannot be changed either."
+msgid "The warning is only for a change to an item visitors see right now, or to an item scheduled for publication. Taking an item off the site or cancelling its schedule (back to draft, pending or private) needs no warning under either choice, and neither does editing a draft. An agent can never publish a scheduled item or move its date."
 msgstr ""
 
 #: includes/class-goldtwmcp.php:1011
@@ -1415,32 +1415,42 @@ msgid "%1$s may now run %2$s without asking you."
 msgstr ""
 
 #. translators: %s: the name of a tool argument, e.g. "acknowledge_live": true (not translated).
-#: includes/core/class-drafts-only-mode.php:296
+#: includes/core/class-drafts-only-mode.php:307
+#, php-format
+msgid "Not done yet: this item is scheduled for publication, so a change to it goes public by itself at its date, with no person looking — this site is in drafts-only mode for AI. Nothing was changed. If the user wants the scheduled item changed, send the same call again with %s. Otherwise move it back to draft, or prepare the new text as a new draft."
+msgstr ""
+
+#. translators: %s: the name of a tool argument, e.g. "acknowledge_live": true (not translated).
+#: includes/core/class-drafts-only-mode.php:314
 #, php-format
 msgid "Not done yet: this item is already published, so a change to it shows on the site immediately — this site is in drafts-only mode for AI, and WordPress cannot hold a change to a published item as a draft. Nothing was changed. If the user wants the published item changed now, send the same call again with %s. Otherwise prepare the new text as a new draft."
 msgstr ""
 
-#: includes/core/class-drafts-only-mode.php:301
+#: includes/core/class-drafts-only-mode.php:319
 msgid "Not done: this site is in drafts-only mode for AI, and this item is scheduled for publication. An AI agent cannot change it here; a person on the site makes the change. Nothing was changed. You can move it back to draft, or prepare the new text as a new draft."
 msgstr ""
 
-#: includes/core/class-drafts-only-mode.php:304
+#: includes/core/class-drafts-only-mode.php:322
 msgid "Not done: this site is in drafts-only mode for AI, and this item is already published. An AI agent cannot change published content here; a person on the site makes the change. Nothing was changed. You can prepare the new text as a new draft instead, or unpublish the item."
 msgstr ""
 
-#: includes/core/class-drafts-only-mode.php:306
+#: includes/core/class-drafts-only-mode.php:324
 msgid "Not done: this site is in drafts-only mode for AI. A person on the site publishes or schedules; an AI agent saves drafts. Nothing was changed."
 msgstr ""
 
-#: includes/core/class-drafts-only-mode.php:315
+#: includes/core/class-drafts-only-mode.php:333
 msgid "Saved as a DRAFT, not published: this site is in drafts-only mode for AI, so a person on the site reviews and publishes it. Tell the user it is a draft and give them the edit link. Do not say it was published, whatever status appears elsewhere in this result."
 msgstr ""
 
-#: includes/core/class-drafts-only-mode.php:325
+#: includes/core/class-drafts-only-mode.php:343
 msgid "Changed on the live site: this item is published, and the change is visible to visitors now (drafts-only mode for AI; you sent the acknowledgement). Tell the user the published item was changed."
 msgstr ""
 
-#: includes/core/class-drafts-only-mode.php:336
+#: includes/core/class-drafts-only-mode.php:354
+msgid "Changed a scheduled item: it is not public yet, but it will be published with this change at its date, by itself (drafts-only mode for AI; you sent the acknowledgement). Tell the user the scheduled item was changed and give them the edit link."
+msgstr ""
+
+#: includes/core/class-drafts-only-mode.php:365
 msgid "Done: this item is no longer public — visitors do not see it now, and it will not be published until a person on the site publishes it. Tell the user it was unpublished and give them the edit link."
 msgstr ""
 
