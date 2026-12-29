@@ -935,7 +935,7 @@ class Confirmation {
 	/**
 	 * Is this request the user deciding in their own signed-in browser session?
 	 *
-	 * confirm() and reject() used to trust their caller ("the caller has verified the
+	 * Before, confirm() and reject() trusted their caller ("the caller has verified the
 	 * session"). After 1.7.0 they check it themselves, so no code path — an add-on's page,
 	 * a tool, a REST route — can decide for the user from a request that was signed in
 	 * with an access token:

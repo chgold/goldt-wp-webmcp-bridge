@@ -20,7 +20,7 @@
  * @package GoldtWebMCP
  */
 
-// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.DB.DirectDatabaseQuery, Generic.Files.OneObjectStructurePerFile, Squiz.Commenting, WordPress.Security.ValidatedSanitizedInput -- CLI test script.
+// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.DB.DirectDatabaseQuery, Generic.Files.OneObjectStructurePerFile, Squiz.Commenting, WordPress.Security.ValidatedSanitizedInput, WordPress.Files.FileName -- CLI test script.
 if ( ! defined( 'WP_CLI' ) ) {
 	exit;
 }
@@ -81,7 +81,7 @@ $cookie = static function ( $uid ) {
 	return wp_generate_auth_cookie( $uid, $exp, 'logged_in', $token );
 };
 try {
-	$make = static function ( $n ) use ( $tag, &$users ) {
+	$make     = static function ( $n ) use ( $tag, &$users ) {
 		$id      = (int) wp_insert_user(
 			array(
 				'user_login' => $tag . '_' . $n,
@@ -93,8 +93,8 @@ try {
 		$users[] = $id;
 		return $id;
 	};
-	$owner = $make( 'owner' );
-	$other = $make( 'other' );
+	$owner    = $make( 'owner' );
+	$other    = $make( 'other' );
 	$endpoint = GoldtWebMCP_Plugin::instance()->get_tools_endpoint();
 	$endpoint->register_module( new QACg_Module( null ) );
 	$gateway = goldtwmcp_tool_gateway();
@@ -114,10 +114,10 @@ try {
 		'REDIRECT_HTTP_AUTHORIZATION' => 'Bearer anything',
 		'HTTP_AUTHORIZATION '         => 'bearer lower-case',
 	) as $key => $value ) {
-		$key              = trim( $key );
-		$_SERVER[ $key ]  = $value;
-		$out              = Confirmation::confirm( $id );
-		$rej              = Confirmation::reject( $id );
+		$key             = trim( $key );
+		$_SERVER[ $key ] = $value;
+		$out             = Confirmation::confirm( $id );
+		$rej             = Confirmation::reject( $id );
 		$check( false === $out['ok'] && 'not_allowed' === $out['status'] && false === $rej && 'pending' === $status( $id ) && 0 === QACg_Module::$runs, "B1 {$key}: {$value} → confirm refused (not_allowed), reject refused, the action still waits, nothing ran", array( $out, $rej, $status( $id ) ) );
 		unset( $_SERVER[ $key ] );
 	}
@@ -171,53 +171,57 @@ try {
 	$check( false === Confirmation::is_user_decision_context(), 'O6 … false for nobody' );
 
 	echo "\n== 4. The add-on's confirm address: same scheme, host and port as the site ==\n";
-	$home   = home_url( '/' );
-	$p      = wp_parse_url( $home );
-	$scheme = strtolower( (string) $p['scheme'] );
-	$host   = strtolower( (string) $p['host'] );
-	$port   = isset( $p['port'] ) ? (int) $p['port'] : ( 'https' === $scheme ? 443 : 80 );
-	$hp     = $host . ( isset( $p['port'] ) ? ':' . $port : '' );
+	$home         = home_url( '/' );
+	$p            = wp_parse_url( $home );
+	$scheme       = strtolower( (string) $p['scheme'] );
+	$host         = strtolower( (string) $p['host'] );
+	$port         = isset( $p['port'] ) ? (int) $p['port'] : ( 'https' === $scheme ? 443 : 80 );
+	$hp           = $host . ( isset( $p['port'] ) ? ':' . $port : '' );
 	$other_scheme = 'https' === $scheme ? 'http' : 'https';
-	$base   = Confirmation::confirm_url( 'conf_x', $owner );
-	$try    = '';
-	$own    = static function ( $url, $cid, $user, $tool ) use ( &$try ) {
+	$base         = Confirmation::confirm_url( 'conf_x', $owner );
+	$try          = '';
+	$own          = static function ( $url, $cid, $user, $tool ) use ( &$try ) {
 		return 'qacg.ownTool' === $tool ? $try : $url;
 	};
 	add_filter( 'goldtwmcp_confirm_url', $own, 10, 4 );
 	$good = array(
-		'same origin'                 => home_url( '/my-account/?confirm=conf_x' ),
-		'host in another case'        => $scheme . '://' . strtoupper( $hp ) . '/my-account/?c=1',
+		'same origin'                  => home_url( '/my-account/?confirm=conf_x' ),
+		'host in another case'         => $scheme . '://' . strtoupper( $hp ) . '/my-account/?c=1',
 		'the default port spelled out' => isset( $p['port'] ) ? $scheme . '://' . $hp . '/x' : $scheme . '://' . $host . ':' . $port . '/x',
 	);
 	foreach ( $good as $label => $u ) {
 		$try = $u;
 		$got = Confirmation::confirm_url( 'conf_x', $owner, 'qacg.ownTool' );
-		$check( $base !== $got && esc_url_raw( $u ) === $got && Confirmation::same_origin_as_home( $u ), "U1 accepted: {$label}", array( $u, $got ) );
+		$check( $got !== $base && esc_url_raw( $u ) === $got && Confirmation::same_origin_as_home( $u ), "U1 accepted: {$label}", array( $u, $got ) );
 	}
 	$bad = array(
-		'another host'                    => 'https://evil.example/confirm?id=1',
-		'the other scheme'                => $other_scheme . '://' . $host . '/my-account/',
-		'another port'                    => $scheme . '://' . $host . ':8444/my-account/',
+		'another host'                     => 'https://evil.example/confirm?id=1',
+		'the other scheme'                 => $other_scheme . '://' . $host . '/my-account/',
+		'another port'                     => $scheme . '://' . $host . ':8444/my-account/',
 		'the other scheme\'s default port' => $scheme . '://' . $host . ':' . ( 443 === $port ? 80 : 443 ) . '/my-account/',
-		'a sub-domain'                    => $scheme . '://pay.' . $hp . '/x',
-		'the host as a prefix'            => $scheme . '://' . $host . '.evil.example/x',
-		'a user name before the host'     => $scheme . '://' . $host . '@evil.example/x',
-		'a user name on our host'         => $scheme . '://user:pass@' . $hp . '/x',
-		'a backslash'                     => $scheme . '://' . $hp . '\\@evil.example/x',
-		'white space'                     => $scheme . '://' . $hp . "/x\n",
-		'no scheme'                       => '//' . $hp . '/my-account/',
-		'a relative path'                 => '/my-account/',
-		'javascript:'                     => 'javascript:alert(1)',
-		'data:'                           => 'data:text/html,x',
-		'empty'                           => '',
+		'a sub-domain'                     => $scheme . '://pay.' . $hp . '/x',
+		'the host as a prefix'             => $scheme . '://' . $host . '.evil.example/x',
+		'a user name before the host'      => $scheme . '://' . $host . '@evil.example/x',
+		'a user name on our host'          => $scheme . '://user:pass@' . $hp . '/x',
+		'a backslash'                      => $scheme . '://' . $hp . '\\@evil.example/x',
+		'white space'                      => $scheme . '://' . $hp . "/x\n",
+		'no scheme'                        => '//' . $hp . '/my-account/',
+		'a relative path'                  => '/my-account/',
+		'javascript:'                      => 'javascript:alert(1)',
+		'data:'                            => 'data:text/html,x',
+		'empty'                            => '',
 	);
 	foreach ( $bad as $label => $u ) {
 		$try = $u;
-		$check( $base === Confirmation::confirm_url( 'conf_x', $owner, 'qacg.ownTool' ) && ! Confirmation::same_origin_as_home( $u ), "U2 ignored (wp-admin page instead): {$label}", $u );
+		$check( Confirmation::confirm_url( 'conf_x', $owner, 'qacg.ownTool' ) === $base && ! Confirmation::same_origin_as_home( $u ), "U2 ignored (wp-admin page instead): {$label}", $u );
 	}
-	foreach ( array( 'an array' => array( 'x' ), 'null' => null, 'false' => false ) as $label => $u ) {
+	foreach ( array(
+		'an array' => array( 'x' ),
+		'null'     => null,
+		'false'    => false,
+	) as $label => $u ) {
 		$try = $u;
-		$check( $base === Confirmation::confirm_url( 'conf_x', $owner, 'qacg.ownTool' ), "U3 ignored: {$label}" );
+		$check( Confirmation::confirm_url( 'conf_x', $owner, 'qacg.ownTool' ) === $base, "U3 ignored: {$label}" );
 	}
 	remove_filter( 'goldtwmcp_confirm_url', $own, 10 );
 } finally {

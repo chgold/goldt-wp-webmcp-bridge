@@ -228,11 +228,19 @@ function qav2_hdr( array $r, $name ) {
 }
 
 function qav2_as( $uid, callable $fn ) {
+	// What the user does on the site's own pages carries no access token: the header the last
+	// simulated agent call left behind is taken away (Confirmation::confirm() / reject() refuse a
+	// request that carries a Bearer token — tests/confirmation-guard-regression.php).
+	$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? null;
+	unset( $_SERVER['HTTP_AUTHORIZATION'] );
 	wp_set_current_user( $uid );
 	try {
 		return $fn();
 	} finally {
 		wp_set_current_user( 0 );
+		if ( null !== $auth ) {
+			$_SERVER['HTTP_AUTHORIZATION'] = $auth;
+		}
 	}
 }
 

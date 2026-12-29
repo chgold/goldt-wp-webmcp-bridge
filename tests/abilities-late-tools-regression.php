@@ -30,7 +30,7 @@
  * @package GoldtWebMCP
  */
 
-// phpcs:disable WordPress.WP.CapitalPDangit.MisspelledInText, WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.Security.EscapeOutput.ExceptionNotEscaped, WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals, WordPress.PHP.DevelopmentFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, Generic.Files.OneObjectStructurePerFile, Squiz.Commenting, Universal.Files.SeparateFunctionsFromOO -- CLI test script (runs inside wp eval-file).
+// phpcs:disable WordPress.WP.CapitalPDangit.MisspelledInText, WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.Security.EscapeOutput.ExceptionNotEscaped, WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.NamingConventions.PrefixAllGlobals, WordPress.PHP.DevelopmentFunctions, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, Generic.Files.OneObjectStructurePerFile, Squiz.Commenting, Universal.Files.SeparateFunctionsFromOO, WordPress.Files.FileName -- CLI test script (runs inside wp eval-file).
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	exit;
 }
@@ -69,7 +69,10 @@ if ( ! function_exists( 'goldtwmcp_qa_late_module' ) ) {
 						'callback'       => static function () use ( $module, $tool ) {
 							$key                                    = $module . '.' . $tool;
 							GoldtWMCP_QA_Late_Module::$runs[ $key ] = ( GoldtWMCP_QA_Late_Module::$runs[ $key ] ?? 0 ) + 1;
-							return array( 'ok' => true, 'tool' => $key );
+							return array(
+								'ok'   => true,
+								'tool' => $key,
+							);
 						},
 					);
 					if ( null !== $confirmation ) {
@@ -94,9 +97,9 @@ if ( ! function_exists( 'did_action' ) || ! did_action( 'plugins_loaded' ) ) {
 			if ( ! function_exists( 'wp_get_abilities' ) || ! class_exists( 'GoldtWebMCP_Plugin' ) ) {
 				return;
 			}
-			$before                                  = (int) did_action( 'wp_abilities_api_init' );
-			$n                                       = count( wp_get_abilities() );
-			$GLOBALS['goldtwmcp_qa_late']['opened']  = array(
+			$before                                 = (int) did_action( 'wp_abilities_api_init' );
+			$n                                      = count( wp_get_abilities() );
+			$GLOBALS['goldtwmcp_qa_late']['opened'] = array(
 				'by_us'     => 0 === $before && 1 === (int) did_action( 'wp_abilities_api_init' ),
 				'abilities' => $n,
 				'tools'     => count( GoldtWebMCP_Plugin::instance()->get_tools_endpoint()->get_all_tools() ),
@@ -154,14 +157,14 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 add_filter( 'pre_wp_mail', '__return_false' );
 
 global $wpdb;
-$fail  = 0;
-$pass  = 0;
-$users = array();
-$check = static function ( $ok, $label, $extra = null ) use ( &$fail, &$pass ) {
+$fail     = 0;
+$pass     = 0;
+$users    = array();
+$check    = static function ( $ok, $label, $extra = null ) use ( &$fail, &$pass ) {
 	echo ( $ok ? 'PASS ' : 'FAIL ' ) . $label . ( ! $ok && null !== $extra ? ' → ' . substr( (string) wp_json_encode( $extra ), 0, 300 ) : '' ) . "\n";
 	$ok ? ++$pass : ++$fail;
 };
-$user  = static function ( $role ) use ( &$users ) {
+$user     = static function ( $role ) use ( &$users ) {
 	$login = 'qa_late_' . $role . '_' . wp_generate_password( 6, false, false );
 	$id    = wp_insert_user(
 		array(
@@ -177,10 +180,10 @@ $user  = static function ( $role ) use ( &$users ) {
 	$users[] = (int) $id;
 	return (int) $id;
 };
-$has   = static function ( $tool ) {
+$has      = static function ( $tool ) {
 	return wp_has_ability( Abilities_Bridge::ability_name( $tool ) );
 };
-$goldnat = static function () {
+$goldnat  = static function () {
 	return count( wp_get_abilities( array( 'category' => Abilities_Bridge::CATEGORY ) ) );
 };
 $plugin   = GoldtWebMCP_Plugin::instance();
@@ -259,7 +262,7 @@ try {
 	do_action( 'goldtwmcp_module_registered', $m2 );
 	$bridge->prune_unpublished();
 	restore_error_handler();
-	$check( 0 === $added && $count === $goldnat() && $mapped === count( $bridge->registered() ) && 0 === $wrong, 'L11 nothing is registered twice: sync again / the same events again add nothing and WordPress reports nothing', array( $added, $goldnat() - $count, $wrong ) );
+	$check( 0 === $added && $goldnat() === $count && count( $bridge->registered() ) === $mapped && 0 === $wrong, 'L11 nothing is registered twice: sync again / the same events again add nothing and WordPress reports nothing', array( $added, $goldnat() - $count, $wrong ) );
 	$check( count( $bridge->registered() ) === $goldnat(), 'L12 the bridge\'s own list equals the Abilities of our category (' . $goldnat() . ')' );
 
 	// Every published tool of the site that is offered is an Ability (the real case: add-ons that register on init).

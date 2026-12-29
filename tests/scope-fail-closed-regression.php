@@ -23,7 +23,7 @@
  * @package GoldtWebMCP
  */
 
-// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.DB.DirectDatabaseQuery, Generic.Files.OneObjectStructurePerFile, Squiz.Commenting -- CLI test script.
+// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals, WordPress.WP.GlobalVariablesOverride.Prohibited, WordPress.DB.DirectDatabaseQuery, Generic.Files.OneObjectStructurePerFile, Squiz.Commenting, WordPress.Files.FileName -- CLI test script.
 if ( ! defined( 'WP_CLI' ) ) {
 	exit;
 }
@@ -34,8 +34,8 @@ use GoldtWebMCP\OAuth\Approved_Apps;
  * Throw-away module: one tool behind an add-on scope, one behind a name nobody defines, one read tool.
  */
 class QASfc_Module extends \GoldtWebMCP\Modules\Module_Base {
-	public static $addon_scope    = '';
-	protected $module_name        = 'qasfc';
+	public static $addon_scope = '';
+	protected $module_name     = 'qasfc';
 
 	protected function register_tools() {
 		foreach ( array(
@@ -63,9 +63,9 @@ class QASfc_Module extends \GoldtWebMCP\Modules\Module_Base {
 	}
 }
 
-$pass  = 0;
-$fail  = 0;
-$check = static function ( $ok, $label, $extra = null ) use ( &$pass, &$fail ) {
+$pass   = 0;
+$fail   = 0;
+$check  = static function ( $ok, $label, $extra = null ) use ( &$pass, &$fail ) {
 	$ok ? ++$pass : ++$fail;
 	echo ( $ok ? '  ok   ' : '  FAIL ' ) . $label . ( ! $ok && null !== $extra ? ' → ' . substr( (string) wp_json_encode( $extra ), 0, 300 ) : '' ) . "\n";
 };
@@ -134,7 +134,7 @@ $rest   = static function ( $endpoint, $token, $uid, $tool ) {
 	return array( $r instanceof WP_REST_Response ? (int) $r->get_status() : 200, 'ok' );
 };
 try {
-	$make = static function ( $role ) use ( $tag, &$users ) {
+	$make  = static function ( $role ) use ( $tag, &$users ) {
 		$id      = (int) wp_insert_user(
 			array(
 				'user_login' => $tag . '_' . $role,
