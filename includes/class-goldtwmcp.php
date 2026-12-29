@@ -157,6 +157,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-token-registry-admin.php';
 		require_once GOLDTWMCP_PATH . 'includes/user/class-my-tokens-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/user/class-confirmation-page.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-saved-notice.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-grant-settings.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-audit-admin-pages.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-mcp-settings.php';
@@ -894,7 +895,7 @@ class GoldtWebMCP_Plugin {
 				if ( ! in_array( $user_id, $blacklisted_users, true ) ) {
 					$blacklisted_users[] = $user_id;
 					update_option( 'goldtwmcp_blacklisted_users', $blacklisted_users );
-					echo '<div class="notice notice-success"><p>' . esc_html__( 'User access revoked successfully.', 'goldt-webmcp-bridge' ) . '</p></div>';
+					\GoldtWebMCP\Admin\Saved_Notice::render( __( 'User access revoked successfully.', 'goldt-webmcp-bridge' ) );
 				}
 			}
 		}
@@ -909,7 +910,7 @@ class GoldtWebMCP_Plugin {
 				if ( false !== $key ) {
 					unset( $blacklisted_users[ $key ] );
 					update_option( 'goldtwmcp_blacklisted_users', array_values( $blacklisted_users ) );
-					echo '<div class="notice notice-success"><p>' . esc_html__( 'User access restored successfully.', 'goldt-webmcp-bridge' ) . '</p></div>';
+					\GoldtWebMCP\Admin\Saved_Notice::render( __( 'User access restored successfully.', 'goldt-webmcp-bridge' ) );
 				}
 			}
 		}
@@ -927,7 +928,7 @@ class GoldtWebMCP_Plugin {
 				)
 			);
 
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'All active tokens have been revoked. Connected AI agents will need to re-authorize.', 'goldt-webmcp-bridge' ) . '</p></div>';
+			\GoldtWebMCP\Admin\Saved_Notice::render( __( 'All active tokens have been revoked. Connected AI agents will need to re-authorize.', 'goldt-webmcp-bridge' ) );
 		}
 
 		if ( isset( $_POST['goldtwmcp_save_settings'] ) ) {
@@ -961,7 +962,7 @@ class GoldtWebMCP_Plugin {
 			$content_fields = isset( $_POST['goldtwmcp_content_fields'] ) ? sanitize_textarea_field( wp_unslash( $_POST['goldtwmcp_content_fields'] ) ) : '';
 			update_option( \GoldtWebMCP\Core\Content_Fields::OPTION, \GoldtWebMCP\Core\Content_Fields::parse_lines( $content_fields ), false );
 
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved!', 'goldt-webmcp-bridge' ) . '</p></div>';
+			\GoldtWebMCP\Admin\Saved_Notice::render( __( 'Settings saved!', 'goldt-webmcp-bridge' ) );
 		}
 
 		$rate_limit_per_minute = get_option( 'goldtwmcp_rate_limit_per_minute', 50 );
@@ -994,12 +995,17 @@ class GoldtWebMCP_Plugin {
 						<th><?php esc_html_e( 'Drafts only', 'goldt-webmcp-bridge' ); ?></th>
 						<td>
 							<label>
-								<input type="checkbox" name="ai_drafts_only" value="1" <?php checked( \GoldtWebMCP\Core\Drafts_Only_Mode::enabled() ); ?> <?php disabled( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ); ?>>
+								<input type="checkbox" name="ai_drafts_only" id="goldtwmcp-drafts-only" aria-controls="goldtwmcp-drafts-only-published" value="1" <?php checked( \GoldtWebMCP\Core\Drafts_Only_Mode::enabled() ); ?> <?php disabled( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ); ?>>
 								<?php esc_html_e( 'AI agents save drafts only; a person publishes', 'goldt-webmcp-bridge' ); ?>
 							</label>
 							<p class="description"><?php esc_html_e( 'Everything an AI agent writes (posts, pages, products and other content) is saved as a draft, whatever it asks for.', 'goldt-webmcp-bridge' ); ?><br><?php esc_html_e( 'An agent cannot publish or schedule; a person on the site does that.', 'goldt-webmcp-bridge' ); ?></p>
-							<?php $goldtwmcp_published = \GoldtWebMCP\Core\Drafts_Only_Mode::published_policy(); ?>
-							<fieldset style="margin-top: 10px;">
+							<?php
+							// A sub-setting of "Drafts only": indented, and greyed while the switch is off (it is used
+							// only while the switch is on; its help text says so). Not disabled: it stays reachable by keyboard and its value is kept.
+							$goldtwmcp_published = \GoldtWebMCP\Core\Drafts_Only_Mode::published_policy();
+							$goldtwmcp_drafts_on = \GoldtWebMCP\Core\Drafts_Only_Mode::enabled();
+							?>
+							<fieldset id="goldtwmcp-drafts-only-published" class="goldtwmcp-sub-setting<?php echo $goldtwmcp_drafts_on ? '' : ' goldtwmcp-sub-setting-off'; ?>" aria-describedby="goldtwmcp-drafts-only-published-help" style="margin-top: 10px; margin-inline-start: 24px; padding-inline-start: 12px; border-inline-start: 3px solid #dcdcde;<?php echo $goldtwmcp_drafts_on ? '' : ' opacity: 0.6;'; ?>">
 								<legend><strong><?php esc_html_e( 'Items that are already published or scheduled', 'goldt-webmcp-bridge' ); ?></strong></legend>
 								<label>
 									<input type="radio" name="ai_drafts_only_published" value="acknowledge" <?php checked( 'acknowledge', $goldtwmcp_published ); ?>>
@@ -1009,9 +1015,20 @@ class GoldtWebMCP_Plugin {
 									<input type="radio" name="ai_drafts_only_published" value="refuse" <?php checked( 'refuse', $goldtwmcp_published ); ?>>
 									<?php esc_html_e( 'Refuse: an agent cannot change published or scheduled content', 'goldt-webmcp-bridge' ); ?>
 								</label>
-								<p class="description"><?php esc_html_e( 'WordPress cannot hold a change to a published item as a draft: it shows on the site at once. A scheduled item is not public yet, but it is published by itself at its date, so a change to it reaches visitors with no person looking. With "Allow changes after a warning" the agent is first told that the item is live or scheduled and nothing is changed; the change is made only when the agent sends the same request again and states that it knows. This is written to the AI activity log. Used only while "Drafts only" is on.', 'goldt-webmcp-bridge' ); ?></p>
+								<p class="description" id="goldtwmcp-drafts-only-published-help"><?php esc_html_e( 'WordPress cannot hold a change to a published item as a draft: it shows on the site at once. A scheduled item is not public yet, but it is published by itself at its date, so a change to it reaches visitors with no person looking. With "Allow changes after a warning" the agent is first told that the item is live or scheduled and nothing is changed; the change is made only when the agent sends the same request again and states that it knows. This is written to the AI activity log. Used only while "Drafts only" is on.', 'goldt-webmcp-bridge' ); ?></p>
 								<p class="description"><?php esc_html_e( 'The warning is only for a change to an item visitors see right now, or to an item scheduled for publication. Taking an item off the site or cancelling its schedule (back to draft, pending or private) needs no warning under either choice, and neither does editing a draft. An agent can never publish a scheduled item or move its date.', 'goldt-webmcp-bridge' ); ?></p>
 							</fieldset>
+							<?php
+							// The same look follows the switch at once, before the form is saved.
+							wp_register_script( 'goldtwmcp-drafts-only-setting', false, array(), GOLDTWMCP_VERSION, true );
+							wp_enqueue_script( 'goldtwmcp-drafts-only-setting' );
+							wp_add_inline_script(
+								'goldtwmcp-drafts-only-setting',
+								'(function(){var c=document.getElementById("goldtwmcp-drafts-only"),f=document.getElementById("goldtwmcp-drafts-only-published");if(!c||!f){return;}'
+								. 'function s(){var on=c.checked;f.style.opacity=on?"":"0.6";f.classList.toggle("goldtwmcp-sub-setting-off",!on);}'
+								. 'c.addEventListener("change",s);s();})();'
+							);
+							?>
 							<?php if ( \GoldtWebMCP\Core\Drafts_Only_Mode::forced() ) : ?>
 								<p class="description"><em><?php esc_html_e( 'This setting is fixed by the GOLDTWMCP_DRAFTS_ONLY constant in wp-config.php.', 'goldt-webmcp-bridge' ); ?></em></p>
 							<?php endif; ?>
@@ -1124,6 +1141,8 @@ class GoldtWebMCP_Plugin {
 				$blacklisted_users = get_option( 'goldtwmcp_blacklisted_users', array() );
 				if ( ! empty( $blacklisted_users ) ) {
 					echo '<h4>' . esc_html__( 'Blocked Users', 'goldt-webmcp-bridge' ) . '</h4>';
+					// A wide table on a narrow screen scrolls inside its own box, not the whole page.
+					echo '<div class="goldtwmcp-table-scroll" style="overflow-x: auto; max-width: 100%;" tabindex="0" role="region" aria-label="' . esc_attr__( 'Blocked Users', 'goldt-webmcp-bridge' ) . '">';
 					echo '<table class="widefat striped">';
 					echo '<thead><tr><th>' . esc_html__( 'User ID', 'goldt-webmcp-bridge' ) . '</th><th>' . esc_html__( 'Username', 'goldt-webmcp-bridge' ) . '</th><th>' . esc_html__( 'Email', 'goldt-webmcp-bridge' ) . '</th><th>' . esc_html__( 'Action', 'goldt-webmcp-bridge' ) . '</th></tr></thead>';
 					echo '<tbody>';
@@ -1144,7 +1163,7 @@ class GoldtWebMCP_Plugin {
 							echo '</tr>';
 						}
 					}
-					echo '</tbody></table>';
+					echo '</tbody></table></div>';
 				} else {
 					echo '<p><em>' . esc_html__( 'No users are currently blocked.', 'goldt-webmcp-bridge' ) . '</em></p>';
 				}

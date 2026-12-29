@@ -89,25 +89,12 @@ class Abilities_Notice {
 	}
 
 	/**
-	 * The current screen's id + parent base ('' when there is no screen).
-	 *
-	 * @return array{0:string,1:string}
-	 */
-	private static function current_screen_parts() {
-		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen ) {
-			return array( '', '' );
-		}
-		return array( (string) $screen->id, (string) $screen->parent_base );
-	}
-
-	/**
 	 * Print the notice (admin_notices).
 	 *
 	 * @return void
 	 */
 	public function render() {
-		list( $id, $parent ) = self::current_screen_parts();
+		list( $id, $parent ) = Read_Only_Notice::current_screen_parts();
 		if ( ! self::should_show( get_current_user_id(), $id, $parent ) ) {
 			return;
 		}
@@ -151,7 +138,7 @@ class Abilities_Notice {
 	 * @return void
 	 */
 	public function enqueue() {
-		list( $id, $parent ) = self::current_screen_parts();
+		list( $id, $parent ) = Read_Only_Notice::current_screen_parts();
 		if ( ! self::should_show( get_current_user_id(), $id, $parent ) ) {
 			return;
 		}

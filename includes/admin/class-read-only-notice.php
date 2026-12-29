@@ -96,14 +96,25 @@ class Read_Only_Notice {
 	/**
 	 * The current screen's id + parent base ('' when there is no screen).
 	 *
+	 * WordPress fills WP_Screen::$parent_base late: wp-admin/admin-header.php fires
+	 * admin_enqueue_scripts first and calls set_parentage() only further down, just before
+	 * admin_notices. Until then the menu's own answer (the global $parent_file, set by
+	 * wp-admin/menu.php for every admin page) is read the same way set_parentage() reads it —
+	 * so the script of a notice is enqueued on exactly the pages the notice is printed on.
+	 *
+	 * @since 1.8.0 Public; one copy for the plugin's three notices.
 	 * @return array{0:string,1:string}
 	 */
-	private static function current_screen_parts() {
+	public static function current_screen_parts() {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( ! $screen ) {
 			return array( '', '' );
 		}
-		return array( (string) $screen->id, (string) $screen->parent_base );
+		$parent = (string) $screen->parent_base;
+		if ( '' === $parent && isset( $GLOBALS['parent_file'] ) && is_string( $GLOBALS['parent_file'] ) ) {
+			$parent = str_replace( '.php', '', (string) preg_replace( '/\?.*$/', '', $GLOBALS['parent_file'] ) );
+		}
+		return array( (string) $screen->id, $parent );
 	}
 
 	/**

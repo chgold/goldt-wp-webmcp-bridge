@@ -90,7 +90,7 @@ class Mcp_Settings {
 		}
 		echo '<div class="wrap"><h1>' . esc_html__( 'Connect AI apps (MCP)', 'goldt-webmcp-bridge' ) . '</h1>';
 		if ( $this->save() ) {
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved!', 'goldt-webmcp-bridge' ) . '</p></div>';
+			Saved_Notice::render( __( 'Settings saved!', 'goldt-webmcp-bridge' ) );
 		}
 		$url = Mcp_Metadata::endpoint_url();
 		echo '<div class="card" style="max-width:800px">';
