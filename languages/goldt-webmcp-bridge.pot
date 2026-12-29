@@ -9,18 +9,18 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T08:34:35+00:00\n"
+"POT-Creation-Date: 2026-12-29T10:39:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: goldt-webmcp-bridge\n"
 
 #. Plugin Name of the plugin
 #: goldt-webmcp-bridge.php
-#: includes/admin/class-abilities-notice.php:135
+#: includes/admin/class-abilities-notice.php:122
 #: includes/admin/class-rating-notice.php:277
-#: includes/admin/class-read-only-notice.php:189
-#: includes/class-goldtwmcp.php:708
+#: includes/admin/class-read-only-notice.php:200
 #: includes/class-goldtwmcp.php:709
+#: includes/class-goldtwmcp.php:710
 #: includes/core/class-abilities-bridge.php:349
 #: includes/core/class-audit-log.php:1368
 msgid "Goldnat AI Connect"
@@ -114,35 +114,35 @@ msgstr ""
 
 #: goldt-webmcp-bridge.php:232
 #: includes/admin/class-audit-admin-pages.php:449
-#: includes/admin/class-read-only-notice.php:185
-#: includes/class-goldtwmcp.php:719
+#: includes/admin/class-read-only-notice.php:196
 #: includes/class-goldtwmcp.php:720
+#: includes/class-goldtwmcp.php:721
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/class-abilities-notice.php:136
+#: includes/admin/class-abilities-notice.php:123
 msgid "From this version, other plugins on this site that use WordPress Abilities (for example the MCP server of another plugin) get only the tools that read. Tools that change something are no longer offered to them, because such a call does not come through a connection you approved in Goldnat AI Connect."
 msgstr ""
 
-#: includes/admin/class-abilities-notice.php:137
+#: includes/admin/class-abilities-notice.php:124
 msgid "Apps connected through Goldnat AI Connect itself work as before."
 msgstr ""
 
-#: includes/admin/class-abilities-notice.php:140
+#: includes/admin/class-abilities-notice.php:127
 msgid "Open the setting"
 msgstr ""
 
-#: includes/admin/class-abilities-notice.php:141
+#: includes/admin/class-abilities-notice.php:128
 msgid "Got it"
 msgstr ""
 
-#: includes/admin/class-abilities-notice.php:188
+#: includes/admin/class-abilities-notice.php:175
 #: includes/admin/class-audit-admin-pages.php:494
 #: includes/admin/class-audit-admin-pages.php:525
 #: includes/admin/class-audit-admin-pages.php:551
-#: includes/admin/class-rating-notice.php:384
-#: includes/admin/class-read-only-notice.php:246
-#: includes/admin/class-read-only-notice.php:273
+#: includes/admin/class-rating-notice.php:371
+#: includes/admin/class-read-only-notice.php:257
+#: includes/admin/class-read-only-notice.php:284
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
@@ -199,7 +199,7 @@ msgstr ""
 
 #: includes/admin/class-approved-apps-page.php:161
 #: includes/admin/class-mcp-settings.php:111
-#: includes/class-goldtwmcp.php:800
+#: includes/class-goldtwmcp.php:801
 msgid "MCP address"
 msgstr ""
 
@@ -634,7 +634,7 @@ msgstr ""
 
 #: includes/admin/class-grant-settings.php:103
 #: includes/admin/class-mcp-settings.php:93
-#: includes/class-goldtwmcp.php:959
+#: includes/class-goldtwmcp.php:960
 msgid "Settings saved!"
 msgstr ""
 
@@ -707,7 +707,7 @@ msgid "Apps that may show the approval inside the app itself. An app is recognis
 msgstr ""
 
 #: includes/admin/class-grant-settings.php:128
-#: includes/class-goldtwmcp.php:1081
+#: includes/class-goldtwmcp.php:1098
 msgid "Save Settings"
 msgstr ""
 
@@ -738,7 +738,7 @@ msgid "AI apps may connect directly through the MCP address."
 msgstr ""
 
 #: includes/admin/class-mcp-settings.php:114
-#: includes/class-goldtwmcp.php:1074
+#: includes/class-goldtwmcp.php:1091
 msgid "Note:"
 msgstr ""
 
@@ -822,34 +822,34 @@ msgstr ""
 msgid "Don't ask again"
 msgstr ""
 
-#: includes/admin/class-read-only-notice.php:161
-#: includes/class-goldtwmcp.php:748
+#: includes/admin/class-read-only-notice.php:172
+#: includes/class-goldtwmcp.php:749
 msgid "Read-only for AI is on: agents can read this site but cannot change anything."
 msgstr ""
 
-#: includes/admin/class-read-only-notice.php:165
+#: includes/admin/class-read-only-notice.php:176
 msgid "Read-only for AI is set by this site's configuration (wp-config.php or code), so it was not changed here."
 msgstr ""
 
-#: includes/admin/class-read-only-notice.php:190
+#: includes/admin/class-read-only-notice.php:201
 msgid "AI agents connected to this site can currently change content (create, edit and delete), within the permissions of the user who connected them."
 msgstr ""
 
 #. translators: %s: link to the plugin's Settings page
-#: includes/admin/class-read-only-notice.php:194
+#: includes/admin/class-read-only-notice.php:205
 #, php-format
 msgid "You can let them only read. You can change this at any time in %s."
 msgstr ""
 
-#: includes/admin/class-read-only-notice.php:203
+#: includes/admin/class-read-only-notice.php:214
 msgid "Turn on read-only for AI"
 msgstr ""
 
-#: includes/admin/class-read-only-notice.php:204
+#: includes/admin/class-read-only-notice.php:215
 msgid "Keep changes allowed"
 msgstr ""
 
-#: includes/admin/class-read-only-notice.php:242
+#: includes/admin/class-read-only-notice.php:253
 msgid "Invalid request."
 msgstr ""
 
@@ -1081,263 +1081,264 @@ msgid "Admins (manage_options) can manage tokens via these endpoints:"
 msgstr ""
 
 #. translators: %s: version number
-#: includes/class-goldtwmcp.php:741
+#: includes/class-goldtwmcp.php:742
 #, php-format
 msgid "✅ Goldnat AI Connect v%s is active and ready!"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:749
+#: includes/class-goldtwmcp.php:750
 msgid "Change in Settings"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:755
+#: includes/class-goldtwmcp.php:756
 msgid "Environment Status"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:804
+#: includes/class-goldtwmcp.php:805
 msgid "how to connect Claude / ChatGPT"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:806
+#: includes/class-goldtwmcp.php:807
 msgid "Off"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:829
+#: includes/class-goldtwmcp.php:830
 msgid "Dependencies Missing"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:830
+#: includes/class-goldtwmcp.php:831
 msgid "Run the following command in the plugin directory:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:896
+#: includes/class-goldtwmcp.php:897
 msgid "User access revoked successfully."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:911
+#: includes/class-goldtwmcp.php:912
 msgid "User access restored successfully."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:929
+#: includes/class-goldtwmcp.php:930
 msgid "All active tokens have been revoked. Connected AI agents will need to re-authorize."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:973
+#: includes/class-goldtwmcp.php:974
 msgid "AI changes"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:976
+#: includes/class-goldtwmcp.php:977
 msgid "Read-only for AI"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:980
+#: includes/class-goldtwmcp.php:981
 msgid "AI agents can only read on this site"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:982
+#: includes/class-goldtwmcp.php:983
 msgid "When this is on, every AI action that changes something (create, edit, delete, settings) is refused for every user and every add-on, with a clear message. Reading keeps working. Turn it off when you want agents to make changes; risky actions still ask the user to confirm."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:984
+#: includes/class-goldtwmcp.php:985
 msgid "This setting is fixed by the GOLDTWMCP_AI_READ_ONLY constant in wp-config.php."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:989
+#: includes/class-goldtwmcp.php:990
 msgid "Drafts only"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:993
+#: includes/class-goldtwmcp.php:994
 msgid "AI agents save drafts only; a person publishes"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:995
+#: includes/class-goldtwmcp.php:996
 msgid "Everything an AI agent writes (posts, pages, products and other content) is saved as a draft, whatever it asks for."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:995
+#: includes/class-goldtwmcp.php:996
 msgid "An agent cannot publish or schedule; a person on the site does that."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:998
+#: includes/class-goldtwmcp.php:1004
 msgid "Items that are already published or scheduled"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1001
+#: includes/class-goldtwmcp.php:1007
 msgid "Allow changes after a warning (default)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1005
+#: includes/class-goldtwmcp.php:1011
 msgid "Refuse: an agent cannot change published or scheduled content"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1007
+#: includes/class-goldtwmcp.php:1013
 msgid "WordPress cannot hold a change to a published item as a draft: it shows on the site at once. A scheduled item is not public yet, but it is published by itself at its date, so a change to it reaches visitors with no person looking. With \"Allow changes after a warning\" the agent is first told that the item is live or scheduled and nothing is changed; the change is made only when the agent sends the same request again and states that it knows. This is written to the AI activity log. Used only while \"Drafts only\" is on."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1008
+#: includes/class-goldtwmcp.php:1014
 msgid "The warning is only for a change to an item visitors see right now, or to an item scheduled for publication. Taking an item off the site or cancelling its schedule (back to draft, pending or private) needs no warning under either choice, and neither does editing a draft. An agent can never publish a scheduled item or move its date."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1011
+#: includes/class-goldtwmcp.php:1028
 msgid "This setting is fixed by the GOLDTWMCP_DRAFTS_ONLY constant in wp-config.php."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1017
+#: includes/class-goldtwmcp.php:1034
 msgid "API Rate Limiting"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1020
+#: includes/class-goldtwmcp.php:1037
 msgid "Rate Limit (per minute)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1023
+#: includes/class-goldtwmcp.php:1040
 msgid "Maximum API requests per minute per user"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1027
+#: includes/class-goldtwmcp.php:1044
 msgid "Rate Limit (per hour)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1030
+#: includes/class-goldtwmcp.php:1047
 msgid "Maximum API requests per hour per user"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1035
+#: includes/class-goldtwmcp.php:1052
 msgid "Translation"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1038
+#: includes/class-goldtwmcp.php:1055
 msgid "Translation Provider"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1043
+#: includes/class-goldtwmcp.php:1060
 msgid "AI Self-Translate"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1044
+#: includes/class-goldtwmcp.php:1061
 msgid "AI agent translates using its own built-in language abilities (no external API, no limits)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1048
+#: includes/class-goldtwmcp.php:1065
 msgid "MyMemory API"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1049
+#: includes/class-goldtwmcp.php:1066
 msgid "Uses MyMemory free translation API (~5,000 chars/day limit)"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1053
+#: includes/class-goldtwmcp.php:1070
 msgid "Disabled"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1054
+#: includes/class-goldtwmcp.php:1071
 msgid "No translation capability exposed to AI agents"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1061
+#: includes/class-goldtwmcp.php:1078
 msgid "Data Management"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1064
+#: includes/class-goldtwmcp.php:1081
 msgid "Uninstall Cleanup"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1069
+#: includes/class-goldtwmcp.php:1086
 msgid "Delete all plugin data when uninstalling"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1072
+#: includes/class-goldtwmcp.php:1089
 msgid "When enabled, all OAuth clients, tokens, and settings will be permanently deleted when you uninstall this plugin. Leave unchecked to preserve data for reinstallation."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1074
+#: includes/class-goldtwmcp.php:1091
 msgid "Sensitive security data (OAuth tokens, refresh tokens) will always be deleted regardless of this setting."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1086
+#: includes/class-goldtwmcp.php:1103
 msgid "Security"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1088
+#: includes/class-goldtwmcp.php:1105
 msgid "Revoke All Active Tokens"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1089
+#: includes/class-goldtwmcp.php:1106
 msgid "This will immediately revoke all active access tokens and refresh tokens."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1090
+#: includes/class-goldtwmcp.php:1107
 msgid "All AI agents currently connected will be disconnected. Users will need to authorize again to get new tokens."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1093
+#: includes/class-goldtwmcp.php:1110
 msgid "Warning:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1093
+#: includes/class-goldtwmcp.php:1110
 #: includes/core/class-undo-registry.php:233
 msgid "This action cannot be undone."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1096
+#: includes/class-goldtwmcp.php:1113
 msgid "Are you sure you want to revoke all active tokens? All connected AI agents will be disconnected."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1098
+#: includes/class-goldtwmcp.php:1115
 #: includes/user/views/my-tokens-revoke-all.php:30
 msgid "Revoke All Tokens"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1103
+#: includes/class-goldtwmcp.php:1120
 msgid "Manage User Access"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1104
+#: includes/class-goldtwmcp.php:1121
 msgid "Block specific users from accessing Goldnat AI Connect. Blocked users cannot authenticate or use existing tokens."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1109
+#: includes/class-goldtwmcp.php:1126
+#: includes/class-goldtwmcp.php:1128
 msgid "Blocked Users"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1111
+#: includes/class-goldtwmcp.php:1130
 msgid "User ID"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1111
+#: includes/class-goldtwmcp.php:1130
 msgid "Username"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1111
+#: includes/class-goldtwmcp.php:1130
 msgid "Email"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1111
+#: includes/class-goldtwmcp.php:1130
 #: includes/user/class-confirmation-page.php:407
 msgid "Action"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1124
+#: includes/class-goldtwmcp.php:1143
 msgid "Restore Access"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1132
+#: includes/class-goldtwmcp.php:1151
 msgid "No users are currently blocked."
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1138
+#: includes/class-goldtwmcp.php:1157
 msgid "Block a User"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1142
+#: includes/class-goldtwmcp.php:1161
 msgid "User ID:"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1144
+#: includes/class-goldtwmcp.php:1163
 msgid "Enter the WordPress user ID to block"
 msgstr ""
 
-#: includes/class-goldtwmcp.php:1146
+#: includes/class-goldtwmcp.php:1165
 msgid "Block User"
 msgstr ""
 
