@@ -39,8 +39,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<td><?php echo esc_html( $goldtwmcp_token->user_login ); ?></td>
 						<td>
 							<?php
-							$goldtwmcp_scopes = json_decode( $goldtwmcp_token->scopes, true );
-							echo esc_html( implode( ', ', $goldtwmcp_scopes ) );
+							// A row whose stored value is not a list (a hand-made or damaged row) must not break the screen.
+							$goldtwmcp_scopes = json_decode( (string) $goldtwmcp_token->scopes, true );
+							echo esc_html( is_array( $goldtwmcp_scopes ) ? implode( ', ', array_filter( $goldtwmcp_scopes, 'is_scalar' ) ) : (string) $goldtwmcp_token->scopes );
 							?>
 						</td>
 						<td><?php echo esc_html( gmdate( 'Y-m-d H:i', strtotime( $goldtwmcp_token->created_at . ' UTC' ) ) ); ?></td>

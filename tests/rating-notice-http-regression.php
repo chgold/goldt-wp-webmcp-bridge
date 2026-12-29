@@ -288,6 +288,7 @@ try {
 				echo 'NOTE ' . $slug . ' answered ' . $r['code'] . ' ' . substr( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $r['body'] ) ) ), 0, 160 ) . "\n";
 			}
 			$check( 200 === $r['code'] && false !== strpos( $r['body'], $who[1] ) && $has( $r ) && $script( $r ), "http ({$lang} admin): {$name} shows the notice and loads its script" );
+			$check( false !== strpos( $r['body'], 'id="wpfooter"' ) && false === strpos( $r['body'], 'wp-die-message' ), "http ({$lang} admin): {$name} is a complete page (no fatal error)" );
 		}
 	}
 	$r = $req( $she, 'GET', $a . 'admin.php?page=' . $own );
@@ -305,11 +306,12 @@ try {
 	// ------------------------------------------------------------ who does not see it, and where.
 	foreach (
 		array(
-			'Dashboard'              => 'index.php',
-			'Plugins'                => 'plugins.php',
-			'Posts'                  => 'edit.php',
-			'Settings > General'     => 'options-general.php',
-			'the user\'s own tokens' => 'users.php?page=' . \GoldtWebMCP\User\My_Tokens_Page::PAGE_SLUG,
+			'Dashboard'          => 'index.php',
+			'Plugins'            => 'plugins.php',
+			'Posts'              => 'edit.php',
+			'Settings > General' => 'options-general.php',
+			'Users'              => 'users.php',
+			'Profile'            => 'profile.php',
 		) as $name => $path
 	) {
 		$r = $req( $sa, 'GET', $a . $path );
