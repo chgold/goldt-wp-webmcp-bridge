@@ -162,7 +162,7 @@ class Audit_Admin_Pages {
 			echo '<div class="notice notice-error"><p>' . esc_html( '' !== $msg ? $msg : __( 'The action could not be undone.', 'goldt-webmcp-bridge' ) ) . '</p></div>';
 		}
 		if ( 'saved' === $notice ) {
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved.', 'goldt-webmcp-bridge' ) . '</p></div>';
+			Saved_Notice::render( __( 'Settings saved.', 'goldt-webmcp-bridge' ) );
 		}
 
 		if ( '' !== $view ) {

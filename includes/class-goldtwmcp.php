@@ -156,6 +156,7 @@ class GoldtWebMCP_Plugin {
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-token-registry-admin.php';
 		require_once GOLDTWMCP_PATH . 'includes/user/class-my-tokens-page.php';
 		require_once GOLDTWMCP_PATH . 'includes/user/class-confirmation-page.php';
+		require_once GOLDTWMCP_PATH . 'includes/admin/class-saved-notice.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-grant-settings.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-audit-admin-pages.php';
 		require_once GOLDTWMCP_PATH . 'includes/admin/class-mcp-settings.php';
@@ -893,7 +894,7 @@ class GoldtWebMCP_Plugin {
 				if ( ! in_array( $user_id, $blacklisted_users, true ) ) {
 					$blacklisted_users[] = $user_id;
 					update_option( 'goldtwmcp_blacklisted_users', $blacklisted_users );
-					echo '<div class="notice notice-success"><p>' . esc_html__( 'User access revoked successfully.', 'goldt-webmcp-bridge' ) . '</p></div>';
+					\GoldtWebMCP\Admin\Saved_Notice::render( __( 'User access revoked successfully.', 'goldt-webmcp-bridge' ) );
 				}
 			}
 		}
@@ -908,7 +909,7 @@ class GoldtWebMCP_Plugin {
 				if ( false !== $key ) {
 					unset( $blacklisted_users[ $key ] );
 					update_option( 'goldtwmcp_blacklisted_users', array_values( $blacklisted_users ) );
-					echo '<div class="notice notice-success"><p>' . esc_html__( 'User access restored successfully.', 'goldt-webmcp-bridge' ) . '</p></div>';
+					\GoldtWebMCP\Admin\Saved_Notice::render( __( 'User access restored successfully.', 'goldt-webmcp-bridge' ) );
 				}
 			}
 		}
@@ -926,7 +927,7 @@ class GoldtWebMCP_Plugin {
 				)
 			);
 
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'All active tokens have been revoked. Connected AI agents will need to re-authorize.', 'goldt-webmcp-bridge' ) . '</p></div>';
+			\GoldtWebMCP\Admin\Saved_Notice::render( __( 'All active tokens have been revoked. Connected AI agents will need to re-authorize.', 'goldt-webmcp-bridge' ) );
 		}
 
 		if ( isset( $_POST['goldtwmcp_save_settings'] ) ) {
@@ -956,7 +957,7 @@ class GoldtWebMCP_Plugin {
 				\GoldtWebMCP\Core\Drafts_Only_Mode::set_published_policy( sanitize_key( wp_unslash( $_POST['ai_drafts_only_published'] ) ) );
 			}
 
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved!', 'goldt-webmcp-bridge' ) . '</p></div>';
+			\GoldtWebMCP\Admin\Saved_Notice::render( __( 'Settings saved!', 'goldt-webmcp-bridge' ) );
 		}
 
 		$rate_limit_per_minute = get_option( 'goldtwmcp_rate_limit_per_minute', 50 );

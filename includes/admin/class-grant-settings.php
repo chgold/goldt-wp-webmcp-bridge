@@ -100,7 +100,7 @@ class Grant_Settings {
 		}
 		echo '<div class="wrap"><h1>' . esc_html__( 'AI permissions', 'goldt-webmcp-bridge' ) . '</h1>';
 		if ( $this->save() ) {
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'Settings saved!', 'goldt-webmcp-bridge' ) . '</p></div>';
+			Saved_Notice::render( __( 'Settings saved!', 'goldt-webmcp-bridge' ) );
 		}
 		echo '<p>' . esc_html__( 'Actions that delete things or move money always need the user\'s own approval. Here you decide whether users may tell an AI app to stop asking for a while. A permission never lets an app do more than the user\'s own account may do.', 'goldt-webmcp-bridge' ) . '</p>';
 		echo '<form method="post">';
